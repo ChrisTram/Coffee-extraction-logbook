@@ -1086,8 +1086,19 @@ semaine (`#home-week`, `UI.weekSummary`) a quitté l'accueil en v9.45.
     Le tableau ne lit que les tasses de cette eau (`UI.cupsOfWater`, pur,
     testé ; une tasse sans eau nommée compte avec la première,
     `TOOLS.WATERS[0]`). Ce choix n'est PAS gardé : chaque ouverture repart
-    sur Aquafina. Le sous-titre dit l'eau et combien de tasses sont laissées
-    de côté ; un café brassé seulement avec une autre eau n'a pas de colonne.
+    sur Aquafina. L'infobulle du bouton « Filtrer » dit l'eau et combien de
+    tasses sont laissées de côté ; un café brassé seulement avec une autre eau
+    n'a pas de colonne. Depuis la v9.66, la carte n'a plus de sous-titre : à
+    sa place, un sélecteur à trois positions (`measureHtml`, `role="radio"`)
+    choisit ce que dit une case : « Moyenne » (par défaut), « Meilleure » (la
+    meilleure tasse) ou « 3 dernières » (la moyenne des trois tasses les plus
+    récentes, moins si la case en a moins). Tout suit : les cases, les lignes
+    d'options du Tetsu 4:6, les marges, la teinte, le cercle de la meilleure
+    recette et les infobulles (`UI.measured`, pur, testé ; `recipeMatrix`,
+    `matrixTotals` et `variantRows` prennent la mesure en dernier
+    argument). Le petit chiffre reste le nombre de tasses de la case, quelle
+    que soit la mesure. Le choix est gardé par appareil (`localStorage`, clé
+    `home-matrix-measure`).
   - `#home-stock`, « Tes sachets, jusqu'à quand » (v9.45, `UI.bagLine`, sur toute
     la largeur au pied depuis la v9.46) : pour
     chaque sachet ouvert dont la taille est connue, ses grammes en marches (une

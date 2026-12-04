@@ -343,7 +343,6 @@ Object.assign(I18N_FR, {
     hc_legend_coffees: { fr: "Cafés" },
     hc_legend_recipes: { fr: "Recettes" },
     hc_matrix_title: { fr: "Quelle recette pour quel café" },
-    hc_matrix_sub: { fr: "Tout ton carnet : ta moyenne et le nombre de tasses. La meilleure recette de chaque café est cerclée ; un point gris, un café que tu ne bois plus." },
     hc_cell_title: { fr: "{c}, {r} : {m} de moyenne sur {n} tasse{s}. Voir ces tasses." },
     hc_cell_none: { fr: "{c}, {r} : pas encore essayé" },
     // v9.43: Analyses on a narrow page (js/ui-analytics.js).
@@ -615,7 +614,6 @@ Object.assign(I18N_FR, {
     hc_pick_open_only: { fr: "Cafés ouverts seulement" },
     hc_pick_all: { fr: "Tout afficher" },
     hc_pick_none: { fr: "Rien à afficher avec ce choix : coche un autre café ou une autre recette." },
-    hc_matrix_sub_some: { fr: "Les cafés et les recettes que tu as gardés : ta moyenne et le nombre de tasses. La meilleure recette de chaque café est cerclée ; un point gris, un café que tu ne bois plus." },
     hc_matrix_shown_coffees: { fr: "Cafés affichés" },
     hc_matrix_shown_recipes: { fr: "Recettes affichées" },
     hc_matrix_shown: { fr: "Ce qui est affiché" },
@@ -623,4 +621,16 @@ Object.assign(I18N_FR, {
     hc_pick_water: { fr: "Eau" },
     hc_pick_water_title: { fr: "{w} : {n} tasse{s} notée{s}" },
     hc_matrix_sub_water: { fr: "Eau {w} seulement : {n} tasse{s} à une autre eau laissée{s} de côté." },
+    // measure (v9.66)
+    hc_measure: { fr: "Ce que dit une case" },
+    hc_measure_avg: { fr: "Moyenne" },
+    hc_measure_best: { fr: "Meilleure" },
+    hc_measure_last: { fr: "3 dernières" },
+    hc_measure_avg_title: { fr: "La moyenne de toutes les tasses de la case." },
+    hc_measure_best_title: { fr: "La meilleure tasse de la case." },
+    hc_measure_last_title: { fr: "La moyenne des 3 dernières tasses de la case." },
+    hc_cell_title_best: { fr: "{c}, {r} : {m} pour la meilleure de {n} tasse{s}. Voir ces tasses." },
+    hc_cell_title_last: { fr: "{c}, {r} : {m} de moyenne sur les dernières tasses (3 au plus, {n} en tout). Voir ces tasses." },
+    hc_total_title_best: { fr: "{w} : {m} pour la meilleure de {n} tasse{s}. Voir ces tasses." },
+    hc_total_title_last: { fr: "{w} : {m} de moyenne sur les dernières tasses (3 au plus, {n} en tout). Voir ces tasses." },
 });

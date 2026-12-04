@@ -122,18 +122,34 @@
 
   // ---------- The matrix (pure) ----------
 
-  /* The average of each recipe on each coffee, over the rated analysable
-     cups. Rows are recipes (the most brewed first), columns coffees. A cell:
-     { avg, n } or null. The best cell of each column is flagged. */
-  function recipeMatrix(cups, coffees, recipes) {
+  /* THE MEASURE (v9.66): what a cell says of its cups. "avg", their average
+     (the default); "best", the best cup; "last", the average of the three
+     latest (fewer when the cell has fewer). An unknown measure reads as the
+     average. The figure keeps the name `avg` in a cell whatever the measure,
+     and `n` stays the number of cups the cell holds (what a click opens). */
+  const MEASURES = ["avg", "best", "last"], LAST_CUPS = 3;
+  function measured(cups, measure) {
+    const scores = cups.map(e => Number(e.score_10));
+    if (measure === "best") return Math.max(...scores);
+    if (measure === "last") {
+      return average(cups.slice().sort((a, b) => String(b.date_time || "").localeCompare(String(a.date_time || ""))).slice(0, LAST_CUPS).map(e => Number(e.score_10)));
+    }
+    return average(scores);
+  }
+
+  /* The figure of each recipe on each coffee (its average, unless another
+     measure is asked), over the rated analysable cups. Rows are recipes (the
+     most brewed first), columns coffees. A cell: { avg, n } or null. The best
+     cell of each column is flagged. */
+  function recipeMatrix(cups, coffees, recipes, measure) {
     const cell = {};
     cups.filter(rated).forEach(e => {
       const k = recipeOf(e) + "\u0000" + e.coffee_id;
-      (cell[k] = cell[k] || []).push(Number(e.score_10));
+      (cell[k] = cell[k] || []).push(e);
     });
     const rows = recipes.map(r => ({ recipe: r, cells: coffees.map(c => {
       const list = cell[r + "\u0000" + c];
-      return list ? { avg: average(list), n: list.length, best: false } : null;
+      return list ? { avg: measured(list, measure), n: list.length, best: false } : null;
     }) })).filter(row => row.cells.some(Boolean));
     coffees.forEach((c, i) => {
       const col = rows.map(row => row.cells[i]).filter(Boolean);
@@ -189,10 +205,10 @@
   /* THE MARGINS (v9.57): the average of each recipe over the coffees shown,
      of each coffee over the recipes shown, and of them all. { avg, n } or
      null, like a cell. `rows` is what recipeMatrix returned. */
-  function matrixTotals(cups, coffees, rows) {
+  function matrixTotals(cups, coffees, rows, measure) {
     const shown = new Set(rows.map(r => r.recipe));
     const list = cups.filter(e => rated(e) && coffees.includes(e.coffee_id) && shown.has(recipeOf(e)));
-    const mean = l => (l.length ? { avg: average(l.map(e => Number(e.score_10))), n: l.length } : null);
+    const mean = l => (l.length ? { avg: measured(l, measure), n: l.length } : null);
     return {
       rows: rows.map(r => mean(list.filter(e => recipeOf(e) === r.recipe))),
       cols: coffees.map(c => mean(list.filter(e => e.coffee_id === c))),
@@ -206,7 +222,7 @@
      the best option of each coffee flagged when it has two to compare. A cup
      saved without options counts as the default, as the entry would have
      brewed it. */
-  function variantRows(cups, coffees, recipe) {
+  function variantRows(cups, coffees, recipe, measure) {
     const codeOf = e => TETSU.clean(e.recipe_variant) || TETSU.DEFAULT;
     const mine = cups.filter(e => rated(e) && recipeOf(e) === recipe && coffees.includes(e.coffee_id));
     const count = {};
@@ -214,8 +230,8 @@
     const codes = Object.keys(count).sort((p, q) => count[q] - count[p] || p.localeCompare(q));
     const rows = codes.map(code => ({ code, n: count[code], water: (mine.find(e => codeOf(e) === code && Number(e.water_g) > 0) || {}).water_g || 0,
       cells: coffees.map(c => {
-        const list = mine.filter(e => codeOf(e) === code && e.coffee_id === c).map(e => Number(e.score_10));
-        return list.length ? { avg: average(list), n: list.length, best: false } : null;
+        const list = mine.filter(e => codeOf(e) === code && e.coffee_id === c);
+        return list.length ? { avg: measured(list, measure), n: list.length, best: false } : null;
       }) }));
     coffees.forEach((c, i) => {
       const col = rows.map(row => row.cells[i]).filter(Boolean);
@@ -372,6 +388,27 @@
     hiddenMemo = { coffees: h.coffees.slice(), recipes: h.recipes.slice() };
     try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenMemo)); } catch (e) { /* this visit only */ }
   }
+  /* The measure chosen (v9.66): kept on this device, like the lists above.
+     The switch that sets it is always in sight and says where it stands. */
+  const MEASURE_KEY = "home-matrix-measure";
+  let measureMemo = "";
+  function readMeasure() {
+    if (measureMemo) return measureMemo;
+    let v = "";
+    try { v = localStorage.getItem(MEASURE_KEY) || ""; } catch (e) { v = ""; }
+    measureMemo = MEASURES.includes(v) ? v : MEASURES[0];
+    return measureMemo;
+  }
+  function writeMeasure(m) {
+    measureMemo = MEASURES.includes(m) ? m : MEASURES[0];
+    try { localStorage.setItem(MEASURE_KEY, measureMemo); } catch (e) { /* this visit only */ }
+  }
+  // Three positions, one pressed: the average, the best cup, the three latest.
+  function measureHtml(measure) {
+    return '<div class="hm-measure" role="radiogroup" aria-label="' + titleAttr(I18N.t("hc_measure")) + '">' +
+      MEASURES.map(m => '<button type="button" role="radio" aria-checked="' + (m === measure ? "true" : "false") + '" data-measure="' + m + '" title="' + titleAttr(I18N.t("hc_measure_" + m + "_title")) + '">' +
+        escapeHtml(I18N.t("hc_measure_" + m)) + "</button>").join("") + "</div>";
+  }
   const PICK_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>';
   /* The chips: one per coffee (its colour) and per recipe (its shape),
      pressed when shown. Two shortcuts at the foot. Since v9.65, first, one
@@ -418,21 +455,26 @@
     const shown = matrixShown(all, hidden);
     const nHidden = shown.hiddenCoffees + shown.hiddenRecipes;
     const coffees = shown.coffees.slice(0, MATRIX_COFFEES);
-    const rows = recipeMatrix(brewed.filter(e => coffees.includes(e.coffee_id)), coffees, shown.recipes).slice(0, MATRIX_RECIPES);
+    const measure = readMeasure();
+    const rows = recipeMatrix(brewed.filter(e => coffees.includes(e.coffee_id)), coffees, shown.recipes, measure).slice(0, MATRIX_RECIPES);
     const empty = !rows.length || !coffees.length;
     matrixCols = coffees.length;
-    const totals = matrixTotals(brewed, coffees, rows);
+    const totals = matrixTotals(brewed, coffees, rows, measure);
+    // A tooltip says what its figure is: the key of the measure, the plain one for the average.
+    const tipKey = k => (measure === MEASURES[0] ? k : k + "_" + measure);
     // Another water than the first one is a filter too, and the button shows it.
     const filtered = nHidden > 0 || chosen !== TOOLS.WATERS[0];
     const old = id => codes.colour(id) === 0;
     // The button says how many are hidden: a figure in a badge, the words in its title (the head is narrow).
-    const pickTip = I18N.t("hc_pick_aria") + (nHidden ? " (" + I18N.t("hc_pick_hidden", { n: nHidden, s: plural(nHidden) }) + ")" : "");
+    const pickTip = I18N.t("hc_pick_aria") + (nHidden ? " (" + I18N.t("hc_pick_hidden", { n: nHidden, s: plural(nHidden) }) + ")" : "") +
+      // Cups of another water set aside: the button says which water, and how many (no subtitle since v9.66).
+      (aside ? ". " + I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) }) : "");
     const head = '<div class="card-head"><h3>' + escapeHtml(I18N.t("hc_matrix_title")) + '</h3><button type="button" class="hm-pick-btn' + (filtered ? " on" : "") + '" data-pick-toggle aria-expanded="' +
       (pickOpen || empty ? "true" : "false") + '" aria-controls="hm-pick" title="' + titleAttr(pickTip) + '" aria-label="' + titleAttr(pickTip) + '">' + PICK_ICON + "<span>" + escapeHtml(I18N.t("hc_pick_btn")) + "</span>" +
       (nHidden ? '<small aria-hidden="true">' + nHidden + "</small>" : "") + "</button></div>" +
-      // Cups of another water set aside: the subtitle says which water, and how many.
-      '<p class="hc-sub">' + escapeHtml(I18N.t(nHidden ? "hc_matrix_sub_some" : "hc_matrix_sub") + (aside ? " " + I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) }) : "")) + "</p>" +
-      pickHtml(all, hidden, codes, o.open || [], empty, waters);
+      /* No subtitle (v9.66, Chris: « ça prend de la place pour rien »): the
+         switch of the measure takes its line, and nothing when all is unticked. */
+      (empty ? "" : measureHtml(measure)) + pickHtml(all, hidden, codes, o.open || [], empty, waters);
     // Everything unticked: the chips stay, to tick some back.
     if (empty) return head + '<p class="hc-none">' + escapeHtml(I18N.t("hc_pick_none")) + "</p>";
     const cols = coffees.map(id => '<span class="hm-col' + (old(id) ? " old" : "") + '" role="columnheader" title="' + titleAttr(coffeeName(id)) + '"><i class="hc-dot c' + codes.colour(id) +
@@ -443,14 +485,14 @@
       ? '<button type="button" class="hm-cell hm-total" role="cell" style="--t:' + tint(t.avg) + '%"' + attrs + ' title="' + titleAttr(tip) + '" aria-label="' + titleAttr(tip) +
         '"><b>' + fmtRating(t.avg) + "</b><small>" + t.n + "</small></button>"
       : '<span class="hm-cell hm-total none" role="cell">·</span>');
-    const totalTip = (what, t) => (t ? I18N.t("hc_total_title", { w: what, m: fmtRating(t.avg), n: t.n, s: plural(t.n) }) : "");
+    const totalTip = (what, t) => (t ? I18N.t(tipKey("hc_total_title"), { w: what, m: fmtRating(t.avg), n: t.n, s: plural(t.n) }) : "");
     const cups = brewed.filter(e => coffees.includes(e.coffee_id));
     const body = rows.map((row, ri) => {
       const recipe = I18N.tr(row.recipe);
       /* v9.55: the Tetsu 4:6 says its options, discreetly. One option used:
          its bars and its words under the recipe's name. Several: a thin row
          for each, under the recipe's own, its cells smaller. */
-      const variants = (UI.findRecipe(row.recipe) || {}).has_variants ? variantRows(cups, coffees, row.recipe) : [];
+      const variants = (UI.findRecipe(row.recipe) || {}).has_variants ? variantRows(cups, coffees, row.recipe, measure) : [];
       const only = variants.length === 1 ? variants[0] : null;
       const head = '<span class="hm-row" role="rowheader" title="' + titleAttr(recipe + (only ? " · " + variantWords(only.code) : "")) + '">' + glyph(codes.shape(row.recipe)) +
         (only ? '<span class="hm-name"><span>' + escapeHtml(recipe) + '</span><small class="hm-var">' + variantBars(only) +
@@ -458,7 +500,7 @@
       const cells = (list, extra) => list.map((c, i) => {
         const name = coffeeName(coffees[i]), r = recipe + (extra ? ", " + variantWords(extra.code) : "");
         if (!c) return '<span class="hm-cell none' + (extra ? " hm-mini" : "") + '" role="cell" title="' + titleAttr(I18N.t("hc_cell_none", { c: name, r })) + '">·</span>';
-        const tip = I18N.t("hc_cell_title", { c: name, r, m: fmtRating(c.avg), n: c.n, s: plural(c.n) });
+        const tip = I18N.t(tipKey("hc_cell_title"), { c: name, r, m: fmtRating(c.avg), n: c.n, s: plural(c.n) });
         return '<button type="button" class="hm-cell' + (c.best ? " best" : "") + (extra ? " hm-mini" : "") + '" role="cell" style="--t:' + tint(c.avg) + '%" data-matrix-coffee="' + titleAttr(coffees[i]) +
           '" data-matrix-recipe="' + titleAttr(row.recipe) + '" title="' + titleAttr(tip) + '" aria-label="' + titleAttr(tip) + '"><b>' + fmtRating(c.avg) + "</b><small>" + c.n + "</small></button>";
       }).join("");
@@ -606,6 +648,16 @@
   /* A click on the filter: the button, a chip, a shortcut. Says whether it
      took the click. The focus goes back where it was: the card was redrawn. */
   const PICK_ATTRS = ["data-pick-toggle", "data-pick-water", "data-pick-coffee", "data-pick-recipe", "data-pick-open", "data-pick-all"];
+  // The switch of the measure (v9.66): keeps the choice, redraws, gives the focus back.
+  function measureClick(matrix, target) {
+    const b = target.closest && target.closest("[data-measure]");
+    if (!b) return false;
+    const m = b.getAttribute("data-measure");
+    if (m !== readMeasure()) { writeMeasure(m); drawMatrix(); }
+    const again = matrix.querySelector('[data-measure="' + m + '"]');
+    if (again && typeof again.focus === "function") again.focus({ preventScroll: true });
+    return true;
+  }
   function pickClick(matrix, target) {
     const b = target.closest && target.closest(PICK_ATTRS.map(a => "[" + a + "]").join(", "));
     if (!b) return false;
@@ -642,7 +694,7 @@
     }
     const matrix = $("#home-matrix");
     if (matrix) matrix.addEventListener("click", ev => {
-      if (pickClick(matrix, ev.target)) return;
+      if (measureClick(matrix, ev.target) || pickClick(matrix, ev.target)) return;
       const b = ev.target.closest && ev.target.closest("[data-matrix-coffee], [data-matrix-recipe]");
       if (!b) return;
       // The cups of that recipe on that coffee, in the journal; a margin's cell has only one of the two.
@@ -653,5 +705,5 @@
     });
   }
 
-  Object.assign(UI, { homeCodes, lastDays, cupX, scoreScale, recipeMatrix, matrixAxes, matrixShown, cupsOfWater, matrixTotals, variantRows, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
+  Object.assign(UI, { homeCodes, lastDays, cupX, scoreScale, measured, recipeMatrix, matrixAxes, matrixShown, cupsOfWater, matrixTotals, variantRows, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
 })();

@@ -186,12 +186,12 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
         UI.cupsOfWater(list, "LaVie").map(e => e.id).join() === "2" && UI.cupsOfWater(list, "Volvic").length === 1 && UI.cupsOfWater(list, "Evian").length === 0);
       check("the matrix reads the cups of the chosen water only, the first water unless a chip chose another",
         src.includes("const chosen = names.includes(pickWater) ? pickWater : TOOLS.WATERS[0];") && src.includes("const brewed = cupsOfWater(o.analyzable, chosen);") &&
-        src.includes("matrixTotals(brewed, coffees, rows)") && !/matrixTotals\(o\.analyzable/.test(src));
+        src.includes("matrixTotals(brewed, coffees, rows, measure)") && !/matrixTotals\(o\.analyzable/.test(src));
       check("the water is a single choice, one chip per water with its cups", src.includes('role="radiogroup"') && src.includes('role="radio" aria-checked="') && src.includes("data-pick-water") &&
         src.includes('(!w.n && w.name !== waters.chosen ? " disabled" : "")'));
       check("the water chosen is not kept: each opening starts on the first water", src.includes('let pickWater = "";') && !/localStorage\.setItem\([^)]*[wW]ater/.test(src) &&
         src.includes('if (attr !== "data-pick-toggle" && attr !== "data-pick-water") writeHidden(next);'));
-      check("the subtitle says the water and the cups set aside, the button lights up on another water", src.includes('I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) })') &&
+      check("the button's tooltip says the water and the cups set aside, the button lights up on another water", src.includes('I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) })') &&
         src.includes("const filtered = nHidden > 0 || chosen !== TOOLS.WATERS[0];"));
       check("a coffee brewed with another water only has no column", src.includes("(here.has(id) || !known.has(id))"));
       check("the waters are plain chips, not struck", css.includes('.hm-chip.hm-water[aria-checked="false"] { border: 1px solid var(--lines); background: none; color: var(--text); }') &&
@@ -201,8 +201,43 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     }
     {
       const fr = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
-      check("the filter speaks both languages", ["hc_pick_btn", "hc_pick_aria", "hc_pick_hidden", "hc_pick_open_only", "hc_pick_all", "hc_pick_none", "hc_matrix_sub_some",
+      check("the filter speaks both languages", ["hc_pick_btn", "hc_pick_aria", "hc_pick_hidden", "hc_pick_open_only", "hc_pick_all", "hc_pick_none",
         "hc_matrix_shown_coffees", "hc_matrix_shown_recipes", "hc_matrix_shown"].every(k => fr.includes("    " + k + ": {") && en.includes("    " + k + ": \"")));
+    }
+    // v9.66: the measure. Average, best cup or the three latest; no subtitle any more.
+    {
+      const c = (coffee, recipe, day, score) => ({ coffee_id: coffee, recipe: recipe, date_time: "2026-11-" + day + "T08:00", score_10: score });
+      const list = [c("a", "R1", "05", 9), c("a", "R1", "01", 5), c("a", "R1", "03", 6), c("a", "R1", "04", 7), c("a", "R1", "02", 8), c("a", "R2", "06", 7), c("b", "R2", "07", 6)];
+      const five = list.slice(0, 5);
+      check("a cell's figure: the average by default, and for a measure nobody knows", UI.measured(five) === 7 && UI.measured(five, "avg") === 7 && UI.measured(five, "median") === 7);
+      check("the best cup of the cell", UI.measured(five, "best") === 9);
+      check("the three latest cups by date, whatever their order in the logbook", Math.abs(UI.measured(five, "last") - 22 / 3) < 1e-9 && UI.measured(five.slice(0, 2), "last") === 7);
+      const avg = UI.recipeMatrix(list, ["a", "b"], ["R1", "R2"]);
+      const best = UI.recipeMatrix(list, ["a", "b"], ["R1", "R2"], "best");
+      const last = UI.recipeMatrix(list, ["a", "b"], ["R1", "R2"], "last");
+      check("the matrix takes the measure: the figure changes, the count of cups does not", avg[0].cells[0].avg === 7 && best[0].cells[0].avg === 9 &&
+        Math.abs(last[0].cells[0].avg - 22 / 3) < 1e-9 && [avg, best, last].every(m => m[0].cells[0].n === 5 && m[1].cells[1].n === 1));
+      check("the ring follows the measure: a tie on the average, a winner on the best cup", avg[0].cells[0].best === true && avg[1].cells[0].best === true &&
+        best[0].cells[0].best === true && best[1].cells[0].best === false);
+      const tb = UI.matrixTotals(list, ["a", "b"], best, "best"), tl = UI.matrixTotals(list, ["a", "b"], last, "last");
+      check("the margins take the measure too", tb.rows[0].avg === 9 && tb.cols[1].avg === 6 && tb.all.avg === 9 && tb.all.n === 7 &&
+        Math.abs(tl.all.avg - 22 / 3) < 1e-9 && tl.rows[1].avg === 6.5 && tl.rows[1].n === 2, JSON.stringify([tb, tl]));
+      const vb = UI.variantRows(vcups(), ["a"], "Tetsu 4:6", "best");
+      check("and the options of the Tetsu 4:6", vb[0].cells[0].avg === 8 && vb[0].cells[0].n === 2);
+      check("three positions in the card, one checked, the choice kept on the device", src.includes('const MEASURES = ["avg", "best", "last"], LAST_CUPS = 3;') &&
+        src.includes('<div class="hm-measure" role="radiogroup"') && src.includes('role="radio" aria-checked="\' + (m === measure ? "true" : "false")') &&
+        src.includes('const MEASURE_KEY = "home-matrix-measure";') && src.includes("localStorage.setItem(MEASURE_KEY, measureMemo)") &&
+        src.includes("if (measureClick(matrix, ev.target) || pickClick(matrix, ev.target)) return;"));
+      check("the cells, the options, the margins and the tooltips read the measure", src.includes("coffees, shown.recipes, measure).slice(0, MATRIX_RECIPES)") &&
+        src.includes("matrixTotals(brewed, coffees, rows, measure)") && src.includes("variantRows(cups, coffees, row.recipe, measure)") &&
+        src.includes('I18N.t(tipKey("hc_cell_title")') && src.includes('I18N.t(tipKey("hc_total_title")'));
+      const matrix = src.slice(src.indexOf("function matrixHtml("), src.indexOf("// ---------- The bags, until when"));
+      check("no subtitle on the matrix any more (Chris: it takes room for nothing)", !matrix.includes("hc-sub") && !src.includes('"hc_matrix_sub"') && !src.includes("hc_matrix_sub_some"));
+      const fr = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
+      check("the subtitle's words left both dictionaries", ["hc_matrix_sub", "hc_matrix_sub_some"].every(k => !fr.includes("    " + k + ": {") && !en.includes("    " + k + ": \"")));
+      check("the measure speaks both languages", ["hc_measure", "hc_measure_avg", "hc_measure_best", "hc_measure_last", "hc_measure_avg_title", "hc_measure_best_title", "hc_measure_last_title",
+        "hc_cell_title_best", "hc_cell_title_last", "hc_total_title_best", "hc_total_title_last"].every(k => fr.includes("    " + k + ": {") && en.includes("    " + k + ": \"")));
+      check("the switch is styled, a finger's size on a phone", css.includes('.hm-measure button[aria-checked="true"]') && css.includes("@media (pointer: coarse) { .hm-measure button { min-height: 38px;"));
     }
     check("a narrow card slides sideways, the recipes' names in place", css.includes(".hm-scroll { overflow-x: auto;") && /.hm-corner, .hm-row { position: sticky; left:/.test(css));
     check("with many coffees the matrix takes half of a wide home", src.includes('classList.toggle("matrix-wide"') && css.includes(".home-layout.matrix-wide { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); }"));
@@ -211,6 +246,12 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   }
 
   // v9.55: the Tetsu 4:6 split by its options, only those used.
+  function vcups() {
+    return [
+      { coffee_id: "a", recipe: "Tetsu 4:6", recipe_variant: "sweet-heavy", score_10: 8, water_g: 225, date_time: "2026-11-01T08:00" },
+      { coffee_id: "a", recipe: "Tetsu 4:6", recipe_variant: "sweet-heavy", score_10: 7, water_g: 225, date_time: "2026-11-02T08:00" },
+    ];
+  }
   const vc = [
     { coffee_id: "a", recipe: "Tetsu 4:6", recipe_variant: "sweet-heavy", score_10: 8, water_g: 225 },
     { coffee_id: "a", recipe: "Tetsu 4:6", recipe_variant: "sweet-heavy", score_10: 7, water_g: 225 },
