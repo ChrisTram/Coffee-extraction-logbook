@@ -192,7 +192,36 @@
       '<div class="cf-info"><div class="cf-info-head"><h4 class="cf-card-name"><button type="button" class="cf-card-open" data-sheet="' + escapeHtml(c.id) + '">' +
       escapeHtml(c.name) + '</button></h4><span class="cf-avg"><b>' + (avg === null ? "·" : fmtDecimal(avg, 1)) + "</b><small>" +
       escapeHtml(avg === null ? I18N.t("cf_avg_none") : I18N.t("cf_avg_n", { n: f.stats.n, s: plural(f.stats.n) })) + "</small></span></div>" +
-      '<p class="cf-when">' + escapeHtml(when) + "</p>" + facts + best + last + "</div></article>";
+      '<p class="cf-when">' + escapeHtml(when) + coffeeBadgesHtml(c) + "</p>" + facts + best + last + "</div></article>";
+  }
+
+  // ---------- The badges ----------
+
+  /* WHAT A COFFEE IS, AT A GLANCE (v9.67): the badges TOOLS.coffeeBadges read
+     in its sheet, as small pills. The species first (« 100 % arabica »), the
+     varieties, the process, the roast and its three dots, then what sets it
+     apart (blend, ground, not all coffee, reference). A pill's tooltip says
+     the field as it was typed. `max` keeps the first ones only. */
+  const SPECIES_NAMES = { arabica: "Arabica", robusta: "Robusta", liberica: "Liberica", excelsa: "Excelsa" };
+  const ROAST_DOTS = { light: 1, medium: 2, dark: 3 };
+  // A badge word is a key built from the badge: cb_process_washed, cb_kind_roast.
+  const badgeWord = name => { const key = "cb_" + name; return I18N.t(key); };
+  function badgeWords(b) {
+    if (b.text) return b.text;
+    if (b.kind === "species") return b.key === "mix" ? b.list.map(k => SPECIES_NAMES[k]).join(" + ") : b.pure ? I18N.t("cb_pure", { e: SPECIES_NAMES[b.key].toLowerCase() }) : SPECIES_NAMES[b.key];
+    if (b.kind === "alert") return b.n + " % " + I18N.t("percent_coffee");
+    return badgeWord(b.kind + "_" + b.key);
+  }
+  function coffeeBadgesHtml(coffee, max) {
+    const all = TOOLS.coffeeBadges(coffee), list = max ? all.slice(0, max) : all;
+    if (!list.length) return "";
+    const typed = { species: coffee.species, variety: [coffee.species, coffee.origin].filter(Boolean).join(" · "), process: coffee.process, roast: coffee.roast };
+    return '<span class="cb-row">' + list.map(b => {
+      const words = badgeWords(b);
+      const tip = typed[b.kind] ? badgeWord("kind_" + b.kind) + " : " + String(typed[b.kind]).trim() : words;
+      const dots = b.kind === "roast" && ROAST_DOTS[b.key] ? '<span class="cb-dots" aria-hidden="true">' + [1, 2, 3].map(i => "<i" + (i <= ROAST_DOTS[b.key] ? ' class="on"' : "") + "></i>").join("") + "</span>" : "";
+      return '<span class="cb cb-' + b.kind + '" data-badge="' + escapeHtml(b.kind + ":" + b.key) + '" title="' + escapeHtml(tip) + '">' + dots + "<span>" + escapeHtml(words) + "</span></span>";
+    }).join("") + "</span>";
   }
 
   // ---------- To buy again, finished ----------
@@ -248,5 +277,5 @@
     return true;
   }
 
-  Object.assign(UI, { shelfSummary, shelfFrise, drawShelfFrise, shelfOpenCard, shelfRebuyMeta, shelfDoneLines, onShelfClick, shelfCountUp });
+  Object.assign(UI, { coffeeBadgesHtml, shelfSummary, shelfFrise, drawShelfFrise, shelfOpenCard, shelfRebuyMeta, shelfDoneLines, onShelfClick, shelfCountUp });
 })();

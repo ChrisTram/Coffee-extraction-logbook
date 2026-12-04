@@ -167,6 +167,83 @@ const TOOLS = (() => {
     return best ? best.water_name : "";
   }
 
+  /* WHAT A COFFEE IS, IN A FEW WORDS (v9.67, Chris: « des badges descriptifs
+     pour identifier les lavés, aerobic, 100 % robusta, 100 % arabica, les
+     types de grain, sans tout lire »). The catalogue keeps free text
+     (« Lavé et nature », « Robusta TR4 × Liberica », « Rang bơ ») : this reads
+     it into stable keys, the same for the badges of a coffee and for any
+     table or chart that groups coffees. Nothing is stored: a coffee typed
+     differently tomorrow reads differently tomorrow. */
+  const plainText = s => String(s === undefined || s === null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+  const SPECIES = [["arabica", /arabica/], ["robusta", /robusta|canephora/], ["liberica", /liberica/], ["excelsa", /excelsa/]];
+  // In this order: « anaerobic » before « aerobic », « semi-lavé » before « lavé », « pulped natural » before « natural ».
+  const PROCESSES = [
+    ["anaerobic", /anaerobi\w*/], ["aerobic", /aerobi\w*/], ["carbonic", /carboni\w*/],
+    ["semiwashed", /semi[\s-]*(?:lave\w*|washed)|wet[\s-]*hulled|giling basah/], ["washed", /(?:fully[\s-]*)?washed|\blave\w*|voie humide/],
+    ["honey", /honey|miel|pulped natural/], ["natural", /natur\w*|dry process|voie seche/], ["mossto", /\bmo?ss?to\b/], ["fermented", /ferment\w*/],
+    ["butter", /rang bo|beurre|butter/], ["additives", /additif\w*|additive\w*|aromatis\w*|flavou?red/],
+  ];
+  // The varieties a bag names, as it writes them (proper names, the same in both languages).
+  const VARIETIES = [
+    ["Yellow Bourbon", /yellow bourbon|bourbon jaune/], ["Red Bourbon", /red bourbon|bourbon rouge/], ["Pink Bourbon", /pink bourbon|bourbon rose/], ["Bourbon", /bourbon/],
+    ["Typica", /typica/], ["Caturra", /caturra/], ["Catuai", /catuai/], ["Catimor", /catimor/], ["Gesha", /geisha|gesha/], ["Heirloom", /heirloom/],
+    ["SL28", /\bsl[\s-]?28\b/], ["SL34", /\bsl[\s-]?34\b/], ["Pacamara", /pacamara/], ["Maragogype", /maragog[iy]pe/], ["Mundo Novo", /mundo novo/],
+    ["Castillo", /castillo/], ["Sidra", /sidra/], ["TR4", /\btr[\s-]?4\b/], ["TR9", /\btr[\s-]?9\b/], ["Marshell", /marshell/],
+  ];
+  // The keys a text names, in the order it names them; what one key read is not read again by the next.
+  function namedIn(text, table) {
+    let rest = plainText(text);
+    const found = [];
+    table.forEach(([key, re]) => {
+      const m = rest.match(re);
+      if (!m) return;
+      found.push({ key: key, at: m.index });
+      rest = rest.slice(0, m.index) + " ".repeat(m[0].length) + rest.slice(m.index + m[0].length);
+    });
+    return found.sort((a, b) => a.at - b.at).map(f => f.key);
+  }
+  /* The traits: species (keys), varieties (names), processes (keys), roast
+     ("light", "medium", "dark" or ""), blend (several species, or the bag says
+     « assemblage »), ground, pct (the share of real coffee) and reference. */
+  function coffeeTraits(coffee) {
+    const c = coffee || {};
+    const species = namedIn(c.species, SPECIES);
+    const roast = plainText(c.roast);
+    const pct = c.real_coffee_pct === "" || c.real_coffee_pct === undefined || c.real_coffee_pct === null ? 100 : Number(c.real_coffee_pct);
+    return {
+      species: species,
+      varieties: namedIn([c.species, c.origin, c.name].filter(Boolean).join(" | "), VARIETIES),
+      processes: namedIn(c.process, PROCESSES),
+      roast: /clair|light|blond/.test(roast) ? "light" : /medium|moyen/.test(roast) ? "medium" : /fonc|dark|sombre/.test(roast) ? "dark" : "",
+      blend: species.length > 1 || /assemblage|blend|melange/.test(plainText([c.species, c.origin].filter(Boolean).join(" "))),
+      ground: Number(c.pre_ground) === 1,
+      pct: Number.isFinite(pct) && pct > 0 ? pct : 100,
+      reference: /reference|etalon|benchmark/.test(plainText(c.tag)),
+    };
+  }
+  /* The badges, the most telling first: { kind, key } and, when the text is
+     shown as typed, `text`. A species alone on a coffee that is all coffee is
+     `pure` (« 100 % arabica »); a field nobody could read keeps its own words
+     (key "other") rather than vanish. */
+  function coffeeBadges(coffee) {
+    const c = coffee || {}, t = coffeeTraits(c), out = [];
+    const typed = s => String(s || "").trim();
+    if (t.species.length === 1) out.push({ kind: "species", key: t.species[0], pure: t.pct === 100 });
+    else if (t.species.length > 1) out.push({ kind: "species", key: "mix", list: t.species });
+    else if (typed(c.species)) out.push({ kind: "species", key: "other", text: typed(c.species) });
+    // Not all coffee: said right after the species, it changes how the rest reads.
+    if (t.pct < 100) out.push({ kind: "alert", key: "pct", n: t.pct });
+    t.varieties.slice(0, 2).forEach(v => out.push({ kind: "variety", key: plainText(v).replace(/\s+/g, ""), text: v }));
+    if (t.processes.length) t.processes.forEach(p => out.push({ kind: "process", key: p }));
+    else if (typed(c.process)) out.push({ kind: "process", key: "other", text: typed(c.process) });
+    if (t.roast) out.push({ kind: "roast", key: t.roast });
+    else if (typed(c.roast)) out.push({ kind: "roast", key: "other", text: typed(c.roast) });
+    if (t.blend && t.species.length < 2) out.push({ kind: "blend", key: "blend" });
+    if (t.ground) out.push({ kind: "form", key: "ground" });
+    if (t.reference) out.push({ kind: "ref", key: "reference" });
+    return out;
+  }
+
   /* A DURATION AS TYPED: « 3:45 », « 3'45 », « 3 45 », « 3.45 », « 3m45 »; a
      bare number under 10 is minutes (« 4 »), above it seconds (« 258 »). "" for
      nothing, null when unreadable. One reading for the cup's panel (v9.31) and
@@ -188,5 +265,6 @@ const TOOLS = (() => {
   }
 
   return { average, localDateKey, versionSite, versionedUrl, escapeHtml, awayParse, awaySerialize, isAway, awayDaysBetween,
-    blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration, WATERS, waterChoices, lastWater };
+    blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration, WATERS, waterChoices, lastWater,
+    coffeeTraits, coffeeBadges };
 })();

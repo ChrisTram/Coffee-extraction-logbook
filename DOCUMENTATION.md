@@ -1686,6 +1686,23 @@ délégué sur le document) : les cartes de « Mes meilleurs réglages » et les
 « Mes cafés » en portent un. `UI.ouvrirFiche(id)` rend `#fiche-contenu`, re-rendu à
 chaque notification de données et à la bascule de langue tant qu'il est ouvert.
 
+- **Les badges** (v9.67) : sous le nom, après le torréfacteur et l'origine tels
+  que saisis, ce qu'est le café en petites pastilles : l'espèce (« 100 %
+  arabica » quand elle est seule et que le café est 100 % café, « Arabica +
+  Robusta » pour un mélange), « 82 % café » s'il n'est pas tout café, les
+  variétés nommées (Bourbon, Catimor, TR4, Heirloom...), le ou les procédés
+  (lavé, nature, honey, semi-lavé, anaérobie, aérobie, macération carbonique,
+  mossto, fermenté, au beurre, avec additifs), la torréfaction avec ses trois
+  points (un allumé : claire ; trois : foncée), « Assemblage », « Moulu »,
+  « Référence ». Rien n'est stocké : `TOOLS.coffeeTraits(café)` lit le texte
+  libre de la fiche (espèce, procédé, torréfaction, origine, nom, étiquette)
+  en clés stables, `TOOLS.coffeeBadges(café)` en tire la liste ordonnée
+  (`{ kind, key }`, purs, testés dans `tools/data.test.mjs`), et
+  `UI.coffeeBadgesHtml(café)` (js/ui-shelf.js) les dessine, avec en infobulle
+  le champ tel que saisi. Un champ illisible garde ses propres mots (clé
+  `other`). Les mêmes badges sont sous les jours du sachet dans chaque carte
+  ouverte de « Mes cafés ». Les traits sont faits pour regrouper les cafés
+  dans un tableau ou un graphique (par procédé, par espèce).
 - **Sachet en cours** : `DATA.stockSachet`, tasses restantes à la dose moyenne du
   café, « Réachat conseillé » sous `REACHAT_TASSES` (3) avec le lien de la boutique du
   Guide retrouvé par le torréfacteur (`.boutique h3`).

@@ -299,11 +299,11 @@
     const machines = {};
     exts.forEach(e => { if (e.method) machines[e.method] = (machines[e.method] || 0) + 1; });
     const machine = Object.entries(machines).sort((a, b) => b[1] - a[1])[0];
-    const pct = Number(coffee.real_coffee_pct);
-    const chips = [
-      coffee.roaster, coffee.origin, [coffee.species, coffee.process].filter(Boolean).join(" · "), coffee.roast,
-    ].filter(Boolean).map(t => '<span class="sh-chip">' + escapeHtml(t) + "</span>").join("") +
-      (pct > 0 && pct < 100 ? '<span class="sh-chip sh-chip-alert">' + pct + " % " + I18N.t("percent_coffee") + "</span>" : "") +
+    /* v9.67: who roasted it and where it grew stay as typed; what it is
+       (species, variety, process, roast, blend, ground, not all coffee) comes
+       as badges, read by TOOLS.coffeeBadges and drawn by js/ui-shelf.js. */
+    const chips = [coffee.roaster, coffee.origin].filter(Boolean).map(t => '<span class="sh-chip">' + escapeHtml(t) + "</span>").join("") +
+      UI.coffeeBadgesHtml(coffee) +
       (machine ? '<span class="sh-chip"><span class="dot-method ' + machine[0].toLowerCase() + '"></span>' +
         I18N.t("sheet_mostly", { m: I18N.machine(machine[0]) }) + "</span>" : "");
 

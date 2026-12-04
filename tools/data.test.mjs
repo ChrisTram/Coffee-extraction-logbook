@@ -4020,5 +4020,50 @@ for (const sheet of CSS_SHEETS) {
   DATA.state.extractions = keep;
 }
 
+/* v9.67: THE BADGES OF A COFFEE. Chris: « des badges descriptifs pour
+   identifier les lavés, aerobic, 100 % robusta, 100 % arabica, les types de
+   grain, sans tout lire, ou à utiliser dans nos tableaux ». The catalogue's
+   free text read into stable keys, on his own coffees as he typed them. */
+{
+  const T = Function(readFileSync(join(ROOT, "js/tools.js"), "utf8") + "\nreturn TOOLS;")();
+  const src = f => readFileSync(join(ROOT, f), "utf8");
+  const say = c => T.coffeeBadges(c).map(b => b.kind + ":" + b.key + (b.pure ? "!" : "") + (b.text ? "=" + b.text : "") + (b.list ? "=" + b.list.join("+") : "") + (b.n ? "=" + b.n : "")).join(" ");
+  check("a single species on a coffee that is all coffee is pure; washed, medium, the reference",
+    say({ species: "Arabica", process: "Lavé", roast: "Medium", tag: "café de référence" }) === "species:arabica! process:washed roast:medium ref:reference");
+  check("« Lavé et nature » is two processes, in the order typed; a blend of origins says so; the varieties are named",
+    say({ name: "Orange Juice", species: "Arabica", process: "Lavé et nature", roast: "Medium", origin: "Éthiopie et Pérou (assemblage ; variétés Heirloom et Marshell)" }) ===
+    "species:arabica! variety:heirloom=Heirloom variety:marshell=Marshell process:washed process:natural roast:medium blend:blend");
+  check("a Vietnamese butter roast, sold ground", say({ species: "Robusta", process: "Rang bơ", roast: "Foncée", pre_ground: 1 }) === "species:robusta! process:butter roast:dark form:ground");
+  check("two species are one badge, never « 100 % »; the TR4 is a variety; the mossto is read",
+    say({ species: "Robusta TR4 × Liberica", process: "Natural × MSSTO Natural", roast: "Medium" }) === "species:mix=robusta+liberica variety:tr4=TR4 process:natural process:mossto roast:medium");
+  check("not all coffee: said right after the species, which is no longer pure",
+    say({ species: "Blend Arabica, Robusta, Excelsa, Catimor", process: "Torréfaction traditionnelle avec additifs", roast: "Foncée", pre_ground: 1, real_coffee_pct: 82 }) ===
+    "species:mix=arabica+robusta+excelsa alert:pct=82 variety:catimor=Catimor process:additives roast:dark form:ground" &&
+    say({ species: "Arabica", real_coffee_pct: 90 }) === "species:arabica alert:pct=90");
+  check("the variety is read in the name too", say({ name: "Brazil Yellow Bourbon", species: "Arabica", process: "Natural" }) === "species:arabica! variety:yellowbourbon=Yellow Bourbon process:natural");
+  check("anaerobic is not aerobic, semi-washed is not washed",
+    say({ process: "Anaérobie lavé" }) === "process:anaerobic process:washed" && say({ process: "Aerobic natural" }) === "process:aerobic process:natural" &&
+    say({ process: "Semi-lavé" }) === "process:semiwashed" && say({ process: "Honey" }) === "process:honey");
+  check("a field nobody could read keeps its own words, an empty coffee has no badge",
+    say({ species: "Stenophylla", process: "Classique", roast: "Vienna" }) === "species:other=Stenophylla process:other=Classique roast:other=Vienna" &&
+    T.coffeeBadges({}).length === 0 && T.coffeeBadges(null).length === 0);
+  const t = T.coffeeTraits({ species: "Arabica et Robusta (mélange)", roast: "Claire", real_coffee_pct: "" });
+  check("the traits, for a table or a chart that groups coffees", t.species.join() === "arabica,robusta" && t.blend === true && t.roast === "light" && t.pct === 100 &&
+    t.ground === false && t.reference === false && t.processes.length === 0 && t.varieties.length === 0);
+  const shelf = src("js/ui-shelf.js"), sheet = src("js/ui-coffee-sheet.js"), css = src("css/stock.css");
+  check("the badges are drawn in the coffee's sheet and in each open card of « Mes cafés »",
+    sheet.includes("UI.coffeeBadgesHtml(coffee)") && shelf.includes('escapeHtml(when) + coffeeBadgesHtml(c) + "</p>"') && shelf.includes("Object.assign(UI, { coffeeBadgesHtml,"));
+  check("a badge carries its key and says the field as typed in its tooltip", shelf.includes("data-badge=\"' + escapeHtml(b.kind + \":\" + b.key)") && shelf.includes('badgeWord("kind_" + b.kind) + " : "'));
+  check("the sheet no longer repeats species, process and roast as plain chips", !sheet.includes("[coffee.species, coffee.process]") && !sheet.includes("sh-chip-alert"));
+  check("the badges are styled: the species in the accent, the roast with its dots", css.includes(".cb-species {") && css.includes(".cb-dots i.on { opacity: 1; }") && css.includes(".cf-when .cb-row {"));
+  const words = ["cb_pure", "cb_blend_blend", "cb_form_ground", "cb_ref_reference", "cb_roast_light", "cb_roast_medium", "cb_roast_dark",
+    "cb_kind_species", "cb_kind_variety", "cb_kind_process", "cb_kind_roast"]
+    .concat(["washed", "natural", "honey", "semiwashed", "anaerobic", "aerobic", "carbonic", "mossto", "fermented", "butter", "additives"].map(p => "cb_process_" + p));
+  check("every badge has its word in both languages", words.every(k => bilingual(k)), words.filter(k => !bilingual(k)).join());
+  const keys = [...src("js/tools.js").matchAll(/\["([a-z]+)", \//g)].map(m => m[1]);
+  check("every process the reader knows has its word", keys.filter(k => !["arabica", "robusta", "liberica", "excelsa"].includes(k)).length === 11 &&
+    keys.filter(k => !["arabica", "robusta", "liberica", "excelsa"].includes(k)).every(k => words.includes("cb_process_" + k)), keys.join());
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);
