@@ -608,4 +608,15 @@ Object.assign(I18N_FR, {
     water_none: { fr: "non précisée" },
     detail_water_name: { fr: "Eau utilisée" },
     pe_fig_water_name: { fr: "Eau utilisée" },
+    // filter (v9.64)
+    hc_pick_btn: { fr: "Filtrer" },
+    hc_pick_aria: { fr: "Choisir les cafés et les recettes affichés" },
+    hc_pick_hidden: { fr: "{n} masqué{s}" },
+    hc_pick_open_only: { fr: "Cafés ouverts seulement" },
+    hc_pick_all: { fr: "Tout afficher" },
+    hc_pick_none: { fr: "Rien à afficher avec ce choix : coche un autre café ou une autre recette." },
+    hc_matrix_sub_some: { fr: "Les cafés et les recettes que tu as gardés : ta moyenne et le nombre de tasses. La meilleure recette de chaque café est cerclée ; un point gris, un café que tu ne bois plus." },
+    hc_matrix_shown_coffees: { fr: "Cafés affichés" },
+    hc_matrix_shown_recipes: { fr: "Recettes affichées" },
+    hc_matrix_shown: { fr: "Ce qui est affiché" },
 });

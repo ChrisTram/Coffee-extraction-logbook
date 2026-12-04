@@ -1345,6 +1345,17 @@ const I18N_EN = {
     water_none: "not specified",
     detail_water_name: "Water used",
     pe_fig_water_name: "Water used",
+    // filter (v9.64)
+    hc_pick_btn: "Filter",
+    hc_pick_aria: "Choose the coffees and the recipes shown",
+    hc_pick_hidden: "{n} hidden",
+    hc_pick_open_only: "Open coffees only",
+    hc_pick_all: "Show everything",
+    hc_pick_none: "Nothing to show with this choice: tick another coffee or another recipe.",
+    hc_matrix_sub_some: "The coffees and the recipes you kept: your average and the number of cups. The best recipe of each coffee is ringed; a grey dot, a coffee you no longer drink.",
+    hc_matrix_shown_coffees: "Coffees shown",
+    hc_matrix_shown_recipes: "Recipes shown",
+    hc_matrix_shown: "What is shown",
   },
 
   UI: {

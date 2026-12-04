@@ -1072,7 +1072,15 @@ semaine (`#home-week`, `UI.weekSummary`) a quitté l'accueil en v9.45.
     recette par ligne (cinq au plus), un café par colonne (les quatre premiers du
     code), la moyenne et le nombre de tasses dans chaque case, teintée par la
     note, la meilleure de chaque café cerclée (dès deux recettes à comparer). Une
-    case ouvre ces tasses dans le journal (`UI.openHistoryOn`).
+    case ouvre ces tasses dans le journal (`UI.openHistoryOn`). Depuis la
+    v9.64, un bouton « Filtrer » dans l'en-tête de la carte ouvre une pastille
+    par café et par recette (`pickHtml`, `aria-pressed` vrai quand affiché) :
+    décocher retire la colonne ou la ligne, et les marges ne comptent plus que
+    ce qui reste (`UI.matrixShown`, pur, testé). Deux raccourcis : « Cafés
+    ouverts seulement » et « Tout afficher ». Le choix est gardé par appareil
+    (`localStorage`, clé `home-matrix-hidden` : deux listes, les cafés et les
+    recettes masqués), donc un café ajouté plus tard s'affiche d'office. Tant
+    que les pastilles sont ouvertes, la carte garde sa largeur.
   - `#home-stock`, « Tes sachets, jusqu'à quand » (v9.45, `UI.bagLine`, sur toute
     la largeur au pied depuis la v9.46) : pour
     chaque sachet ouvert dont la taille est connue, ses grammes en marches (une

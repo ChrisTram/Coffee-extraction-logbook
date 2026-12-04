@@ -161,6 +161,28 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     check("the corner: everything shown, a cup without a coffee left out", t.all.n === 5 && Math.abs(t.all.avg - 7.4) < 1e-9, JSON.stringify(t.all));
     const src = read("js/ui-home-charts.js"), css = read("css/home.css");
     check("no more four coffees and six recipes", /const MATRIX_COFFEES = 14, MATRIX_RECIPES = 16;/.test(src) && src.includes("matrixAxes(o.analyzable, codes)"));
+    // v9.64: the filter. A coffee or a recipe unticked leaves the matrix, its margins follow.
+    const full = UI.matrixShown(axes, null);
+    check("nothing hidden: every coffee and every recipe, none counted as hidden",
+      full.coffees.join() === axes.coffees.join() && full.recipes.join() === axes.recipes.join() && full.hiddenCoffees === 0 && full.hiddenRecipes === 0);
+    const some = UI.matrixShown(axes, { coffees: ["old1", "gone"], recipes: ["R3"] });
+    check("a coffee and a recipe unticked leave, the others keep their order", some.coffees.join() === "new,open,old2" && some.recipes.join() === "R1,R2", some.coffees.join() + " | " + some.recipes.join());
+    check("what is hidden is counted, a name no longer in the logbook is not", some.hiddenCoffees === 1 && some.hiddenRecipes === 1);
+    const kept = UI.recipeMatrix(all.filter(e => some.coffees.includes(e.coffee_id)), some.coffees, some.recipes);
+    const tk = UI.matrixTotals(all, some.coffees, kept);
+    check("the margins count only what is shown", kept.length === 2 && tk.all.n === 3 && tk.rows[1].n === 1 && tk.rows[1].avg === 7 && tk.cols[2].n === 1, JSON.stringify(tk));
+    check("the choice stays on the device, under an English key", src.includes('const HIDDEN_KEY = "home-matrix-hidden";') && src.includes("localStorage.setItem(HIDDEN_KEY"));
+    check("a button in the card's head opens the chips, pressed when shown", src.includes("data-pick-toggle aria-expanded=") && src.includes('class="hm-chip" aria-pressed="') &&
+      src.includes("data-pick-coffee") && src.includes("data-pick-recipe") && src.includes("data-pick-open") && src.includes("data-pick-all"));
+    check("everything unticked: the card stays, with its chips", src.includes('if (empty) return head + \'<p class="hc-none">\'') && src.includes('(pickOpen || forced ? "" : " hidden")'));
+    check("the card keeps its width while the chips are open", src.includes('if (layout && !pickOpen) layout.classList.toggle("matrix-wide"'));
+    check("the chips are styled, a finger's size on a phone", css.includes(".hm-pick[hidden] { display: none; }") && css.includes('.hm-chip[aria-pressed="false"]') &&
+      css.includes("@media (pointer: coarse) { .hm-pick-btn, .hm-chip { min-height: 38px; }"));
+    {
+      const fr = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
+      check("the filter speaks both languages", ["hc_pick_btn", "hc_pick_aria", "hc_pick_hidden", "hc_pick_open_only", "hc_pick_all", "hc_pick_none", "hc_matrix_sub_some",
+        "hc_matrix_shown_coffees", "hc_matrix_shown_recipes", "hc_matrix_shown"].every(k => fr.includes("    " + k + ": {") && en.includes("    " + k + ": \"")));
+    }
     check("a narrow card slides sideways, the recipes' names in place", css.includes(".hm-scroll { overflow-x: auto;") && /.hm-corner, .hm-row { position: sticky; left:/.test(css));
     check("with many coffees the matrix takes half of a wide home", src.includes('classList.toggle("matrix-wide"') && css.includes(".home-layout.matrix-wide { grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr); }"));
     check("the latest cups keep six, more wait hidden for the gap beside the matrix", /const LATEST_MORE = 8;/.test(read("js/ui-last-cup.js")) &&
