@@ -12,7 +12,9 @@
  *     Since v9.57 it reads the whole logbook (every coffee, every recipe),
  *     with the average of each recipe and of each coffee in its margins.
  *     Since v9.64 a « Filtrer » button in its head opens chips to hide or
- *     show a coffee or a recipe; the choice stays on this device.
+ *     show a coffee or a recipe; the choice stays on this device. Since
+ *     v9.65 the same chips choose ONE water: the matrix reads the cups of
+ *     that water only, Aquafina at each opening.
  *   - TES 30 DERNIERS JOURS (#home-days, right under the open coffees and
  *     across the page since v9.46; 15 days in v9.44): one mark per cup, its
  *     day along, its score up, the day's average as a line. A cup not rated
@@ -172,6 +174,16 @@
     const hc = new Set((hidden && hidden.coffees) || []), hr = new Set((hidden && hidden.recipes) || []);
     const coffees = axes.coffees.filter(id => !hc.has(id)), recipes = axes.recipes.filter(r => !hr.has(r));
     return { coffees: coffees, recipes: recipes, hiddenCoffees: axes.coffees.length - coffees.length, hiddenRecipes: axes.recipes.length - recipes.length };
+  }
+
+  /* THE WATER (v9.65, Chris: « juste un seul choix d'eau, par défaut
+     toujours Aquafina, comme ça ça exclut l'eau que j'achète pas souvent »):
+     the cups brewed with one water. A cup that names no water counts with
+     the first one (TOOLS.WATERS), as every cup did before the water had a
+     name: no cup leaves the matrix for a field left empty. */
+  function cupsOfWater(cups, water) {
+    const first = TOOLS.WATERS[0];
+    return cups.filter(e => (e.water_name || first) === water);
   }
 
   /* THE MARGINS (v9.57): the average of each recipe over the coffees shown,
@@ -344,6 +356,10 @@
      of Analyses (a phone and a wide screen do not hold the same matrix). */
   const HIDDEN_KEY = "home-matrix-hidden";
   let hiddenMemo = null, pickOpen = false, pickAll = { coffees: [], recipes: [] };
+  /* The water chosen (v9.65): NOT kept, on purpose. A look at the rare water
+     must not leave the home on it: each opening starts on the first water. */
+  let pickWater = "";
+  const DROP = '<svg class="hc-glyph" viewBox="-8 -8 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M0 -6.6C2.7 -3.2 4.7 -0.8 4.7 1.9a4.7 4.7 0 0 1-9.4 0C-4.7 -0.8-2.7 -3.2 0 -6.6Z"></path></svg>';
   function readHidden() {
     if (hiddenMemo) return hiddenMemo;
     let v = null;
@@ -358,8 +374,10 @@
   }
   const PICK_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>';
   /* The chips: one per coffee (its colour) and per recipe (its shape),
-     pressed when shown. Two shortcuts at the foot. */
-  function pickHtml(all, hidden, codes, open, forced) {
+     pressed when shown. Two shortcuts at the foot. Since v9.65, first, one
+     chip per water with its rated cups, a single one checked; a water no cup
+     was brewed with cannot be chosen. */
+  function pickHtml(all, hidden, codes, open, forced, waters) {
     const hc = new Set(hidden.coffees), hr = new Set(hidden.recipes);
     const chip = (attr, id, on, mark, name) => '<button type="button" class="hm-chip" aria-pressed="' + (on ? "true" : "false") + '" ' + attr + '="' + titleAttr(id) + '" title="' + titleAttr(name) + '">' +
       mark + "<span>" + escapeHtml(name) + "</span></button>";
@@ -367,36 +385,54 @@
     // « Open coffees only » is offered when it would change something.
     const openOnly = all.coffees.some(id => open.includes(id)) && all.coffees.some(id => open.includes(id) === hc.has(id));
     const any = all.coffees.some(id => hc.has(id)) || all.recipes.some(r => hr.has(r));
-    return '<div class="hm-pick" id="hm-pick"' + (pickOpen || forced ? "" : " hidden") + ">" +
-      group(I18N.t("hc_legend_coffees"), all.coffees.map(id => chip("data-pick-coffee", id, !hc.has(id), '<i class="hc-dot c' + codes.colour(id) + '" aria-hidden="true"></i>', coffeeName(id))).join("")) +
-      group(I18N.t("hc_legend_recipes"), all.recipes.map(r => chip("data-pick-recipe", r, !hr.has(r), glyph(codes.shape(r)), I18N.tr(r))).join("")) +
+    const water = '<div class="hm-pick-group" role="radiogroup" aria-label="' + titleAttr(I18N.t("hc_pick_water")) + '"><span class="hc-legend-label">' + escapeHtml(I18N.t("hc_pick_water")) + "</span>" +
+      waters.list.map(w => '<button type="button" class="hm-chip hm-water" role="radio" aria-checked="' + (w.name === waters.chosen ? "true" : "false") + '" data-pick-water="' + titleAttr(w.name) + '"' +
+        (!w.n && w.name !== waters.chosen ? " disabled" : "") + ' title="' + titleAttr(I18N.t("hc_pick_water_title", { w: w.name, n: w.n, s: plural(w.n) })) + '">' + DROP + "<span>" + escapeHtml(w.name) + "</span><small>" + w.n + "</small></button>").join("") + "</div>";
+    return '<div class="hm-pick" id="hm-pick"' + (pickOpen || forced ? "" : " hidden") + ">" + water +
+      (all.coffees.length ? group(I18N.t("hc_legend_coffees"), all.coffees.map(id => chip("data-pick-coffee", id, !hc.has(id), '<i class="hc-dot c' + codes.colour(id) + '" aria-hidden="true"></i>', coffeeName(id))).join("")) : "") +
+      (all.recipes.length ? group(I18N.t("hc_legend_recipes"), all.recipes.map(r => chip("data-pick-recipe", r, !hr.has(r), glyph(codes.shape(r)), I18N.tr(r))).join("")) : "") +
       (openOnly || any ? '<p class="hm-pick-foot">' + (openOnly ? '<button type="button" class="link-card" data-pick-open>' + escapeHtml(I18N.t("hc_pick_open_only")) + "</button>" : "") +
         (any ? '<button type="button" class="link-card" data-pick-all>' + escapeHtml(I18N.t("hc_pick_all")) + "</button>" : "") + "</p>" : "") + "</div>";
   }
   function matrixHtml(o, codes) {
     matrixCols = 0;
-    const axes = matrixAxes(o.analyzable, codes);
-    // A coffee deleted since has no name: no column for it.
-    const named = axes.coffees.filter(id => coffeeName(id));
-    // Everything the logbook can show: what the chips offer.
-    const all = { coffees: named, recipes: recipeMatrix(o.analyzable.filter(e => named.includes(e.coffee_id)), named, axes.recipes).map(r => r.recipe) };
+    // What a cell can count: a rated cup of a coffee that still has a name, brewed with a recipe.
+    const countable = o.analyzable.filter(e => rated(e) && recipeOf(e) && coffeeName(e.coffee_id));
+    if (!countable.length) return "";
+    // One water at a time (v9.65): the first one, unless a chip chose another for this visit.
+    const names = TOOLS.waterChoices(o.exts);
+    const chosen = names.includes(pickWater) ? pickWater : TOOLS.WATERS[0];
+    const waters = { chosen: chosen, list: names.map(n => ({ name: n, n: cupsOfWater(countable, n).length })) };
+    const brewed = cupsOfWater(o.analyzable, chosen);
+    const aside = countable.length - cupsOfWater(countable, chosen).length;
+    const axes = matrixAxes(brewed, codes);
+    /* A coffee deleted since has no name: no column for it. Nor for a coffee
+       brewed with another water only (an open coffee not brewed yet keeps its
+       empty column, as before). */
+    const here = new Set(brewed.filter(rated).map(e => e.coffee_id)), known = new Set(countable.map(e => e.coffee_id));
+    const named = axes.coffees.filter(id => coffeeName(id) && (here.has(id) || !known.has(id)));
+    // Everything this water can show: what the chips offer.
+    const all = { coffees: named, recipes: recipeMatrix(brewed.filter(e => named.includes(e.coffee_id)), named, axes.recipes).map(r => r.recipe) };
     pickAll = all;
-    if (!all.recipes.length || !all.coffees.length) return "";
     const hidden = readHidden();
     const shown = matrixShown(all, hidden);
     const nHidden = shown.hiddenCoffees + shown.hiddenRecipes;
     const coffees = shown.coffees.slice(0, MATRIX_COFFEES);
-    const rows = recipeMatrix(o.analyzable.filter(e => coffees.includes(e.coffee_id)), coffees, shown.recipes).slice(0, MATRIX_RECIPES);
+    const rows = recipeMatrix(brewed.filter(e => coffees.includes(e.coffee_id)), coffees, shown.recipes).slice(0, MATRIX_RECIPES);
     const empty = !rows.length || !coffees.length;
     matrixCols = coffees.length;
-    const totals = matrixTotals(o.analyzable, coffees, rows);
+    const totals = matrixTotals(brewed, coffees, rows);
+    // Another water than the first one is a filter too, and the button shows it.
+    const filtered = nHidden > 0 || chosen !== TOOLS.WATERS[0];
     const old = id => codes.colour(id) === 0;
     // The button says how many are hidden: a figure in a badge, the words in its title (the head is narrow).
     const pickTip = I18N.t("hc_pick_aria") + (nHidden ? " (" + I18N.t("hc_pick_hidden", { n: nHidden, s: plural(nHidden) }) + ")" : "");
-    const head = '<div class="card-head"><h3>' + escapeHtml(I18N.t("hc_matrix_title")) + '</h3><button type="button" class="hm-pick-btn' + (nHidden ? " on" : "") + '" data-pick-toggle aria-expanded="' +
+    const head = '<div class="card-head"><h3>' + escapeHtml(I18N.t("hc_matrix_title")) + '</h3><button type="button" class="hm-pick-btn' + (filtered ? " on" : "") + '" data-pick-toggle aria-expanded="' +
       (pickOpen || empty ? "true" : "false") + '" aria-controls="hm-pick" title="' + titleAttr(pickTip) + '" aria-label="' + titleAttr(pickTip) + '">' + PICK_ICON + "<span>" + escapeHtml(I18N.t("hc_pick_btn")) + "</span>" +
       (nHidden ? '<small aria-hidden="true">' + nHidden + "</small>" : "") + "</button></div>" +
-      '<p class="hc-sub">' + escapeHtml(I18N.t(nHidden ? "hc_matrix_sub_some" : "hc_matrix_sub")) + "</p>" + pickHtml(all, hidden, codes, o.open || [], empty);
+      // Cups of another water set aside: the subtitle says which water, and how many.
+      '<p class="hc-sub">' + escapeHtml(I18N.t(nHidden ? "hc_matrix_sub_some" : "hc_matrix_sub") + (aside ? " " + I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) }) : "")) + "</p>" +
+      pickHtml(all, hidden, codes, o.open || [], empty, waters);
     // Everything unticked: the chips stay, to tick some back.
     if (empty) return head + '<p class="hc-none">' + escapeHtml(I18N.t("hc_pick_none")) + "</p>";
     const cols = coffees.map(id => '<span class="hm-col' + (old(id) ? " old" : "") + '" role="columnheader" title="' + titleAttr(coffeeName(id)) + '"><i class="hc-dot c' + codes.colour(id) +
@@ -408,7 +444,7 @@
         '"><b>' + fmtRating(t.avg) + "</b><small>" + t.n + "</small></button>"
       : '<span class="hm-cell hm-total none" role="cell">·</span>');
     const totalTip = (what, t) => (t ? I18N.t("hc_total_title", { w: what, m: fmtRating(t.avg), n: t.n, s: plural(t.n) }) : "");
-    const cups = o.analyzable.filter(e => coffees.includes(e.coffee_id));
+    const cups = brewed.filter(e => coffees.includes(e.coffee_id));
     const body = rows.map((row, ri) => {
       const recipe = I18N.tr(row.recipe);
       /* v9.55: the Tetsu 4:6 says its options, discreetly. One option used:
@@ -434,7 +470,7 @@
     // The foot: each coffee over all its recipes, and the whole in the corner.
     const foot = '<span class="hm-row hm-total-row" role="rowheader"><span>' + escapeHtml(I18N.t(shown.hiddenRecipes ? "hc_matrix_shown_recipes" : "hc_matrix_all_recipes")) + "</span></span>" +
       coffees.map((id, i) => total(totals.cols[i], ' data-matrix-coffee="' + titleAttr(id) + '"', totalTip(coffeeName(id), totals.cols[i]))).join("") +
-      (totals.all ? '<span class="hm-cell hm-total hm-all" role="cell" style="--t:' + tint(totals.all.avg) + '%" title="' + titleAttr(totalTip(I18N.t(nHidden ? "hc_matrix_shown" : "hc_matrix_everything"), totals.all)) +
+      (totals.all ? '<span class="hm-cell hm-total hm-all" role="cell" style="--t:' + tint(totals.all.avg) + '%" title="' + titleAttr(totalTip(I18N.t(nHidden || aside ? "hc_matrix_shown" : "hc_matrix_everything"), totals.all)) +
         '"><b>' + fmtRating(totals.all.avg) + "</b><small>" + totals.all.n + "</small></span>" : '<span class="hm-cell hm-total none" role="cell">·</span>');
     /* The grid slides sideways when the card is too narrow for its columns,
        the recipes' names staying in place (css/home.css). */
@@ -569,7 +605,7 @@
 
   /* A click on the filter: the button, a chip, a shortcut. Says whether it
      took the click. The focus goes back where it was: the card was redrawn. */
-  const PICK_ATTRS = ["data-pick-toggle", "data-pick-coffee", "data-pick-recipe", "data-pick-open", "data-pick-all"];
+  const PICK_ATTRS = ["data-pick-toggle", "data-pick-water", "data-pick-coffee", "data-pick-recipe", "data-pick-open", "data-pick-all"];
   function pickClick(matrix, target) {
     const b = target.closest && target.closest(PICK_ATTRS.map(a => "[" + a + "]").join(", "));
     if (!b) return false;
@@ -578,11 +614,13 @@
     const h = readHidden(), next = { coffees: h.coffees.slice(), recipes: h.recipes.slice() };
     const flip = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : list.concat(v));
     if (attr === "data-pick-toggle") pickOpen = !pickOpen;
+    else if (attr === "data-pick-water") pickWater = id;
     else if (attr === "data-pick-coffee") next.coffees = flip(next.coffees, id);
     else if (attr === "data-pick-recipe") next.recipes = flip(next.recipes, id);
     else if (attr === "data-pick-open") next.coffees = pickAll.coffees.filter(c => !((drawn && drawn.ctx.open) || []).includes(c));
     else { next.coffees = []; next.recipes = []; }
-    if (attr !== "data-pick-toggle") { pickOpen = true; writeHidden(next); }
+    if (attr !== "data-pick-toggle") pickOpen = true;
+    if (attr !== "data-pick-toggle" && attr !== "data-pick-water") writeHidden(next);
     drawMatrix();
     const again = Array.from(matrix.querySelectorAll("[" + attr + "]")).find(el => el.getAttribute(attr) === id) || matrix.querySelector("[data-pick-toggle]");
     if (again && typeof again.focus === "function") again.focus({ preventScroll: true });
@@ -615,5 +653,5 @@
     });
   }
 
-  Object.assign(UI, { homeCodes, lastDays, cupX, scoreScale, recipeMatrix, matrixAxes, matrixShown, matrixTotals, variantRows, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
+  Object.assign(UI, { homeCodes, lastDays, cupX, scoreScale, recipeMatrix, matrixAxes, matrixShown, cupsOfWater, matrixTotals, variantRows, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
 })();

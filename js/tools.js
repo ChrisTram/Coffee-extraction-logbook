@@ -146,7 +146,8 @@ const TOOLS = (() => {
   /* THE WATER OF THE CUP (v9.63, Chris: « ajoute un paramètre "eau" dans mes
      saisies »): which bottled water the cup was brewed with, a name on the cup
      (water_name). The choices are the waters known here, plus any name already
-     on a cup. It shows in the cup's details only: no chart reads it yet. */
+     on a cup. It shows in the cup's details; since v9.65 the home's matrix
+     reads the cups of one water at a time (js/ui-home-charts.js). */
   const WATERS = ["Aquafina", "LaVie"];
   // The choices of a water menu; `also` adds the value a menu must keep.
   function waterChoices(extractions, also) {

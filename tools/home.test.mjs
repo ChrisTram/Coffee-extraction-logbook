@@ -160,7 +160,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     check("the margin of a coffee: its average over every recipe; none without a rated cup", t.cols[2].avg === 8 && t.cols[2].n === 2 && t.cols[1] === null);
     check("the corner: everything shown, a cup without a coffee left out", t.all.n === 5 && Math.abs(t.all.avg - 7.4) < 1e-9, JSON.stringify(t.all));
     const src = read("js/ui-home-charts.js"), css = read("css/home.css");
-    check("no more four coffees and six recipes", /const MATRIX_COFFEES = 14, MATRIX_RECIPES = 16;/.test(src) && src.includes("matrixAxes(o.analyzable, codes)"));
+    check("no more four coffees and six recipes", /const MATRIX_COFFEES = 14, MATRIX_RECIPES = 16;/.test(src) && src.includes("matrixAxes(brewed, codes)"));
     // v9.64: the filter. A coffee or a recipe unticked leaves the matrix, its margins follow.
     const full = UI.matrixShown(axes, null);
     check("nothing hidden: every coffee and every recipe, none counted as hidden",
@@ -178,6 +178,27 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     check("the card keeps its width while the chips are open", src.includes('if (layout && !pickOpen) layout.classList.toggle("matrix-wide"'));
     check("the chips are styled, a finger's size on a phone", css.includes(".hm-pick[hidden] { display: none; }") && css.includes('.hm-chip[aria-pressed="false"]') &&
       css.includes("@media (pointer: coarse) { .hm-pick-btn, .hm-chip { min-height: 38px; }"));
+    // v9.65: one water at a time, the first one at each opening.
+    {
+      const w = (id, water) => ({ id: id, water_name: water });
+      const list = [w(1, "Aquafina"), w(2, "LaVie"), w(3, ""), w(4, undefined), w(5, "Volvic")];
+      check("the cups of one water; a cup that names none counts with the first water", UI.cupsOfWater(list, "Aquafina").map(e => e.id).join() === "1,3,4" &&
+        UI.cupsOfWater(list, "LaVie").map(e => e.id).join() === "2" && UI.cupsOfWater(list, "Volvic").length === 1 && UI.cupsOfWater(list, "Evian").length === 0);
+      check("the matrix reads the cups of the chosen water only, the first water unless a chip chose another",
+        src.includes("const chosen = names.includes(pickWater) ? pickWater : TOOLS.WATERS[0];") && src.includes("const brewed = cupsOfWater(o.analyzable, chosen);") &&
+        src.includes("matrixTotals(brewed, coffees, rows)") && !/matrixTotals\(o\.analyzable/.test(src));
+      check("the water is a single choice, one chip per water with its cups", src.includes('role="radiogroup"') && src.includes('role="radio" aria-checked="') && src.includes("data-pick-water") &&
+        src.includes('(!w.n && w.name !== waters.chosen ? " disabled" : "")'));
+      check("the water chosen is not kept: each opening starts on the first water", src.includes('let pickWater = "";') && !/localStorage\.setItem\([^)]*[wW]ater/.test(src) &&
+        src.includes('if (attr !== "data-pick-toggle" && attr !== "data-pick-water") writeHidden(next);'));
+      check("the subtitle says the water and the cups set aside, the button lights up on another water", src.includes('I18N.t("hc_matrix_sub_water", { w: chosen, n: aside, s: plural(aside) })') &&
+        src.includes("const filtered = nHidden > 0 || chosen !== TOOLS.WATERS[0];"));
+      check("a coffee brewed with another water only has no column", src.includes("(here.has(id) || !known.has(id))"));
+      check("the waters are plain chips, not struck", css.includes('.hm-chip.hm-water[aria-checked="false"] { border: 1px solid var(--lines); background: none; color: var(--text); }') &&
+        css.includes(".hm-chip.hm-water:disabled { opacity: 0.45; cursor: default; }"));
+      const fr = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
+      check("the water choice speaks both languages", ["hc_pick_water", "hc_pick_water_title", "hc_matrix_sub_water"].every(k => fr.includes("    " + k + ": {") && en.includes("    " + k + ": \"")));
+    }
     {
       const fr = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
       check("the filter speaks both languages", ["hc_pick_btn", "hc_pick_aria", "hc_pick_hidden", "hc_pick_open_only", "hc_pick_all", "hc_pick_none", "hc_matrix_sub_some",

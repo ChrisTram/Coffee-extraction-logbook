@@ -1080,7 +1080,14 @@ semaine (`#home-week`, `UI.weekSummary`) a quitté l'accueil en v9.45.
     ouverts seulement » et « Tout afficher ». Le choix est gardé par appareil
     (`localStorage`, clé `home-matrix-hidden` : deux listes, les cafés et les
     recettes masqués), donc un café ajouté plus tard s'affiche d'office. Tant
-    que les pastilles sont ouvertes, la carte garde sa largeur.
+    que les pastilles sont ouvertes, la carte garde sa largeur. Depuis la
+    v9.65, un premier groupe « Eau » : une pastille par eau
+    (`TOOLS.waterChoices`) avec son nombre de tasses notées, une seule cochée.
+    Le tableau ne lit que les tasses de cette eau (`UI.cupsOfWater`, pur,
+    testé ; une tasse sans eau nommée compte avec la première,
+    `TOOLS.WATERS[0]`). Ce choix n'est PAS gardé : chaque ouverture repart
+    sur Aquafina. Le sous-titre dit l'eau et combien de tasses sont laissées
+    de côté ; un café brassé seulement avec une autre eau n'a pas de colonne.
   - `#home-stock`, « Tes sachets, jusqu'à quand » (v9.45, `UI.bagLine`, sur toute
     la largeur au pied depuis la v9.46) : pour
     chaque sachet ouvert dont la taille est connue, ses grammes en marches (une

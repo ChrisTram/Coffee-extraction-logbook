@@ -421,6 +421,12 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .hm-chip[aria-pressed="false"] > span { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); }
 .hm-chip[aria-pressed="false"] .hc-dot, .hm-chip[aria-pressed="false"] .hc-glyph { opacity: 0.4; }
 .hm-chip:hover { border-color: var(--accent-strong); }
+/* v9.65: the waters, one checked. The others are plain, not struck: they are a choice, not something hidden. */
+.hm-chip.hm-water[aria-checked="false"] { border: 1px solid var(--lines); background: none; color: var(--text); }
+.hm-chip.hm-water[aria-checked="false"] .hc-glyph { opacity: 0.55; }
+.hm-chip.hm-water small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hm-chip.hm-water:disabled { opacity: 0.45; cursor: default; }
+.hm-chip.hm-water:disabled:hover { border-color: var(--lines); }
 .hm-pick-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 .hm-pick-foot .link-card { margin: 0; font-size: 0.8rem; }
 @media (pointer: coarse) { .hm-pick-btn, .hm-chip { min-height: 38px; } .hm-chip { padding: 3px 12px; } .hm-pick-foot .link-card { min-height: 40px; } }

@@ -619,4 +619,8 @@ Object.assign(I18N_FR, {
     hc_matrix_shown_coffees: { fr: "Cafés affichés" },
     hc_matrix_shown_recipes: { fr: "Recettes affichées" },
     hc_matrix_shown: { fr: "Ce qui est affiché" },
+    // waterpick (v9.65)
+    hc_pick_water: { fr: "Eau" },
+    hc_pick_water_title: { fr: "{w} : {n} tasse{s} notée{s}" },
+    hc_matrix_sub_water: { fr: "Eau {w} seulement : {n} tasse{s} à une autre eau laissée{s} de côté." },
 });

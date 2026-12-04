@@ -1356,6 +1356,10 @@ const I18N_EN = {
     hc_matrix_shown_coffees: "Coffees shown",
     hc_matrix_shown_recipes: "Recipes shown",
     hc_matrix_shown: "What is shown",
+    // waterpick (v9.65)
+    hc_pick_water: "Water",
+    hc_pick_water_title: "{w}: {n} rated cup{s}",
+    hc_matrix_sub_water: "{w} water only: {n} cup{s} brewed with another water left aside.",
   },
 
   UI: {
