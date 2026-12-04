@@ -226,6 +226,7 @@ export const TOOLS = [
     name: "add_cup",
     description: "Enregistre UNE tasse, comme la saisie de l'app : un café, une dose, une méthode. Les réglages non fournis (recette, eau, mouture, " +
       "température ou feu, tasse) reprennent ceux de la dernière tasse de ce café avec cette méthode ; copy_last false les laisse vides. " +
+      "L'eau utilisée (water_name : Aquafina, LaVie) reprend celle de la dernière tasse du carnet, quel que soit le café. " +
       "Un mélange se dit avec second_coffee et second_g (puis third_coffee et third_g) : dose_g reste le TOTAL de la tasse, chaque sachet perd ses " +
       "propres grammes et la tasse sort des moyennes de tous ses cafés. Refuse une tasse identique déjà enregistrée à la même minute. " +
       "N'ajoute qu'une tasse : aucun outil ne modifie ni ne supprime une tasse.",
@@ -237,6 +238,7 @@ export const TOOLS = [
         method: { type: "string", enum: CUP_METHODS, description: "Machine. Par défaut celle de la dernière tasse de ce café, sinon sa méthode recommandée." },
         recipe: { type: "string", description: "Nom d'une recette du carnet pour cette méthode." },
         water_g: { type: "number", minimum: 1, maximum: 1000, description: "Eau, en grammes." },
+        water_name: { type: "string", description: "Eau utilisée, par son nom (Aquafina, LaVie). Par défaut celle de la dernière tasse du carnet." },
         grind_dial: { type: "string", description: "Mouture au cadran, ex. 1.5.0." },
         temperature_c: { type: "number", minimum: 40, maximum: 100, description: "Température de l'eau (Switch seulement)." },
         heat_level: { type: "integer", minimum: 1, maximum: 10, description: "Feu de 1 à 10 (Brikka seulement)." },
@@ -565,7 +567,8 @@ export function createLogbookServer(options = {}) {
       // v9.56: a blend names its added coffees (one or two) and their grams, a share of the dose.
       app.TOOLS.isBlend(e) ? "mélange, dont " + app.TOOLS.blendParts(e).map(p => p.g + " g de " +
         ((snap.state.coffees.find(c => c.id === p.id) || {}).name || "café supprimé")).join(" et ") + " (hors moyennes)" : "",
-      e.water_g !== "" ? "eau " + e.water_g + " g" : "",
+      // v9.63: the water's name follows its grams ("eau 150 g, LaVie").
+      [e.water_g !== "" ? "eau " + e.water_g + " g" : "", e.water_name ? (e.water_g !== "" ? "" : "eau ") + e.water_name : ""].filter(Boolean).join(", "),
       e.grind_dial ? "mouture " + e.grind_dial : "",
       e.temperature_c !== "" ? e.temperature_c + " °C" : "",
       duration(e.total_time_s) ? "temps " + duration(e.total_time_s) : "",
@@ -848,6 +851,13 @@ export function createLogbookServer(options = {}) {
       const water = given("water_g") ? checkNumber("water_g", args.water_g, 1, 1000) : (sameDose ? fromLast("water_g", "eau") : "");
       const temperature = method !== "Switch" ? "" : given("temperature_c") ? checkNumber("temperature_c", args.temperature_c, 40, 100) : fromLast("temperature_c", "température");
       const heat = method !== "Brikka" ? "" : given("heat_level") ? Math.round(checkNumber("heat_level", args.heat_level, 1, 10)) : fromLast("heat_level", "feu");
+      // The water's name (v9.63): a known one, or the latest cup's, whatever its coffee.
+      let waterName = "";
+      if (given("water_name")) {
+        const choices = app.TOOLS.waterChoices(snap.state.extractions);
+        waterName = choices.find(n => fold(n) === fold(args.water_name)) || "";
+        if (!waterName) throw new ToolError("Eau inconnue : « " + args.water_name + " ». Valeurs possibles : " + choices.join(", ") + "." + nothing);
+      } else if (args.copy_last !== false) waterName = app.TOOLS.lastWater(snap.state.extractions);
       let time = "";
       if (given("total_time")) {
         time = app.TOOLS.parseDuration(args.total_time);
@@ -869,7 +879,7 @@ export function createLogbookServer(options = {}) {
 
       const cup = S.stampRow(S.normalizeExtraction({
         date_time: when, coffee_id: coffee.id, method, recipe,
-        dose_g: dose, water_g: water, grind_dial: grind, temperature_c: temperature, heat_level: heat,
+        dose_g: dose, water_g: water, water_name: waterName, grind_dial: grind, temperature_c: temperature, heat_level: heat,
         // The options of a recipe that has some (the 4:6) follow the cup they are copied from.
         recipe_variant: last && last.recipe === recipe ? last.recipe_variant : "",
         cup: last ? fromLast("cup", "tasse") : "",

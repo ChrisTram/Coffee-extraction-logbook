@@ -253,6 +253,8 @@
         '<div class="pe-fig-grid"></div>' +
         // v9.32: the cup it was drunk from, a menu of Chris's cups (Paramètres), saved on change.
         '<label class="pe-fig pe-cupsel"><span class="pe-fig-label"></span><select class="pe-cup-select"></select></label>' +
+        // v9.63: the water it was brewed with, the same quiet menu.
+        '<label class="pe-fig pe-cupsel pe-watersel"><span class="pe-fig-label"></span><select class="pe-water-select"></select></label>' +
         '<p class="pe-msg" aria-live="polite" hidden></p></section>' +
       '<section class="pe-block pe-tastes"><div class="pe-h"><h3></h3><small class="pe-h-note"></small></div>' +
         '<div class="pe-chips" role="group"></div>' +
@@ -267,7 +269,7 @@
     ed = {
       root, slider: q("#pe-rating"), host: q("#pe-rating-dial"), score: q(".pe-score"), word: q(".pe-word"),
       failed: q("#pe-failed"), clear: q(".pe-clear"), status: q(".pe-status"), statusText: q(".pe-status-text"), undoBtn: q(".pe-undo"),
-      figs: q(".pe-fig-grid"), cup: q(".pe-cup-select"), when: q(".pe-when-input"), msg: q(".pe-msg"), chips: q(".pe-tastes .pe-chips"), search: q(".pe-search"), found: q(".pe-found"),
+      figs: q(".pe-fig-grid"), cup: q(".pe-cup-select"), water: q(".pe-water-select"), when: q(".pe-when-input"), msg: q(".pe-msg"), chips: q(".pe-tastes .pe-chips"), search: q(".pe-search"), found: q(".pe-found"),
       diags: q(".pe-diag-groups"), comment: q("#pe-comment"), ratingDirty: false, undo: null, statusTimer: 0,
     };
     UI.mountRatingDial(ed.slider, ed.host);
@@ -291,6 +293,7 @@
     set(".pe-tastes .pe-h-note", I18N.t("pe_tastes_usual"));
     set(".pe-diag h3", I18N.t("pe_diag"));
     set(".pe-cupsel .pe-fig-label", I18N.t("pe_fig_cup"));
+    set(".pe-watersel .pe-fig-label", I18N.t("pe_fig_water_name"));
     set(".pe-when .pe-fig-label", I18N.t("pe_fig_when"));
     set(".pe-comment label", I18N.t("detail_comment"));
     ed.search.placeholder = I18N.t("pe_tastes_search");
@@ -421,6 +424,20 @@
     if (document.activeElement !== ed.cup) ed.cup.value = current;
   }
 
+  /* The water menu (v9.63): the known waters, any name already on a cup, and
+     « non précisée ». Same rules as the cup menu. */
+  function renderWater(e) {
+    const current = e.water_name || "";
+    const names = TOOLS.waterChoices(DATA.state.extractions, current);
+    const sig = names.join("|") + "|" + I18N.locale();
+    if (ed.water.dataset.sig !== sig) {
+      ed.water.dataset.sig = sig;
+      ed.water.innerHTML = '<option value="">' + escapeHtml(I18N.t("water_none")) + "</option>" +
+        names.map(n => '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>").join("");
+    }
+    if (document.activeElement !== ed.water) ed.water.value = current;
+  }
+
   function commitFigure(input) {
     if (!shown || !input) return;
     const key = input.dataset.figInput, f = figureOf(key);
@@ -444,6 +461,7 @@
     const f = FIGURES.find(x => x.field === field);
     const box = f ? ed.figs.querySelector('[data-fig="' + f.key + '"]')
       : field === "cup" ? ed.root.querySelector(".pe-cupsel")
+      : field === "water_name" ? ed.root.querySelector(".pe-watersel")
       : field === "comment" ? ed.root.querySelector(".pe-comment")
         : field === "descriptors" ? ed.root.querySelector(".pe-tastes")
           : field === "diagnostic" ? ed.root.querySelector(".pe-diag") : null;
@@ -561,6 +579,7 @@
     ed.when.addEventListener("blur", () => { if (pending.id && "date_time" in pending.changes) flush(); });
     // The cup: saved as soon as it is picked.
     ed.cup.addEventListener("change", () => { if (shown) queue(shown, { cup: ed.cup.value }, 0); });
+    ed.water.addEventListener("change", () => { if (shown) queue(shown, { water_name: ed.water.value }, 0); });
     // The tastes and the diagnostic: one tap toggles, saved together a moment later.
     r.addEventListener("click", ev => {
       const t = ev.target.closest("[data-pe-tag]");
@@ -621,6 +640,7 @@
     paintRating();
     renderFigures(e);
     renderCup(e);
+    renderWater(e);
     // The day and the hour follow the cup shown, except while the field has the focus.
     if (ed.when && document.activeElement !== ed.when) ed.when.value = whenValue(e.date_time);
     renderTastes(e);

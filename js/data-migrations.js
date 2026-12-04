@@ -37,7 +37,7 @@ const DATA_MIGRATIONS = (() => {
 
        Each step touches ONLY the previously seeded value. A step that
        overwrote a deliberately chosen setting would be a bug, not a migration. */
-    const CURRENT_SCHEMA = 28;
+    const CURRENT_SCHEMA = 29;
 
     /* THE ENGLISH NAMES (v9.06). Every row is translated on its way in
        (normalize*, see js/legacy-names.js), so a state that went through the
@@ -499,7 +499,17 @@ const DATA_MIGRATIONS = (() => {
        cafés ? »): two more cup columns, blend2_coffee_id and blend2_g. Same
        story: nothing to rewrite, the step only bumps the version. */
     { v: 28, name: "a third coffee in the cup", apply: () => false },
+    /* THE WATER OF THE CUP (v9.63, Chris's request): a new cup column,
+       water_name. The step only bumps the version, so that a tab still on the
+       old one is refused by the sync instead of erasing the column. The cups
+       from before get their water in migrateData (6 quinquies). */
+    { v: 29, name: "the water of the cup", apply: () => false },
     ];
+
+    /* Chris, on 4 December 2026 at 11:10: « toutes celles jusqu'à maintenant,
+       mets Aquafina, car j'avais que ça ». The date is the promise: a cup
+       brewed after it says its own water, or none. */
+    const FIRST_WATER = { name: "Aquafina", until: "2026-12-04T11:10" };
 
     /* Applies the missing steps and writes the new version. Returns true if
        something moved, so the caller knows it must persist. */
@@ -625,6 +635,19 @@ const DATA_MIGRATIONS = (() => {
           stampRow(e);
         });
       }
+
+      // 6 quinquies. The water (v9.63): every cup brewed until Chris asked
+      //    for the column was brewed with Aquafina, the only water he had.
+      //    A pass and not a schema step: a cup from before can also arrive
+      //    later (an older CSV or backup reimported, a device that starts
+      //    empty and receives the document afterwards).
+      //    IDEMPOTENT: only a cup without a water is touched, and stamped so
+      //    the other devices follow; a cup brewed after the date is left alone.
+      state.extractions.forEach(e => {
+        if (e.water_name || String(e.date_time || "") > FIRST_WATER.until) return;
+        e.water_name = FIRST_WATER.name;
+        stampRow(e);
+      });
 
       // The fixes of seeded values live in SCHEMA_STEPS, above:
       // they depend on a version number stored WITH the data.

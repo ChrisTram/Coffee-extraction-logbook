@@ -427,7 +427,7 @@ active`
 temperature_c, total_time_s, flow_time_s, yield_ml,
 added_water_ml, milk_ml, stir_count, cup, preheated_water, score_10,
 diagnostic, descriptors, comment, heat_level, failed, heating_s, recipe_variant,
-blend_coffee_id, blend_g, blend2_coffee_id, blend2_g`
+blend_coffee_id, blend_g, blend2_coffee_id, blend2_g, water_name`
 
 - Seule la dose est obligatoire en saisie (étoile rouge). Date auto si vide.
 - `yield_ml` : `volume_extrait_ml` jusqu'à la v9.05 et `volume_tasse_ml` avant
@@ -450,6 +450,14 @@ blend_coffee_id, blend_g, blend2_coffee_id, blend2_g`
   seul remonte à la deuxième place, et les grammes ajoutés ne dépassent jamais
   la dose. `DATA.calcs` donne `blend_g` (les grammes ajoutés en tout), `main_g`,
   `blend_name` (« B + C ») et `blend_parts` (`[{ id, g, name }]`).
+- `water_name` (v9.63, schéma 29) : l'eau utilisée, par son nom (« Aquafina »,
+  « LaVie »), vide pour « non précisée ». Les choix des menus viennent de
+  `TOOLS.waterChoices` (la liste `TOOLS.WATERS`, plus tout nom déjà porté par une
+  tasse) ; une saisie neuve prend `TOOLS.lastWater`, l'eau de la dernière tasse
+  qui en nomme une. `migrateData` nomme Aquafina sur toute tasse sans eau datée
+  d'au plus le 4 décembre 2026 à 11 h 10 (passe 6 quinquies, idempotente). Elle
+  se lit dans le formulaire, le panneau d'une tasse et le détail du Journal ;
+  aucun graphique, tableau ni conseil ne la lit.
 - `recipe_variant` (v9.53, schéma 26) : les options d'une recette qui en a, aujourd'hui
   la seule Tetsu 4:6. Deux mots collés par un tiret, `sweet-heavy` : la coupe des
   40 premiers % de l'eau (`sweet` 1/3 puis 2/3, `balanced` moitié moitié, `bright`
@@ -2466,7 +2474,7 @@ tasse. Deux pièces :
 | `add_bag` | nouveau sachet, avec les mêmes effets que le bouton de l'app (la fiche du café suit le sachet) ; ouvert aujourd'hui par défaut |
 | `delete_bag` | (v9.47) supprime UN sachet saisi par erreur, désigné par son identifiant (`get_coffee` les liste), comme « Supprimer ce sachet » de l'app ; ses tasses restent ; refuse le dernier sachet d'un café, un sachet inconnu ou d'un autre café |
 | `correct_stock` | grammes restants du sachet en cours, mêmes règles que la correction de stock de l'app |
-| `add_cup` | (v9.61) enregistre UNE tasse : café, dose totale, méthode, et au choix recette, eau, mouture, température (Switch) ou feu (Brikka), temps (« 3:50 »), note, « ratée », commentaire, date et heure. Mélange : `second_coffee` et `second_g`, puis `third_coffee` et `third_g`. Ce qui n'est pas donné reprend la dernière tasse de ce café sur cette machine (ni ratée ni mélange), citée dans la réponse ; l'eau seulement à un gramme de dose près ; `copy_last: false` laisse vide. Refuse une tasse identique à la même minute. N'en modifie et n'en supprime aucune |
+| `add_cup` | (v9.61) enregistre UNE tasse : café, dose totale, méthode, et au choix recette, eau, mouture, température (Switch) ou feu (Brikka), temps (« 3:50 »), note, « ratée », commentaire, date et heure, et `water_name` (v9.63 : l'eau utilisée, par défaut celle de la dernière tasse du carnet ; un nom inconnu est refusé). Mélange : `second_coffee` et `second_g`, puis `third_coffee` et `third_g`. Ce qui n'est pas donné reprend la dernière tasse de ce café sur cette machine (ni ratée ni mélange), citée dans la réponse ; l'eau seulement à un gramme de dose près ; `copy_last: false` laisse vide. Refuse une tasse identique à la même minute. N'en modifie et n'en supprime aucune |
 | `recent_cups` | les dernières tasses (10 par défaut), éventuellement pour un seul café |
 
 Un café se désigne par son identifiant ou par son nom, sans tenir compte des

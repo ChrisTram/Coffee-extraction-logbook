@@ -604,4 +604,8 @@ Object.assign(I18N_FR, {
     blend_pick_third: { fr: "Choisir le troisième café" },
     blend_part: { fr: "{g} g {n}" },
     blend_hint_part: { fr: "{g} g de {n}" },
+    // water (v9.63)
+    water_none: { fr: "non précisée" },
+    detail_water_name: { fr: "Eau utilisée" },
+    pe_fig_water_name: { fr: "Eau utilisée" },
 });

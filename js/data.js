@@ -426,6 +426,8 @@ const DATA = (() => {
     state.coffees = csvParse(DEMO_COFFEES_CSV).map(normalizeCoffee);
     state.extractions = csvParse(DEMO_EXTRACTIONS_CSV).map(normalizeExtraction);
     rejuvenateDemo(state.coffees, state.extractions);
+    // The demo's cups name a water (v9.63): its dates move, the migration's date does not.
+    state.extractions.forEach(e => { if (!e.water_name) e.water_name = TOOLS.WATERS[0]; });
     state.recipes = defaultRecipes();
     state.cups = defaultCups();
     // The demo has no purchases file: the migration builds one implicit bag

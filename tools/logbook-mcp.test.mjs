@@ -131,7 +131,7 @@ const server = makeServer({ db, token: TOKEN });
   check("every tool has a description and an object schema",
     list.result.tools.every(t => t.description && t.inputSchema && t.inputSchema.type === "object"));
   check("add_coffee requires the name", JSON.stringify(TOOLS.find(t => t.name === "add_coffee").inputSchema.required) === '["name"]');
-  check("the server sends the app's schema", server.schema === 28);
+  check("the server sends the app's schema", server.schema === 29);
 }
 
 // 2. Reading
@@ -141,7 +141,7 @@ const server = makeServer({ db, token: TOKEN });
   check("list_coffees lists the active coffees", !r.isError && r.text.includes("Ethiopia Guji") && r.text.includes("Ethiopia Sidamo"), r.text);
   check("but not the archived one by default", !r.text.includes("Kenya AA"));
   check("a read is one POST with an empty payload at the app schema",
-    requests.length === 1 && requests[0].method === "POST" && requests[0].body.schema === 28 &&
+    requests.length === 1 && requests[0].method === "POST" && requests[0].body.schema === 29 &&
     Object.keys(requests[0].body.tables).length === 0 && Object.keys(requests[0].body.tombstones).length === 0);
   check("the call goes to the tools endpoint", requests[0].url === "https://site.test/api/tools/sync");
   const all = await call(server, "list_coffees", { include_archived: true });
@@ -325,7 +325,7 @@ let newId = "";
       ...seed.tables,
       extractions: seed.tables.extractions.concat([
         { id: "e3", updated_at: T, date_time: "2026-09-22T08:15", coffee_id: "c1", method: "Brikka", recipe: "Brikka classique",
-          dose_g: 14.5, water_g: 150, grind_dial: "1.5.0", heat_level: 6, cup: "Tasse œuf", score_10: 7 },
+          dose_g: 14.5, water_g: 150, grind_dial: "1.5.0", heat_level: 6, cup: "Tasse œuf", score_10: 7, water_name: "LaVie" },
         { id: "e4", updated_at: T, date_time: "2026-09-23T08:15", coffee_id: "c1", method: "Brikka", recipe: "Brikka classique",
           dose_g: 14, water_g: 999, grind_dial: "2.0.0", score_10: 3, failed: 1 },
       ]),
@@ -363,6 +363,10 @@ let newId = "";
   const listed = await call(s, "recent_cups", { limit: 1 });
   check("recent_cups reads it back as a blend", listed.text.includes("mélange, dont 7 g de Ethiopia Sidamo (hors moyennes)"), listed.text);
 
+  // v9.63: the water's name, the logbook's latest when none is given.
+  check("a cup takes the water of the latest cup that names one, and says it after its grams",
+    row.water_name === "LaVie" && listed.text.includes("eau 150 g, LaVie"), listed.text);
+
   const again = await call(s, "add_cup", { coffee: "guji", dose_g: 14, method: "Brikka", second_coffee: "sidamo", second_g: 7, date_time: "2026-09-24T09:00" });
   check("the same call sent twice does not write two cups", again.isError && again.text.includes("déjà dans le carnet") && cupsOf().length === 5, again.text);
 
@@ -398,6 +402,11 @@ let newId = "";
   const threeRow = cupsOf().find(e => e.date_time === "2026-09-26T09:00");
   check("a blend of three fills the two pairs", !three.isError && threeRow.blend_coffee_id === "c2" && threeRow.blend_g === 4 &&
     threeRow.blend2_coffee_id === "c3" && threeRow.blend2_g === 3 && three.text.includes("4 g de Ethiopia Sidamo et 3 g de Kenya AA"), three.text);
+  const aq = await call(s, "add_cup", { coffee: "guji", dose_g: 14, method: "Brikka", water_name: "aquafina", date_time: "2026-09-27T09:00" });
+  check("a water given by its name, whatever the case", !aq.isError && cupsOf().some(e => e.date_time === "2026-09-27T09:00" && e.water_name === "Aquafina"), aq.text);
+  await refused("an unknown water is refused, the choices named", { coffee: "guji", dose_g: 14, method: "Brikka", water_name: "Evian" }, "Aquafina, LaVie");
+  const dry = await call(s, "add_cup", { coffee: "guji", dose_g: 14, method: "Brikka", copy_last: false, date_time: "2026-09-28T09:00" });
+  check("copy_last false leaves the water unnamed too", !dry.isError && cupsOf().find(e => e.date_time === "2026-09-28T09:00").water_name === "", dry.text);
   check("no tool edits or deletes a cup", !TOOLS.some(t => /edit_cup|delete_cup|remove_cup|update_cup/.test(t.name)) &&
     TOOLS.find(t => t.name === "add_cup").inputSchema.required.join() === "coffee,dose_g");
 }
@@ -426,7 +435,7 @@ let newId = "";
   const w = await call(wrong, "list_coffees", {});
   check("a wrong token: the site refuses, said plainly", w.isError && w.text.includes("refuse le jeton"), w.text);
   check("without ever repeating that token", !w.text.includes(OTHER) && !outputs.join("").includes(OTHER));
-  const newer = makeDb({ ...seed, schema: 29 });
+  const newer = makeDb({ ...seed, schema: 30 });
   const ahead = makeServer({ db: newer, token: TOKEN });
   const a = await call(ahead, "add_coffee", { name: "Y" });
   check("a document newer than the tool: refused, nothing written", a.isError && a.text.includes("plus récente") &&

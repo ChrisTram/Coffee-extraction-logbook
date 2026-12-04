@@ -36,6 +36,8 @@
     "f-power", "f-variant",
     // v9.56: the second coffee of a blend and its grams; v9.60: the third.
     "f-blend-coffee", "f-blend-g", "f-blend2-coffee", "f-blend2-g",
+    // v9.63: the water of the cup.
+    "f-water-name",
   ];
   // "ratée" and agitation were forgotten on restore (v8.72).
   const DRAFT_CHECKBOXES = ["f-preheat", "f-add-water-yes", "f-failed", "f-agitation-yes"];
@@ -137,6 +139,11 @@
     if ($("#f-variant") && $("#f-variant").value && UI.setVariant) {
       UI.setVariant($("#f-variant").value, true);
       entry.variantTouched = true;
+    }
+    // The draft's water is Chris's pick, not a default to follow (v9.63).
+    if (typeof b.values["f-water-name"] === "string" && UI.fillWaterSelect) {
+      entry.waterTouched = true;
+      UI.fillWaterSelect(b.values["f-water-name"]);
     }
     // The blend's field opens on what the draft put back in it (v9.56).
     if (UI.restoreBlend) UI.restoreBlend();

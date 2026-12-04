@@ -143,6 +143,8 @@
       recipe_variant: r.has_variants && UI.usualVariant ? UI.usualVariant(coffeeId) : "",
       dose_g: r.dose || fallbacks.dose,
       water_g: r.water,
+      // The water of the latest cup (v9.63): the quick entry asks nothing.
+      water_name: TOOLS.lastWater(DATA.state.extractions),
       grind_dial: quickCoffee && Number(quickCoffee.pre_ground) === 1 ? "" : r.dial,
       temperature_c: r.temp,
       total_time_s: "",

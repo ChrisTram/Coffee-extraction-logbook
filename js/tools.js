@@ -143,6 +143,29 @@ const TOOLS = (() => {
     return (e.coffee_id === coffeeId ? tenth(total - added) : 0) + (part ? Math.min(part.g, total) : 0);
   }
 
+  /* THE WATER OF THE CUP (v9.63, Chris: « ajoute un paramètre "eau" dans mes
+     saisies »): which bottled water the cup was brewed with, a name on the cup
+     (water_name). The choices are the waters known here, plus any name already
+     on a cup. It shows in the cup's details only: no chart reads it yet. */
+  const WATERS = ["Aquafina", "LaVie"];
+  // The choices of a water menu; `also` adds the value a menu must keep.
+  function waterChoices(extractions, also) {
+    const names = WATERS.slice();
+    const add = n => { n = String(n || "").trim(); if (n && !names.includes(n)) names.push(n); };
+    (extractions || []).forEach(e => add(e && e.water_name));
+    add(also);
+    return names;
+  }
+  // The water of the latest cup that names one: what a new cup starts with.
+  function lastWater(extractions) {
+    let best = null;
+    (extractions || []).forEach(e => {
+      if (!e || !e.water_name) return;
+      if (!best || String(e.date_time || "") > String(best.date_time || "")) best = e;
+    });
+    return best ? best.water_name : "";
+  }
+
   /* A DURATION AS TYPED: « 3:45 », « 3'45 », « 3 45 », « 3.45 », « 3m45 »; a
      bare number under 10 is minutes (« 4 »), above it seconds (« 258 »). "" for
      nothing, null when unreadable. One reading for the cup's panel (v9.31) and
@@ -164,5 +187,5 @@ const TOOLS = (() => {
   }
 
   return { average, localDateKey, versionSite, versionedUrl, escapeHtml, awayParse, awaySerialize, isAway, awayDaysBetween,
-    blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration };
+    blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration, WATERS, waterChoices, lastWater };
 })();

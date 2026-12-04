@@ -3106,6 +3106,49 @@ par la même fusion que les appareils : c'est la tasse que la saisie aurait
 écrite, mélange compris (`blend_coffee_id`, `blend_g`, et la paire du
 troisième café).
 
+### v9.63 : l'eau de la tasse, un nom et une date
+
+Chris : « sans que ça apparaisse forcément dans les graphiques / historique (on
+peut le laisser que dans les détails de la saisie pour l'instant) ajoute un
+paramètre "eau" dans mes saisies. Toutes celles jusqu'à maintenant mets Aquafina
+car j'avais que ça. Ajoute-moi un nouveau choix "laVie" ».
+
+UN NOM SUR LA TASSE, PAS UNE TABLE. La colonne `water_name` porte le nom de
+l'eau en clair, comme `cup` porte le nom de la tasse. Les choix sont une
+liste dans le code (`TOOLS.WATERS` : Aquafina, LaVie), plus tout nom déjà
+porté par une tasse. Une table des eaux avec son éditeur dans les Paramètres
+aurait été le même travail que celle des tasses pour deux valeurs ; une
+troisième eau est une ligne à ajouter à la liste. La marque s'écrit « LaVie »,
+comme sur la bouteille.
+
+AQUAFINA PAR UNE DATE, PAS PAR UNE ÉTAPE DE SCHÉMA. « Jusqu'à maintenant » est
+une date : le 4 décembre 2026 à 11 h 10, l'heure de la demande. Une passe de
+`migrateData` (6 quinquies) nomme Aquafina sur toute tasse sans eau brassée
+jusque-là, et la tamponne pour que les autres appareils suivent. Une étape de
+schéma, jouée une seule fois, aurait manqué deux cas réels : un appareil qui
+démarre vide écrit la version courante AVANT de recevoir le document (le
+piège décrit en tête de data-migrations.js), et une vieille sauvegarde ou un
+vieux CSV réimporté arrive après. La passe est idempotente et ne touche jamais
+une tasse d'après la date : une tasse enregistrée depuis sans eau reste « non
+précisée », ce qui est vrai. Contrepartie assumée : une tasse d'avant la date ne
+peut pas rester « non précisée », elle redevient Aquafina au chargement suivant.
+L'étape 29 existe quand même, vide : elle monte la version pour qu'un onglet
+resté sur l'ancien code soit refusé par la synchro au lieu d'effacer la colonne.
+
+LE DÉFAUT EST LA DERNIÈRE TASSE. Chris ne change pas d'eau à chaque tasse, il
+finit une bouteille. Une saisie neuve, une copie (« Refaire ») et la saisie
+rapide prennent l'eau de la dernière tasse qui en nomme une ; modifier une tasse
+garde la sienne. Le menu choisi à la main ne bouge plus quand les données
+arrivent (`entry.waterTouched`, le même drapeau que pour la tasse).
+
+VISIBLE SEULEMENT DANS LES DÉTAILS, comme demandé : le formulaire, le panneau
+d'une tasse (un menu, donc corrigeable), le détail du Journal et le CSV. Un test
+vérifie qu'aucun graphique ni tableau ne lit `water_name` : le jour où l'eau
+entre dans une analyse, ce sera une décision, pas un oubli.
+
+La démonstration nomme Aquafina sur toutes ses tasses au chargement : ses dates
+sont rajeunies à chaque ouverture, la date de la passe ne les couvrirait plus.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

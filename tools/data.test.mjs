@@ -786,15 +786,16 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     DATA.state.recipes = STARTER_RECIPES.map(d => DATA.normalizeRecipe(d));
     DATA.state.extractions = [
       DATA.normalizeExtraction({ id: "v-old", date_time: "2026-11-01T09:00", method: "Switch", recipe: "Tetsu 4:6", water_g: 225, updated_at: 5 }),
-      DATA.normalizeExtraction({ id: "v-set", date_time: "2026-11-02T09:00", method: "Switch", recipe: "Tetsu 4:6", recipe_variant: "bright-light", updated_at: 6 }),
-      DATA.normalizeExtraction({ id: "v-other", date_time: "2026-11-03T09:00", method: "Switch", recipe: "La Sherrycipe", updated_at: 7 }),
+      DATA.normalizeExtraction({ id: "v-set", date_time: "2026-11-02T09:00", method: "Switch", recipe: "Tetsu 4:6", recipe_variant: "bright-light", water_name: "Aquafina", updated_at: 6 }),
+      // v9.63: both name their water, so only the options can stamp them here.
+      DATA.normalizeExtraction({ id: "v-other", date_time: "2026-11-03T09:00", method: "Switch", recipe: "La Sherrycipe", water_name: "Aquafina", updated_at: 7 }),
     ];
     DATA.migrateData();
     const by = id => DATA.state.extractions.find(e => e.id === id);
     check("step 26: an old 4:6 cup gets the options brewed then, stamped", by("v-old").recipe_variant === "sweet-heavy" && Number(by("v-old").updated_at) > 5);
     check("a cup that already has options keeps them, unstamped", by("v-set").recipe_variant === "bright-light" && by("v-set").updated_at === 6);
     check("a cup of another recipe has none", by("v-other").recipe_variant === "" && by("v-other").updated_at === 7);
-    check("the logbook is at schema 28", DATA.state.settings[0].schema_version === 28, String(DATA.state.settings[0].schema_version));
+    check("the logbook is at schema 29", DATA.state.settings[0].schema_version === 29, String(DATA.state.settings[0].schema_version));
     DATA.migrateData();
     check("played twice, step 26 changes nothing more", by("v-old").recipe_variant === "sweet-heavy");
     // A renamed 4:6 is still found, by its id.
@@ -804,9 +805,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     DATA.state.extractions = [DATA.normalizeExtraction({ id: "v-ren", method: "Switch", recipe: "Ma 4:6", updated_at: 5 })];
     DATA.migrateData();
     check("step 26 follows a renamed 4:6", DATA.state.extractions[0].recipe_variant === "sweet-heavy");
-    // v9.56: the blend's two columns came after them, at the end of the row; v9.60: the third coffee's two.
+    // v9.56: the blend's two columns came after them, at the end of the row; v9.60: the third coffee's two; v9.63: the water.
     check("the options are a column of the cups CSV, the blend after them",
-      DATA.EXT_COLS.slice(DATA.EXT_COLS.indexOf("recipe_variant")).join() === "recipe_variant,blend_coffee_id,blend_g,blend2_coffee_id,blend2_g");
+      DATA.EXT_COLS.slice(DATA.EXT_COLS.indexOf("recipe_variant")).join() === "recipe_variant,blend_coffee_id,blend_g,blend2_coffee_id,blend2_g,water_name");
     /* v9.54: a 4:6 cup that arrives later without options (an older CSV, the
        demonstration) gets them too, the schema being already at 26. */
     before();
@@ -3170,11 +3171,11 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
         recipe: "Tetsu 4:6", dose_g: 15, water_g: 240, grind_dial: "2.0.0", temperature_c: 93, total_time_s: 200,
         flow_time_s: 40, yield_ml: 210, added_water_ml: 20, milk_ml: "", stir_count: 2, cup: "Classic Mug",
         preheated_water: "", score_10: 8.5, diagnostic: "Équilibré", descriptors: "noisette|caramel", comment: "rond",
-        heat_level: "", failed: "", heating_s: 110, recipe_variant: "sweet-heavy" }),
+        heat_level: "", failed: "", heating_s: 110, recipe_variant: "sweet-heavy", water_name: "Aquafina" }),
       DATA.normalizeExtraction({ id: "e2", updated_at: 2002, date_time: "2026-09-02T07:30", coffee_id: "cB", method: "Brikka",
         recipe: "Brikka classique", dose_g: 14, water_g: 150, grind_dial: "1.5.0", total_time_s: 240, flow_time_s: 30,
         yield_ml: 95, milk_ml: 60, cup: "Loveramics Flat White Egg", score_10: 4, diagnostic: "Sur-extrait (amer)",
-        descriptors: "brûlé", heat_level: 3, failed: 1 }),
+        descriptors: "brûlé", heat_level: 3, failed: 1, water_name: "Aquafina" }),
     ],
     recipes: [...STARTER_RECIPES.map(recipeOf), recipeOf({ id: "perso", updated_at: 3001, name: "Ma recette", number: "",
       method: "Switch", family: "", variant: "", subtitle: "Pour tester", dose: 16, water: 250, temp: 92, tempText: "92 °C",
@@ -3252,7 +3253,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("tombstones preserved under the new table names", JSON.stringify(st.tombstones) === JSON.stringify(NEW_TOMBS),
       JSON.stringify(st.tombstones));
     check("the drawing names follow", st.settings[0].drawings === "shelf,!clock,podium", st.settings[0].drawings);
-    check("the logbook moves to the current schema (28)", st.settings[0].schema_version === 28, String(st.settings[0].schema_version));
+    check("the logbook moves to the current schema (29)", st.settings[0].schema_version === 29, String(st.settings[0].schema_version));
     const keys = [...idb.store.keys()].sort();
     check("the French keys are removed from IndexedDB", Object.keys(LEGACY.TABLES).concat("tombes").every(k => !idb.store.has(k)), keys.join());
     check("and the English ones written", TABLE_NAMES.concat("tombstones").every(k => idb.store.has(k)), keys.join());
@@ -3384,7 +3385,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
       !("note_sur_10" in app.DATA.state.extractions[0]), JSON.stringify(app.DATA.state.extractions[0]).slice(0, 80));
     check("and raw old tombstones", app.DATA.state.tombstones.coffees && app.DATA.state.tombstones.coffees.z === 1);
     check("without restamping the row", app.DATA.state.extractions[0].updated_at === 2001);
-    check("the schema is at 28, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 28;") &&
+    check("the schema is at 29, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 29;") &&
       SOURCE_DATA.includes('{ v: 21, name: "English names", apply: convertLegacyNames }'));
     /* Tetsu 4:6 at 250 g by default (v9.08): the seed says so, and step 22
        moves a stored recipe still at the seeded 225 g, never a retouched one. */
@@ -3897,7 +3898,7 @@ for (const sheet of CSS_SHEETS) {
   DATA.state.extractions = [N(plain("p1")), N({ ...plain("p2"), date_time: "2026-11-11T08:00" }), N({ ...plain("p3"), date_time: "2026-11-12T08:00", score_10: 8 }), blend];
 
   check("a blend keeps its second coffee and its grams", blend.blend_coffee_id === "ba" && blend.blend_g === 4);
-  check("the two columns go to the CSV", DATA.csvSerialize([blend], DATA.EXT_COLS).split("\n")[1].endsWith(",ba,4,,"));
+  check("the two columns go to the CSV", DATA.csvSerialize([blend], DATA.EXT_COLS).split("\n")[1].endsWith(",ba,4,,,"));
   check("the second bag gives its own grams", DATA.bagStock("ba", 15).remaining === 200 - 45 - 4, String(DATA.bagStock("ba", 15).remaining));
   check("the first bag gives the rest of the dose", DATA.bagStock("bb", 15).remaining === 250 - 11, String(DATA.bagStock("bb", 15).remaining));
   const c = DATA.calcs(blend);
@@ -3936,7 +3937,7 @@ for (const sheet of CSS_SHEETS) {
     blend_coffee_id: "ba", blend_g: 4, blend2_coffee_id: "bc", blend2_g: "3,5" });
   DATA.state.extractions.push(three);
   check("a third coffee keeps its grams too", three.blend_coffee_id === "ba" && three.blend_g === 4 && three.blend2_coffee_id === "bc" && three.blend2_g === 3.5);
-  check("the four columns go to the CSV", DATA.csvSerialize([three], DATA.EXT_COLS).split("\n")[1].endsWith(",ba,4,bc,3.5"));
+  check("the four columns go to the CSV", DATA.csvSerialize([three], DATA.EXT_COLS).split("\n")[1].endsWith(",ba,4,bc,3.5,"));
   check("each of the three bags gives its own grams",
     stock("ba") === before3.ba - 4 && stock("bc") === before3.bc - 3.5 && stock("bb") === before3.bb - 9.5,
     [stock("ba") - before3.ba, stock("bc") - before3.bc, stock("bb") - before3.bb].join(" / "));
@@ -3967,6 +3968,54 @@ for (const sheet of CSS_SHEETS) {
     /<div class="blend-row" id="blend-row-2" hidden>/.test(page) && page.includes('id="f-blend2-coffee"') && page.includes('id="f-blend2-g"') &&
     page.includes('id="blend-more">+ Un troisième café</button>') && ["blend_pick_third", "blend_part", "blend_hint_part"].every(k => bilingual(k)));
   DATA.state.coffees = keep.coffees; DATA.state.extractions = keep.extractions; DATA.state.purchases = keep.purchases;
+}
+
+/* v9.63: THE WATER OF THE CUP. Chris: « ajoute un paramètre "eau" dans mes
+   saisies. Toutes celles jusqu'à maintenant mets Aquafina car j'avais que ça.
+   Ajoute-moi un nouveau choix "laVie" ». A name on the cup (water_name), two
+   known waters, and a pass that names Aquafina on every cup brewed until he
+   asked, on 4 December 2026 at 11:10. */
+{
+  const keep = DATA.state.extractions;
+  const N = DATA.normalizeExtraction;
+  const T = Function(readFileSync(join(ROOT, "js/tools.js"), "utf8") + "\nreturn TOOLS;")();
+  check("the water is the last column of the cups CSV", DATA.EXT_COLS[DATA.EXT_COLS.length - 1] === "water_name");
+  check("a cup keeps its water's name, trimmed and made safe",
+    N({ water_name: " LaVie " }).water_name === "LaVie" && N({}).water_name === "" && !N({ water_name: "<b>" }).water_name.includes("<"));
+  check("the known waters are Aquafina and LaVie, then any name already on a cup",
+    T.WATERS.join() === "Aquafina,LaVie" &&
+    T.waterChoices([{ water_name: "Volvic" }, { water_name: "LaVie" }, {}], "Evian").join() === "Aquafina,LaVie,Volvic,Evian");
+  check("a new cup starts with the water of the latest cup that names one",
+    T.lastWater([{ date_time: "2026-12-05T08:00", water_name: "LaVie" }, { date_time: "2026-12-06T08:00", water_name: "" },
+      { date_time: "2026-12-01T08:00", water_name: "Aquafina" }]) === "LaVie" && T.lastWater([]) === "" && T.lastWater([{ date_time: "2026-12-06T08:00" }]) === "");
+
+  DATA.state.extractions = [
+    N({ id: "w-old", date_time: "2026-12-04T11:10", updated_at: 5 }),
+    N({ id: "w-new", date_time: "2026-12-04T11:11", updated_at: 6 }),
+    N({ id: "w-set", date_time: "2026-11-01T09:00", water_name: "LaVie", updated_at: 7 }),
+  ];
+  DATA.migrateData();
+  const by = id => DATA.state.extractions.find(e => e.id === id);
+  check("every cup until 4 December at 11:10 gets Aquafina, stamped", by("w-old").water_name === "Aquafina" && Number(by("w-old").updated_at) > 5,
+    JSON.stringify(by("w-old")).slice(0, 120));
+  check("a cup brewed after is left without a water, unstamped", by("w-new").water_name === "" && by("w-new").updated_at === 6);
+  check("a cup that names its water keeps it, unstamped", by("w-set").water_name === "LaVie" && by("w-set").updated_at === 7);
+  const stamp = by("w-old").updated_at;
+  DATA.migrateData();
+  check("played twice, the pass changes nothing more", by("w-old").updated_at === stamp && by("w-new").water_name === "");
+  check("the schema moved for the column", SOURCE_DATA.includes("const CURRENT_SCHEMA = 29;") &&
+    SOURCE_DATA.includes('{ v: 29, name: "the water of the cup", apply: () => false }'));
+  const page = readFileSync(join(ROOT, "index.html"), "utf8");
+  const form = page.slice(page.indexOf('id="f-cup"'), page.indexOf('class="options-entry"'));
+  check("the entry has its water menu, after the cup", form.includes('<label for="f-water-name">Eau utilisée</label>') && form.includes('<select id="f-water-name"></select>'));
+  check("the words of the water are in both languages", ["water_none", "detail_water_name", "pe_fig_water_name"].every(k => bilingual(k)));
+  const src = f => readFileSync(join(ROOT, f), "utf8");
+  check("the cup's panel edits it and the history's detail names it",
+    src("js/ui-panel-edit.js").includes('queue(shown, { water_name: ed.water.value }, 0)') && src("js/ui-history.js").includes('item("detail_water_name"'));
+  check("no chart nor table reads the water yet (Chris: only in the cup's details for now)",
+    ["js/charts.js", "js/ui-table.js", "js/ui-home-charts.js", "js/ui-analytics.js", "js/ui-dashboard.js"]
+      .every(f => { try { return !src(f).includes("water_name"); } catch (e) { return true; } }));
+  DATA.state.extractions = keep;
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

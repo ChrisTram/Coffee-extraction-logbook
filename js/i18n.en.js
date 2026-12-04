@@ -1341,6 +1341,10 @@ const I18N_EN = {
     blend_pick_third: "Pick the third coffee",
     blend_part: "{g} g {n}",
     blend_hint_part: "{g} g of {n}",
+    // water (v9.63)
+    water_none: "not specified",
+    detail_water_name: "Water used",
+    pe_fig_water_name: "Water used",
   },
 
   UI: {
@@ -2103,6 +2107,7 @@ const I18N_EN = {
       // New entry fields
       "Volume extrait (ml)": "Extracted volume (ml)",
       "Tasse utilisée": "Cup used",
+      "Eau utilisée": "Water used",
       "Versée chaude dans la chaudière, comme la recette le demande.": "Poured hot into the boiler, as the recipe asks.",
       "Ajout d'eau après extraction": "Water added after extraction",
       "Pour allonger la boisson. N'entre pas dans le ratio.": "To lengthen the drink. Does not count in the ratio.",

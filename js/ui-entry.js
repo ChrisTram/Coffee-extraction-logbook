@@ -255,6 +255,24 @@
     if (v && DATA.state.cups.some(t => t.name === v)) sel.value = v;
   }
 
+  /* The water menu (v9.63): the known waters, any name already on a cup, and
+     « non précisée ». A blank form follows the water of the latest cup until
+     Chris picks one; `keep` sets the value (an edited cup's own). */
+  function fillWaterSelect(keep) {
+    const sel = $("#f-water-name");
+    if (!sel) return;
+    const follow = typeof keep !== "string" && !entry.waterTouched && !entry.editId;
+    const v = typeof keep === "string" ? keep : follow ? TOOLS.lastWater(DATA.state.extractions) : sel.value;
+    const names = TOOLS.waterChoices(DATA.state.extractions, v);
+    const sig = names.join("|") + "|" + I18N.locale();
+    if (sel.dataset.sig !== sig) {
+      sel.dataset.sig = sig;
+      sel.innerHTML = '<option value="">' + titleAttr(I18N.t("water_none")) + "</option>" +
+        names.map(n => '<option value="' + titleAttr(n) + '">' + titleAttr(n) + "</option>").join("");
+    }
+    sel.value = v || "";
+  }
+
   /* The cup overflow warning was REMOVED. It compared the expected volume to the
      capacity and cried overflow, assuming everything is served at once. But
      you can perfectly well pour in two goes, which makes the warning wrong in
@@ -750,6 +768,9 @@
     // A blank form takes its brewer's cup again (v9.48), whatever the last cup left there.
     const cup = UI.defaultCup(entry.method);
     if (cup) $("#f-cup").value = cup;
+    // And the water of the latest cup (v9.63).
+    entry.waterTouched = false;
+    fillWaterSelect();
     prefillFromRecipe($("#f-recipe").value);
   }
 
@@ -790,6 +811,9 @@
     $("#row-agitation").hidden = !$("#f-agitation-yes").checked;
     $("#f-agitation").value = ext.stir_count !== undefined && ext.stir_count !== "" ? ext.stir_count : 1;
     $("#f-cup").value = isDuplicate ? (UI.defaultCup(ext.method || "Brikka") || ext.cup || "") : (ext.cup || "");
+    // A saved cup keeps its own water; a copy is brewed today, with the water of the latest cup.
+    entry.waterTouched = true;
+    fillWaterSelect(isDuplicate ? (TOOLS.lastWater(DATA.state.extractions) || ext.water_name || "") : (ext.water_name || ""));
     $("#f-milk").value = ext.milk_ml !== undefined ? ext.milk_ml : "";
     $("#field-milk").hidden = !(findRecipe(ext.recipe) || {}).milk;
     writeDuration("f-total", ext.total_time_s);
@@ -883,6 +907,7 @@
       milk_ml: !$("#field-milk").hidden ? $("#f-milk").value : "",
       stir_count: entry.method === "Switch" && $("#f-agitation-yes").checked ? ($("#f-agitation").value || 1) : "",
       cup: $("#f-cup").value,
+      water_name: $("#f-water-name").value,
       preheated_water: entry.method === "Brikka" && $("#f-preheat").checked ? 1 : "",
       failed: $("#f-failed").checked ? 1 : "",
       heat_level: entry.method === "Brikka" ? $("#f-power").value : "",
@@ -1033,6 +1058,7 @@
     $("#f-milk").addEventListener("input", updateLive);
     // Picked by hand: the brewer no longer decides for this entry.
     $("#f-cup").addEventListener("change", () => { entry.cupTouched = true; updateMilk(); updateLive(); });
+    $("#f-water-name").addEventListener("change", () => { entry.waterTouched = true; UI.scheduleDraft(); });
     $("#btn-cups").addEventListener("click", () => {
       const editor = $("#cups-editor");
       editor.hidden = !editor.hidden;
@@ -1062,7 +1088,7 @@
     updateWarnings, updatePreheatField, updateDiagnosticCorrection,
     updateSliders, updateMilk, updateLive, markDateTouched,
     entryRating, prefillFromRecipe, refreshEntryDate, resetEntry,
-    fillCoffeeSelect, refreshCoffeeSelect, coffeeOptions, fillRecipeSelect, fillCupSelect, renderCupEditor,
+    fillCoffeeSelect, refreshCoffeeSelect, coffeeOptions, fillRecipeSelect, fillCupSelect, fillWaterSelect, renderCupEditor,
     entry, onCoffeeChoice, onPreheat, estimatedVolume,
   });
 })();

@@ -287,6 +287,7 @@
         UI.renderRecipes();
       });
       ifChanged("cups", DATA.state.cups, UI.fillCupSelect);
+      UI.fillWaterSelect();
       if (UI.isQuickOpen()) UI.updateQuickPanel();
       renderCurrentScreen();
     });
@@ -325,6 +326,7 @@
     UI.fillRecipeSelect();
     fillRecommendedRecipeSelect();
     UI.fillCupSelect();
+    UI.fillWaterSelect();
     UI.renderRecipes();
     UI.renderRangeTable();
     UI.renderConverter();
@@ -368,6 +370,7 @@
     UI.fillRecipeSelect();
     fillRecommendedRecipeSelect();
     UI.fillCupSelect();
+    UI.fillWaterSelect();
     UI.renderRecipes();
     try { $("#chrono-beep").checked = localStorage.getItem("beeps") !== "0"; } catch (e) { /* never mind */ }
     // BEFORE anything that reads replis: the converter and the entry form depend on it.

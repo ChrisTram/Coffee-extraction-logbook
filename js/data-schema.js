@@ -17,7 +17,7 @@ const DATA_SCHEMA = (() => {
     "grind_dial", "temperature_c", "total_time_s", "flow_time_s",
     "yield_ml", "added_water_ml", "milk_ml", "stir_count", "cup", "preheated_water",
     "score_10", "diagnostic", "descriptors", "comment", "heat_level", "failed", "heating_s", "recipe_variant",
-    "blend_coffee_id", "blend_g", "blend2_coffee_id", "blend2_g"];
+    "blend_coffee_id", "blend_g", "blend2_coffee_id", "blend2_g", "water_name"];
 
   /* Settings for Chris's equipment. ONE single row, with a fixed id, because
      there is a single user: see normalizeSettings for why it is a table.
@@ -212,6 +212,9 @@ const DATA_SCHEMA = (() => {
       blend_g: blend[0].g,
       blend2_coffee_id: blend[1].id,
       blend2_g: blend[1].g,
+      /* The water the cup was brewed with (v9.63), a name: "Aquafina",
+         "LaVie". Empty means "not said". */
+      water_name: safeText(r.water_name).trim().slice(0, 40),
     };
   }
 

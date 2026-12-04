@@ -1690,5 +1690,45 @@ check("the temperature field no longer has a misleading placeholder", !tempField
     !/Flat White Egg/.test(entrySrc + others));
 }
 
+/* v9.63: THE WATER OF THE CUP in the entry form: a blank form follows the
+   latest cup, a hand pick stays, an edited cup keeps its own, a copy is brewed
+   today. */
+{
+  const D = api.DATA, ui = api.UI, field = document.querySelector("#f-water-name");
+  const kept = D.state.extractions;
+  check("v9.63: the entry has a water menu", !!field);
+  D.state.extractions = kept.map(e => Object.assign({}, e, { water_name: "Aquafina" }));
+  ui.resetEntry();
+  check("v9.63: a blank form takes the water of the latest cup", field.value === "Aquafina" && ui.entry.waterTouched === false, String(field.value));
+  check("v9.63: the menu offers Aquafina, LaVie and « non précisée »",
+    ["Aquafina", "LaVie", "non précisée"].every(w => String(field.innerHTML).includes(w)), String(field.innerHTML));
+  const latest = D.state.extractions.reduce((a, b) => (String(b.date_time) > String(a.date_time) ? b : a));
+  latest.water_name = "LaVie";
+  ui.fillWaterSelect();
+  check("v9.63: and follows it when the data moves", field.value === "LaVie", String(field.value));
+  field.value = "Aquafina";
+  ui.entry.waterTouched = true;
+  ui.fillWaterSelect();
+  check("v9.63: a water picked by hand stays", field.value === "Aquafina", String(field.value));
+  ui.resetEntry();
+  check("v9.63: a blank form forgets the hand pick", field.value === "LaVie" && ui.entry.waterTouched === false, String(field.value));
+  const other = D.state.extractions.find(e => e !== latest);
+  ui.loadExtractionIntoEntry(Object.assign({}, other, { water_name: "" }));
+  check("v9.63: editing a cup without a water keeps it without", field.value === "", String(field.value));
+  ui.resetEntry();
+  ui.loadExtractionIntoEntry(Object.assign({}, other, { water_name: "Aquafina" }));
+  check("v9.63: editing a cup keeps its own water", field.value === "Aquafina", String(field.value));
+  ui.resetEntry();
+  ui.loadExtractionIntoEntry(Object.assign({}, other, { water_name: "Aquafina" }), true);
+  check("v9.63: a copy takes the water of the latest cup", field.value === "LaVie", String(field.value));
+  ui.resetEntry();
+  const shown = ui.extsWithCalcs().find(x => x.id === latest.id);
+  check("v9.63: the history's detail names the water", !!shown && ui.detailContent(shown).includes("LaVie") &&
+    !ui.detailContent(Object.assign({}, shown, { water_name: "" })).includes("Eau utilisée"));
+  D.state.extractions = kept;
+  D.notify();
+  ui.resetEntry();
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);
