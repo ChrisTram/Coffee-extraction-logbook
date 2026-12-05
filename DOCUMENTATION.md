@@ -1246,7 +1246,7 @@ attendent dans un plateau au-dessus de la grille (`#an-arr-tray`), avec
 « Disposition d'origine » (ordre, tailles et masquées remis, les épingles
 gardées). Échap ou « Terminé » quittent le mode, changer d'écran aussi.
 Le choix vit sur l'appareil (localStorage `analytics-bento` :
-`{ order, hidden, pinned, size: { tuile: { w, h } } }`, nettoyé par
+`{ order, hidden, pinned, size: { tuile: { w, h } }, homeSize, seeded }`, nettoyé par
 `UI.arrangeLayout` ; `UI.arrangeOrder` range une tuile inconnue du choix
 après celle qu'elle suit dans la page). `UI.applyBento()` pose chaque tuile à
 sa place : `data-chosen-w` et `data-chosen-h` (lus par js/ui-bento.js ; une
@@ -1263,7 +1263,14 @@ les dessine seules (chaque tuile a son entrée : `PERIOD_TILES`, `OWN_TILES`,
 elles reviennent à leur place. Rien d'épinglé : rien n'est déplacé ni calculé.
 Les tuiles qui suivent la période prennent celle choisie dans Analyses, dite
 par `#home-pins-period` (qui y mène). L'accueil a son propre « Arranger »
-(ordre des épingles, retirer, tailles).
+(ordre des épingles, retirer, tailles). Depuis la v9.71 un appareil part avec
+trois épingles (`HOME_DEFAULT` : le calendrier, l'horloge, les chiffres clés,
+dans cet ordre ; `UI.arrangeSeed`), données une seule fois (`seeded` dans la
+disposition gardée : une épingle retirée ne revient pas), et l'accueil a ses
+propres tailles (`homeSize`, à côté de `size` pour Analyses) : les chiffres
+clés y sont une bande sur toute la largeur (`HOME_DEFAULT_SIZE`), sous le
+calendrier et l'horloge côte à côte, alors qu'ils restent sur un tiers en
+Analyses.
 SÉRIES ET PALIERS (R9, v9.23, `data-tile="milestones"`, `#tile-milestones`, toute
 la largeur, sa propre fenêtre) : la série en cours et la meilleure avec ses dates, les
 paliers de `MILESTONES.compute` sur une ligne (en colonne sur une page étroite), les

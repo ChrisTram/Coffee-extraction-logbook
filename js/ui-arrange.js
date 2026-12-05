@@ -11,7 +11,8 @@
  *
  * What is chosen is kept on this device (localStorage `analytics-bento`):
  * a layout depends on the screen it was made on.
- *   { order: [ids], hidden: [ids], pinned: [ids], size: { id: { w, h } } }
+ *   { order: [ids], hidden: [ids], pinned: [ids], size: { id: { w, h } },
+ *     homeSize: { id: { w, h } }, seeded: 1 }
  *
  * A pinned tile is the SAME node as in Analyses: when the home is drawn it
  * moves into the home's own grid (#home-pin-tiles, packed by the same
@@ -25,6 +26,13 @@
   const KEY = "analytics-bento";
   const WIDTHS = [3, 4, 6, 8, 12];
   const H_STEP = 20, H_MIN = 120, H_MAX = 900;
+  /* v9.71, Chris: « chiffres clés, les 18 dernières semaines et l'horloge du
+     café peuvent passer sur l'accueil mais sous tout ce qui est déjà là ».
+     Pinned from the start, in the order that packs best: the calendar and
+     the clock side by side, the key figures in one strip under them. Given
+     once per device (`seeded` in the stored layout): unpinned, they stay so. */
+  const HOME_DEFAULT = ["calendar", "clock", "figures"];
+  const HOME_DEFAULT_SIZE = { figures: { w: 12 } };
 
   // ---------- The pure parts ----------
 
@@ -45,15 +53,22 @@
   function cleanLayout(raw, ids) {
     const o = raw && typeof raw === "object" ? raw : {};
     const list = v => (Array.isArray(v) ? v : []).map(String).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
-    const size = {}, sizes = o.size && typeof o.size === "object" ? o.size : {};
-    ids.forEach(id => {
-      const s = sizes[id] || {}, w = Math.round(Number(s.w)), h = Math.round(Number(s.h)), out = {};
-      if (w >= WIDTHS[0] && w <= 12) out.w = w;
-      if (h >= H_MIN && h <= H_MAX) out.h = h;
-      if (out.w || out.h) size[id] = out;
-    });
-    return { order: mergeOrder(list(o.order), ids), hidden: list(o.hidden), pinned: list(o.pinned), size: size };
+    const sizes = v => {
+      const from = v && typeof v === "object" ? v : {}, size = {};
+      ids.forEach(id => {
+        const s = from[id] || {}, w = Math.round(Number(s.w)), h = Math.round(Number(s.h)), out = {};
+        if (w >= WIDTHS[0] && w <= 12) out.w = w;
+        if (h >= H_MIN && h <= H_MAX) out.h = h;
+        if (out.w || out.h) size[id] = out;
+      });
+      return size;
+    };
+    // v9.71: a tile has one size in Analyses and another on the home (homeSize).
+    return { order: mergeOrder(list(o.order), ids), hidden: list(o.hidden), pinned: list(o.pinned), size: sizes(o.size), homeSize: sizes(o.homeSize) };
   }
+
+  // The pins a device starts with, after the ones already chosen there.
+  const seedPins = (pinned, ids) => pinned.concat(HOME_DEFAULT.filter(id => ids.includes(id) && !pinned.includes(id)));
 
   // A width in px on a grid of `gridWidth` px: in twelfths, three at least.
   function snapWidth(px, gridWidth, gap) {
@@ -84,7 +99,9 @@
   let layout = null, ids = [], arranging = null;
   const tileOf = id => $('.an-tiles > .an-tile[data-tile="' + id + '"]');
   const titleOf = tile => { const h = tile.querySelector("h3"); return h ? h.textContent.trim() : tile.dataset.tile; };
-  const isHome = grid => grid.id === "home-pin-tiles";
+  const isHome = grid => !!grid && grid.id === "home-pin-tiles";
+  // The sizes chosen for the grid a tile stands in: the home has its own.
+  const sizesOf = grid => (isHome(grid) ? layout.homeSize : layout.size);
 
   function ensure() {
     if (layout) return layout;
@@ -95,6 +112,12 @@
     layout = cleanLayout(raw, ids);
     // Nothing chosen here yet: a drawing hidden with the « Arranger » of v8.57 stays hidden.
     if (!raw) layout.hidden = UI.drawingOrder().filter(d => !d.visible && ids.includes(d.key)).map(d => d.key);
+    if (!(raw && raw.seeded)) {
+      const had = layout.pinned.slice();
+      layout.pinned = seedPins(had, ids);
+      layout.pinned.forEach(id => { if (!had.includes(id) && HOME_DEFAULT_SIZE[id] && !layout.homeSize[id]) layout.homeSize[id] = Object.assign({}, HOME_DEFAULT_SIZE[id]); });
+    }
+    layout.seeded = 1;
     return layout;
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) { /* kept for this visit */ } };
@@ -125,7 +148,7 @@
     layout.order.forEach(id => {
       const t = tileOf(id);
       if (!t) return;
-      const s = layout.size[id] || {};
+      const s = (pins.includes(id) ? layout.homeSize : layout.size)[id] || {};
       if (s.w) t.dataset.chosenW = s.w; else delete t.dataset.chosenW;
       if (s.h) t.dataset.chosenH = s.h; else delete t.dataset.chosenH;
       t.classList.toggle("pinned", layout.pinned.includes(id));
@@ -187,7 +210,7 @@
 
   // What a tile's tools say of it: pinned or not, sized or not, and its size in figures.
   function paint(tile) {
-    const id = tile.dataset.tile, s = layout.size[id] || {}, pinned = layout.pinned.includes(id);
+    const id = tile.dataset.tile, s = sizesOf(tile.parentElement)[id] || {}, pinned = layout.pinned.includes(id);
     const pin = tile.querySelector('[data-arr="pin"]'), reset = tile.querySelector('[data-arr="reset"]'), badge = tile.querySelector(".an-arr-badge");
     if (pin) {
       const label = t(pinned ? "arr_unpin" : "arr_pin");
@@ -298,8 +321,9 @@
     const id = tile.dataset.tile, next = {};
     if (s.w && s.w !== Number(tile.dataset.w)) next.w = s.w;
     if (s.h) next.h = s.h;
-    if (JSON.stringify(next) === JSON.stringify(layout.size[id] || {})) return false;
-    if (next.w || next.h) layout.size[id] = next; else delete layout.size[id];
+    const sizes = sizesOf(grid);
+    if (JSON.stringify(next) === JSON.stringify(sizes[id] || {})) return false;
+    if (next.w || next.h) sizes[id] = next; else delete sizes[id];
     if (next.w) tile.dataset.chosenW = next.w; else delete tile.dataset.chosenW;
     if (next.h) tile.dataset.chosenH = next.h; else delete tile.dataset.chosenH;
     UI.packBento(grid);
@@ -309,15 +333,16 @@
   }
 
   function resetSize(tile, grid) {
-    if (!layout.size[tile.dataset.tile]) return;
-    delete layout.size[tile.dataset.tile];
+    if (!sizesOf(grid)[tile.dataset.tile]) return;
+    delete sizesOf(grid)[tile.dataset.tile];
     save();
     settle(grid, { tile: tile, act: "size" });
   }
 
   function resetAll(grid) {
     const back = layout.hidden.slice();
-    layout = cleanLayout({ pinned: layout.pinned }, ids);
+    layout = cleanLayout({ pinned: layout.pinned, homeSize: layout.homeSize }, ids);
+    layout.seeded = 1;
     save();
     settle(grid);
     if (back.length) { UI.renderTiles(back); UI.packBento(grid); dress(grid); }
@@ -369,7 +394,7 @@
     let wide = false, tall = false;
     tile.classList.add("sizing");
     const move = e => {
-      const r = tile.getBoundingClientRect(), s = Object.assign({ w: Number(tile.dataset.w) || 4 }, layout.size[id]);
+      const r = tile.getBoundingClientRect(), s = Object.assign({ w: Number(tile.dataset.w) || 4 }, sizesOf(grid)[id]);
       wide = wide || Math.abs(e.clientX - x0) >= 12;
       tall = tall || Math.abs(e.clientY - y0) >= 12;
       if (wide) s.w = snapWidth(e.clientX - r.left, grid.clientWidth, gap);
@@ -424,7 +449,7 @@
         ev.preventDefault();
         shift(tile, grid, dir, "grip");
       } else if (b.dataset.arr === "size") {
-        const s = Object.assign({ w: Number(tile.dataset.w) || 4 }, layout.size[tile.dataset.tile]);
+        const s = Object.assign({ w: Number(tile.dataset.w) || 4 }, sizesOf(grid)[tile.dataset.tile]);
         if (k === "ArrowRight") s.w = stepWidth(s.w, 1);
         else if (k === "ArrowLeft") s.w = stepWidth(s.w, -1);
         else if (k === "ArrowDown") s.h = snapHeight((s.h || tile.offsetHeight) + H_STEP);
@@ -462,7 +487,7 @@
 
   Object.assign(UI, {
     arrangeOrder: mergeOrder, arrangeLayout: cleanLayout, arrangeSnapWidth: snapWidth, arrangeSnapHeight: snapHeight,
-    arrangeStepWidth: stepWidth, arrangeMove: moveIn,
+    arrangeStepWidth: stepWidth, arrangeMove: moveIn, arrangeSeed: seedPins,
     applyBento, renderHomePins, wireArrange,
   });
 })();

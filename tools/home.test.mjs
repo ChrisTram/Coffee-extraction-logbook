@@ -512,8 +512,8 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const lay = UI.arrangeLayout({ order: ["tastes"], hidden: ["figures", "nope"], pinned: ["strips", "strips"],
     size: { month: { w: 6, h: 300 }, figures: { w: 2, h: 5000 }, nope: { w: 6 } } }, ids);
   check("whatever was stored becomes a layout this version can use: known tiles, sizes within bounds",
-    JSON.stringify(lay) === '{"order":["month","figures","strips","tastes"],"hidden":["figures"],"pinned":["strips"],"size":{"month":{"w":6,"h":300}}}', JSON.stringify(lay));
-  check("nothing stored: the page as it is designed", JSON.stringify(UI.arrangeLayout(null, ids)) === '{"order":["month","figures","strips","tastes"],"hidden":[],"pinned":[],"size":{}}');
+    JSON.stringify(lay) === '{"order":["month","figures","strips","tastes"],"hidden":["figures"],"pinned":["strips"],"size":{"month":{"w":6,"h":300}},"homeSize":{}}', JSON.stringify(lay));
+  check("nothing stored: the page as it is designed", JSON.stringify(UI.arrangeLayout(null, ids)) === '{"order":["month","figures","strips","tastes"],"hidden":[],"pinned":[],"size":{},"homeSize":{}}');
   check("a width snaps to the twelve columns, three at least", UI.arrangeSnapWidth(540, 1100, 18) === 6 && UI.arrangeSnapWidth(100, 1100, 18) === 3 && UI.arrangeSnapWidth(2000, 1100, 18) === 12);
   check("a height snaps to steps of 20 px, between 120 and 900", UI.arrangeSnapHeight(133) === 140 && UI.arrangeSnapHeight(50) === 120 && UI.arrangeSnapHeight(5000) === 900);
   check("with the keyboard, the widths a bento likes: 3, 4, 6, 8, 12",
@@ -573,6 +573,20 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     arr.includes('if (arranging && !arranging.closest(".screen.on")) setArranging(arranging, false);'));
   check("a drawing hidden with the old « Arranger » stays hidden until a layout is chosen here",
     arr.includes("if (!raw) layout.hidden = UI.drawingOrder().filter(d => !d.visible && ids.includes(d.key)).map(d => d.key);"));
+  /* v9.71, Chris: « chiffres clés, les 18 dernières semaines et l'horloge du
+     café peuvent passer sur l'accueil mais sous tout ce qui est déjà là ». */
+  const page = ["month", "figures", "calendar", "clock", "strips"];
+  check("a device starts with the calendar, the clock and the key figures pinned, after what it already pinned",
+    UI.arrangeSeed([], page).join() === "calendar,clock,figures" && UI.arrangeSeed(["strips", "clock"], page).join() === "strips,clock,calendar,figures" &&
+    UI.arrangeSeed([], ["month", "clock"]).join() === "clock");
+  check("given once: a layout already seeded keeps the pins it has, unpinned ones included",
+    arr.includes("if (!(raw && raw.seeded)) {") && arr.includes("layout.seeded = 1;") && (arr.match(/layout\.seeded = 1;/g) || []).length === 2);
+  check("the home has its own sizes: the key figures are one strip there, and a third of the grid in Analyses",
+    arr.includes("const HOME_DEFAULT_SIZE = { figures: { w: 12 } };") && arr.includes("const sizesOf = grid => (isHome(grid) ? layout.homeSize : layout.size);") &&
+    arr.includes("const s = (pins.includes(id) ? layout.homeSize : layout.size)[id] || {};") &&
+    JSON.stringify(UI.arrangeLayout({ homeSize: { figures: { w: 12 }, month: { w: 99 } } }, page).homeSize) === '{"figures":{"w":12}}');
+  check("the pins stand under everything the home already shows", html.indexOf('id="home-pins"') > html.indexOf('id="home-stock"') &&
+    html.indexOf('id="home-pins"') > html.indexOf('id="home-matrix"') && html.indexOf('id="home-pins"') > html.indexOf('id="home-days"'));
   check("the calendar recounts its weeks wherever it is shown", read("js/ui-dashboard.js").includes('if ($(".screen.on #g-heatmap") && visibleWeeks() !== weeks) renderCalendar(exts, analyzable);'));
 }
 
