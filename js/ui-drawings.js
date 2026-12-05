@@ -454,43 +454,6 @@
     });
   }
 
-  // ---------- The recipe podium (v8.53) ----------
-
-  /* The three recipes with the best average, from three rated cups each: a
-     recipe tried once does not get on it. The highest step is in the middle,
-     like a real podium. Tapping a step opens the recipe in the Guide. `list`
-     restricts it to some cups (the period of the Analyses page, v9.21). */
-  function podiumData(list) {
-    const ratingsByRecipe = {};
-    (list || analyzableExts()).filter(e => e.score_10 !== "" && e.recipe)
-      .forEach(e => (ratingsByRecipe[e.recipe] = ratingsByRecipe[e.recipe] || []).push(Number(e.score_10)));
-    return Object.entries(ratingsByRecipe).filter(([, n]) => n.length >= MIN)
-      .map(([name, n]) => ({ name: name, mean: average(n), n: n.length, r: UI.findRecipe(name) }))
-      .sort((a, b) => b.mean - a.mean || b.n - a.n).slice(0, 3);
-  }
-
-  function drawPodium(id, list) {
-    const p = podiumData(list);
-    if (!p.length) { showEmpty(id, "drawing_podium_empty", { n: MIN }); return; }
-    // Order of the steps: second, first, third.
-    const places = [p[1], p[0], p[2]];
-    const heights = [70, 96, 52];
-    let s = '<line x1="14" y1="130" x2="306" y2="130" class="dw-plank"></line>';
-    places.forEach((m, i) => {
-      if (!m) return;
-      const rank = i === 1 ? 1 : i === 0 ? 2 : 3;
-      const x = 22 + i * 96, w = 84, h = heights[i], top = 130 - h;
-      const link = m.r ? ' data-guide-recipe="' + escapeHtml(m.r.id) + '" tabindex="0" role="button" aria-label="' +
-        escapeHtml(I18N.t("drawing_podium_aria", { r: I18N.tr(m.name), m: fmtRating(m.mean) })) + '"' : "";
-      s += '<g class="dw-stair dw-rank-' + rank + '"' + link + "><title>" + escapeHtml(I18N.tr(m.name)) + "</title>" +
-        '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" rx="6" class="dw-stair-block"></rect>' +
-        '<text x="' + (x + w / 2) + '" y="' + (top + 26) + '" text-anchor="middle" class="dw-stair-rating">' + fmtRating(m.mean) + "</text>" +
-        '<text x="' + (x + w / 2) + '" y="' + (top - 7) + '" text-anchor="middle" class="dw-strong">' + escapeHtml(brief(I18N.tr(m.name), 17)) + "</text>" +
-        '<text x="' + (x + w / 2) + '" y="144" text-anchor="middle">' + escapeHtml(I18N.t("drawing_podium_count", { n: m.n })) + "</text></g>";
-    });
-    setDrawing(id, s, I18N.t("drawing_podium_reading", { r: I18N.tr(p[0].name), m: fmtRating(p[0].mean), n: p[0].n }));
-  }
-
   // ---------- Your progress (v8.54) ----------
 
   /* The moving average over five rated cups (TUNING.rollingAverage), over
@@ -736,11 +699,9 @@
   const DRAWINGS = {
     shelf: () => drawShelf("drawing-shelf"),
     ribbon: () => drawTimeline("drawing-ribbon"),
-    podium: () => drawPodium("drawing-podium"),
     progress: () => drawProgress("drawing-progress"),
     clock: () => drawClock("drawing-clock"),
     spectrum: () => drawSpectrum("drawing-spectrum"),
-    grinder: () => drawGrinder("drawing-grinder"),
   };
   function drawingOrder() {
     const parsed = String(fallbacks.drawings || "").split(",").filter(Boolean)
@@ -836,9 +797,6 @@
     if (!card) return;
     card.addEventListener("click", ev => {
       if (ev.target.closest("[data-sheet]")) return;
-      // A podium step opens ITS recipe in the Guide.
-      const podiumStep = ev.target.closest("[data-guide-recipe]");
-      if (podiumStep) { activateScreen("guide"); UI.showRecipe(podiumStep.dataset.guideRecipe); return; }
       const zone = ev.target.closest("[data-shortcut]");
       if (zone && SHORTCUTS[zone.dataset.shortcut]) SHORTCUTS[zone.dataset.shortcut]();
     });
@@ -846,9 +804,7 @@
     card.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
       const b = ev.target.closest("[data-sheet]");
-      if (b) { ev.preventDefault(); UI.openSheet(b.dataset.sheet); return; }
-      const m = ev.target.closest("[data-guide-recipe]");
-      if (m) { ev.preventDefault(); activateScreen("guide"); UI.showRecipe(m.dataset.guideRecipe); }
+      if (b) { ev.preventDefault(); UI.openSheet(b.dataset.sheet); }
     });
     // No subscription here (v8.75): renderCurrentScreen already redraws the drawings with the Analyses page.
     wirePanel();
@@ -870,8 +826,8 @@
   }
 
   Object.assign(UI, {
-    wireDrawings, drawingOrder, timelineData, podiumData, recapData, drawFingerprint, drawGrinder, drawTrajectory, shelfData, grinderData, spectrumData, positionDiagnostic: position,
-    drawPodium, onPointClick,
+    wireDrawings, drawingOrder, timelineData, recapData, drawFingerprint, drawGrinder, drawTrajectory, shelfData, grinderData, spectrumData, positionDiagnostic: position,
+    onPointClick,
     renderDrawings, renderCoffees30d,
   });
 })();

@@ -101,14 +101,8 @@
 .bt-tastes { color: var(--muted); }
 .bt-rating { font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1; color: var(--ink); }
 .bt-actions { display: flex; gap: 6px; justify-content: flex-end; }
-.dw-stair, .dw-ribbon { cursor: pointer; }
-.dw-stair:focus-visible, .dw-ribbon:focus-visible { outline: none; }
-.dw-stair-block { fill: var(--accent); }
-.dw-rank-1 .dw-stair-block { fill-opacity: 0.95; }
-.dw-rank-2 .dw-stair-block { fill-opacity: 0.62; }
-.dw-rank-3 .dw-stair-block { fill-opacity: 0.4; }
-.dw-stair:hover .dw-stair-block, .dw-stair:focus-visible .dw-stair-block { stroke: var(--ink); stroke-width: 2; }
-.drawing-svg .dw-stair-rating { font-family: var(--serif); font-size: 22px; fill: var(--on-accent); }
+.dw-ribbon { cursor: pointer; }
+.dw-ribbon:focus-visible { outline: none; }
 .dw-area { fill: var(--accent-bg); }
 .dw-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
 .dw-milestone { fill: var(--accent-strong); }
@@ -117,7 +111,7 @@
 .dw-ribbon.in-progress .dw-ribbon-block { stroke: var(--accent-strong); stroke-width: 1.5; }
 .dw-ribbon:hover .dw-ribbon-block, .dw-ribbon:focus-visible .dw-ribbon-block { stroke: var(--ink); stroke-width: 2; }
 .drawing-svg .dw-ribbon-text { fill: var(--ink); font-weight: 700; }
-/* A recipe opened from the podium, highlighted for a moment. */
+/* A recipe opened from a drawing or a tile, highlighted for a moment. */
 .recipe-card.recipe-revealed { box-shadow: 0 0 0 2px var(--accent); }
 .dw-last { stroke: var(--ink); stroke-width: 2; }
 .dw-path { fill: none; stroke: var(--bar-neutral); stroke-width: 1.4; stroke-linejoin: round; }

@@ -1169,14 +1169,24 @@ LA PAGE ANALYSES (O1, v9.21, `#screen-analytics`, `#analytics`). Construite par
 affichée : rien au démarrage. La période (`#an-period`, groupe radio, flèches,
 localStorage `analytics-period`, 30 jours par défaut) filtre les tuiles
 `data-period-aware` : le mois en barres (`UI.timeBars` : par jour sur 7 et 30
-jours, par semaine sur 3 mois, par mois sur tout, trois ans au plus), tes cafés
-(`UI.rankCoffees`), le podium et le classement des recettes, la carte du moulin
-(`drawPodium` et `drawGrinder` acceptent une liste de tasses), tes goûts
+jours, par semaine sur 3 mois, par mois sur tout, trois ans au plus), toutes
+les tasses sur leur note (v9.68, `UI.strips(tasses, "coffee" | "recipe", "mean"
+| "cups")` : une ligne par café ou par recette, ses tasses notées dans l'ordre,
+sa moyenne, sa pire et sa meilleure, ses trois dernières ; `UI.stripDots`
+empile par trois les tasses d'une même note, au demi-point ; un point a la
+couleur de son café (`UI.homeCodes`, les couleurs de l'accueil) et ouvre sa
+tasse, la ligne porte les badges du café et ouvre sa fiche, ou la recette dans
+le Guide ; elle remplace « Tes cafés », « Tes recettes » et le podium), la
+carte du moulin (`drawGrinder` accepte une liste de tasses), tes goûts
 (`UI.tasteCounts` : « nouveau » si coché pour la première fois dans la période ;
 un goût ouvre `openHistoryOn({ "h-search": goût })`), les chiffres clés
 (`UI.keyFigures`, qui roulent d'une période à l'autre) et les analyses en
 onglets. Le calendrier, le graphe des 30 jours, les constats et les dessins
-gardent leur fenêtre et le disent (`.an-fixed`). Une tuile s'ouvre sur toute la
+gardent leur fenêtre et le disent (`.an-fixed`). Les options d'une tuile (v9.68)
+sont un ou deux petits contrôles segmentés en tête de son corps (`.an-opt`,
+`OPTIONS` dans js/ui-analytics.js : la première valeur est celle par défaut),
+gardées sur l'appareil (localStorage `analytics-options`) ; en changer une ne
+redessine que sa tuile. Une tuile s'ouvre sur toute la
 largeur à sa place (`toggleTile`, FLIP : la grille `dense` se recompose, chaque
 tuile repart de son ancien rectangle, le contenu contre-mis à l'échelle et
 rogné pendant le vol) ; Échap la referme. Chaque tuile a sa propre hauteur
@@ -1324,8 +1334,7 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
   par sachet des 90 derniers jours, de l'ouverture ou l'achat à la dernière tasse de
   ce café avant le sachet suivant, ou à aujourd'hui s'il est en cours et pas vide ;
   teinte = note moyenne ; un ruban ouvre la fiche), le podium des recettes
-  (`UI.donneesPodium()` : les trois meilleures moyennes dès trois tasses notées ; une
-  marche porte `data-guide-recipe` et ouvre la recette par `UI.montrerRecette()`), et
+  (retiré en v9.68, avec la carte du moulin en double de la tuile « Le moulin »), et
   ta progression (`REGLAGES.moyenneGlissante` sur cinq tasses, jalons = sachets
   ouverts et premières tasses de chaque recette, les trois derniers nommés).
 - **Analyses** : note par café, Brikka contre Switch, goûts, arômes, diagnostics,

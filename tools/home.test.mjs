@@ -315,10 +315,39 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     cup("2026-10-02", { coffee_id: "c2", score_10: 8.5 }), cup("2026-10-03", { coffee_id: "c2", score_10: 8.5 }), cup("2026-10-03", { coffee_id: "c2" }),
     cup("2026-10-03", { coffee_id: "c3" }),
   ];
-  const r = UI.rankCoffees(exts, exts);
-  check("coffees by average, the most brewed first on a tie", r.map(c => c.id).join() === "c2,c1" && r[0].n === 3 && r[0].rated === 2, JSON.stringify(r));
-  check("a coffee without a rated cup is not ranked", !r.some(c => c.id === "c3"));
-  check("each says on which brewer", r.find(c => c.id === "c1").brikka === 1 && r.find(c => c.id === "c1").switch === 1);
+  /* v9.68: every cup on its score, in place of « Tes cafés » (a ranking) and
+     of « Tes recettes » and its podium. Chris: « mets N1 dans analyses pour
+     remplacer tes cafés qui dit la même chose », « vire le podium inutile ». */
+  const s = UI.strips(exts, "coffee", "mean");
+  check("a row per coffee with its rated cups, the best average first", s.map(g => g.key).join() === "c1,c2" && s[0].n === 2 && s[0].worst === 8 && s[0].best === 9 &&
+    s[1].mean === 8.5 && s[1].n === 2, JSON.stringify(s.map(g => [g.key, g.n, g.mean])));
+  check("a coffee without a rated cup has no row", !s.some(g => g.key === "c3"));
+  const more = exts.concat([cup("2026-10-04", { coffee_id: "c2", score_10: 6, recipe: "R2" }), cup("2026-10-05", { coffee_id: "c2", score_10: 7, recipe: "R2" })]);
+  const byCups = UI.strips(more, "coffee", "cups");
+  check("by cups, the most brewed first, and its last three cups are named", byCups[0].key === "c2" && byCups[0].n === 4 && byCups[0].last.length === 3 &&
+    byCups[0].last.join() === byCups[0].cups.slice(-3).map(e => e.id).join());
+  check("by recipe, a row per recipe", UI.strips(more, "recipe", "mean").some(g => g.key === "R2" && g.n === 2 && g.mean === 6.5));
+  const d = UI.stripDots([8, 8, 8, 8, 8.2, 6].map((n, i) => ({ id: "d" + i, score_10: n })));
+  check("the cups of one score, to the half point, pile up three by three", d.rows === 2 && d.dots.filter(p => p.score === 8).length === 5 &&
+    d.dots[3].row === 1 && d.dots[3].col === -1 && d.dots.find(p => p.score === 6).row === 0, JSON.stringify(d.dots.map(p => [p.score, p.col, p.row])));
+  const anSrc = read("js/ui-analytics.js"), drawSrc = read("js/ui-drawings.js");
+  const page = read("index.html"), analytics = page.slice(page.indexOf('<section id="screen-analytics"'), page.indexOf("<!-- ================= SCREEN 2: ENTRY"));
+  check("the tile is in the page, wide, and follows the period; « Tes cafés » and « Tes recettes » left",
+    /<section class="card an-tile an-tile-wide" data-tile="strips" data-period-aware/.test(analytics) && analytics.includes('id="tile-strips"') &&
+    !/data-tile="coffees"|data-tile="recipes"|tile-podium|an-ranks/.test(analytics) && !/an-rank|renderCoffees\(|rankCoffees/.test(anSrc + read("css/home.css")));
+  check("the podium is gone, from the tiles and from the drawings, and the grinder map is drawn once",
+    !/podium/i.test(analytics + drawSrc + anSrc) && !/data-drawing="grinder"/.test(analytics) && !/dw-stair/.test(read("css/dialogs.css")) &&
+    (analytics.match(/data-drawing="/g) || []).length === 5);
+  check("a dot is its coffee's colour, opens its cup, and the last three are ringed",
+    anSrc.includes("'<circle class=\"cs-dot c' + col + (g.last.includes(e.id) ? \" last\" : \"\") + '\" data-cup=\"'") && /\.cs-dot\.last \{ stroke: var\(--ink\);/.test(read("css/home.css")));
+  check("the row names its coffee with its badges and opens its sheet; a recipe opens in the Guide",
+    anSrc.includes('class="cs-name" data-sheet="') && anSrc.includes("UI.coffeeBadgesHtml(c, 3)") && anSrc.includes("' data-guide-recipe=\"' + titleAttr(r.id)"));
+  check("two options, kept on this device: per coffee or per recipe, by score or by cups",
+    anSrc.includes('const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"] };') && anSrc.includes('localStorage.setItem(OPTIONS_KEY, JSON.stringify(options))') &&
+    /role="radiogroup" aria-label="' \+ titleAttr\(I18N\.t\("an_opt_" \+ k\)\)/.test(anSrc));
+  check("the tile answers to its own width, and keeps the home's coffee colours",
+    /\.an-strips \{ container: strips \/ inline-size; --coffee-0: var\(--muted\); --coffee-1: #e3b341;/.test(read("css/home.css")) &&
+    /@container strips \(max-width: 520px\) \{\s*\.cs-row \{ grid-template-columns: minmax\(0, 1fr\) auto;/.test(read("css/home.css")));
 
   const all = [cup("2026-08-10", { descriptors: "caramel|rond" }), cup("2026-10-01", { descriptors: "caramel|jacquier" }), cup("2026-10-02", { descriptors: "caramel" })];
   const start = new Date(2026, 8, 5);

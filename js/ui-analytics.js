@@ -8,9 +8,9 @@
  *   - the period in bars, a bar per day (per week over three months, per
  *     month over everything), the height counting the cups, the tint saying
  *     their score;
- *   - your coffees ranked by average, your recipes on a podium, the grinder
- *     map, your tastes (a taste opens its cups in the journal), the key
- *     figures: these follow the period;
+ *   - every cup on its score, a row per coffee or per recipe (v9.68), the
+ *     grinder map, your tastes (a taste opens its cups in the journal), the
+ *     key figures: these follow the period;
  *   - the calendar and the 30 days chart keep their own window, and say so;
  *   - then every finding (the home shows one), the analyses in tabs (they
  *     follow the period too) and the drawings.
@@ -19,7 +19,7 @@
  * while the page is shown: the first opening builds it, Chart.js arrives on
  * demand (charts.js), and a data change while elsewhere costs nothing.
  *
- * The pure parts (the period, the bars, the ranking, the tastes, the figures)
+ * The pure parts (the period, the bars, the strips, the tastes, the figures)
  * take their data as arguments: tools/home.test.mjs runs them. */
 "use strict";
 
@@ -107,22 +107,43 @@
 
   // ---------- Coffees, tastes, figures (pure) ----------
 
-  /* The coffees of the period, by average of their rated cups, the most
-     brewed first on a tie. Each says how many cups, and on which brewer. */
-  function rankCoffees(exts, analyzable) {
-    const by = new Map();
-    analyzable.forEach(e => {
-      if (e.score_10 === "" || e.score_10 === undefined) return;
-      const x = by.get(e.coffee_id) || { id: e.coffee_id, notes: [] };
-      x.notes.push(Number(e.score_10));
-      by.set(e.coffee_id, x);
+  /* EVERY CUP ON ITS SCORE (v9.68). One group per coffee, or per recipe:
+     its rated cups in the order they were drunk, their average, the worst
+     and the best, and its last three (ringed on the drawing). Sorted by
+     average, or by the number of cups. */
+  const STRIP_LAST = 3, STRIP_STEP = 7.4, STRIP_PER_ROW = 3;
+  function strips(cups, by, sort) {
+    const groups = new Map();
+    cups.forEach(e => {
+      if (e.score_10 === "" || e.score_10 === undefined || e.score_10 === null) return;
+      const key = by === "recipe" ? e.recipe : e.coffee_id;
+      if (!key) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
     });
-    return [...by.values()].map(x => {
-      const own = exts.filter(e => e.coffee_id === x.id);
-      const c = DATA.state.coffees.find(k => k.id === x.id);
-      return { id: x.id, name: c ? c.name : (own[0] && own[0]._c ? own[0]._c.coffee_name : ""), mean: average(x.notes), rated: x.notes.length,
-        n: own.length, brikka: own.filter(e => e.method === "Brikka").length, switch: own.filter(e => e.method === "Switch").length };
-    }).sort((a, b) => b.mean - a.mean || b.n - a.n);
+    return [...groups.entries()].map(([key, list]) => {
+      const sorted = list.slice().sort((a, b) => String(a.date_time).localeCompare(String(b.date_time)));
+      const scores = sorted.map(e => Number(e.score_10));
+      return { key: key, cups: sorted, n: sorted.length, mean: average(scores), best: Math.max(...scores), worst: Math.min(...scores),
+        last: sorted.slice(-STRIP_LAST).map(e => e.id) };
+    }).sort((a, b) => (sort === "cups" ? b.n - a.n || b.mean - a.mean : b.mean - a.mean || b.n - a.n) || String(a.key).localeCompare(String(b.key)));
+  }
+  /* Where each cup of a group sits: the cups of one score (to the half
+     point) pile up three by three over it. `rows` is the tallest pile. */
+  function stripDots(cups) {
+    const bins = new Map();
+    cups.forEach(e => {
+      const s = Math.round(Number(e.score_10) * 2) / 2;
+      if (!bins.has(s)) bins.set(s, []);
+      bins.get(s).push(e);
+    });
+    const dots = [];
+    let rows = 1;
+    bins.forEach((list, score) => {
+      rows = Math.max(rows, Math.ceil(list.length / STRIP_PER_ROW));
+      list.forEach((e, i) => dots.push({ cup: e, score: score, col: i % STRIP_PER_ROW - 1, row: Math.floor(i / STRIP_PER_ROW) }));
+    });
+    return { rows: rows, dots: dots };
   }
 
   /* The tastes ticked in the period, the most ticked first. NEW: a taste
@@ -171,7 +192,7 @@
 
   // ---------- State ----------
 
-  const state = { period: "30", built: false, open: null, figures: {} };
+  const state = { period: "30", built: false, open: null, figures: {}, cups: null };
   function readPeriod() {
     try { const p = localStorage.getItem(PERIOD_KEY); if (PERIODS.includes(p)) return p; } catch (e) { /* default */ }
     return "30";
@@ -232,34 +253,96 @@
       '<p class="an-more an-legend">' + escapeHtml(I18N.t("an_month_legend")) + "</p>" + bestLine);
   }
 
-  function renderCoffees(list) {
-    const body = $("#tile-coffees");
-    if (!body) return;
-    if (!list.length) { put(body, '<p class="an-none">' + escapeHtml(I18N.t("an_coffees_none")) + "</p>"); return; }
-    put(body, '<ol class="an-ranks">' + list.map((c, i) =>
-      '<li' + (i >= 5 ? ' class="an-more-row"' : "") + '><button type="button" class="an-rank-row" data-sheet="' + titleAttr(c.id) + '" aria-label="' +
-        titleAttr(I18N.t("an_coffee_aria", { c: I18N.tr(c.name), m: fmtRating(c.mean), n: c.rated, s: plural(c.rated) })) + '" style="--w:' + (c.mean / 10 * 100).toFixed(1) + "%;--i:" + i + '">' +
-        '<span class="an-rank-name">' + escapeHtml(I18N.tr(c.name)) + "</span>" +
-        '<span class="an-rank-bar" aria-hidden="true"><i></i></span>' +
-        '<b class="an-rank-value">' + fmtRating(c.mean) + "</b>" +
-        '<small class="an-more an-rank-sub">' + escapeHtml(I18N.t("an_cups", { n: c.n, s: plural(c.n) }) +
-          (c.brikka && c.switch ? " · " + I18N.t("an_split", { b: c.brikka, w: c.switch }) : "")) + "</small>" +
-      "</button></li>").join("") + "</ol>" +
-      (list.length > 5 ? '<p class="an-less an-hint">' + escapeHtml(I18N.t("an_more_rows", { n: list.length - 5 })) + "</p>" : ""));
+  // ---------- The options of a tile (v9.68) ----------
+
+  /* What a tile lets you choose, kept on this device: a small segmented
+     control at the top of its body. The first value is the default. */
+  const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"] };
+  const OPTIONS_KEY = "analytics-options";
+  let options = null;
+  function readOptions() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(OPTIONS_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+    const o = {};
+    Object.keys(OPTIONS).forEach(k => { o[k] = OPTIONS[k].includes(saved[k]) ? saved[k] : OPTIONS[k][0]; });
+    return o;
+  }
+  function option(k) {
+    if (!options) options = readOptions();
+    return options[k];
+  }
+  function setOption(k, v) {
+    if (!OPTIONS[k] || !OPTIONS[k].includes(v) || option(k) === v) return false;
+    options[k] = v;
+    try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(options)); } catch (e) { /* for this visit only */ }
+    return true;
+  }
+  function optionHtml(k) {
+    return '<div class="an-opt" role="radiogroup" aria-label="' + titleAttr(I18N.t("an_opt_" + k)) + '">' + OPTIONS[k].map(v =>
+      '<button type="button" role="radio" aria-checked="' + (option(k) === v) + '" data-opt="' + k + '" data-value="' + v + '">' +
+      escapeHtml(I18N.t("an_opt_" + k + "_" + v)) + "</button>").join("") + "</div>";
   }
 
-  function renderRecipes(analyzable) {
-    UI.drawPodium("tile-podium", analyzable);
-    const by = {};
-    analyzable.forEach(e => { if (e.score_10 !== "" && e.recipe) (by[e.recipe] = by[e.recipe] || []).push(Number(e.score_10)); });
-    const rows = Object.entries(by).map(([name, notes]) => ({ name, mean: average(notes), n: notes.length, r: UI.findRecipe(name) }))
-      .sort((a, b) => b.mean - a.mean || b.n - a.n);
-    put($("#tile-recipes-list"), rows.map((r, i) =>
-      '<li class="an-more"><button type="button" class="an-rank-row"' + (r.r ? ' data-guide-recipe="' + titleAttr(r.r.id) + '"' : " disabled") +
-        ' style="--w:' + (r.mean / 10 * 100).toFixed(1) + "%;--i:" + i + '">' +
-        '<span class="an-rank-name">' + escapeHtml(I18N.tr(r.name)) + "</span>" +
-        '<span class="an-rank-bar" aria-hidden="true"><i></i></span><b class="an-rank-value">' + fmtRating(r.mean) + "</b>" +
-        '<small class="an-rank-sub">' + escapeHtml(I18N.t("an_cups", { n: r.n, s: plural(r.n) })) + "</small></button></li>").join(""));
+  // ---------- Every cup on its score ----------
+
+  /* A row per coffee (its colour, its badges, its sheet on a tap) or per
+     recipe (the Guide on a tap): its cups as dots on the score axis, in
+     their coffee's colour, the last three ringed, a line at the average,
+     then the average in figures. A dot opens its cup. */
+  const STRIP_SHOWN = 6;
+  function renderStrips(analyzable, all) {
+    const body = $("#tile-strips");
+    if (!body) return;
+    const by = option("strips_by");
+    const title = $("#tile-strips-title");
+    if (title) title.textContent = I18N.t("an_strips_title_" + by);
+    const opts = '<div class="an-opts">' + optionHtml("strips_by") + optionHtml("strips_sort") + "</div>";
+    const rows = strips(analyzable, by, option("strips_sort"));
+    if (!rows.length) { put(body, opts + '<p class="an-none">' + escapeHtml(I18N.t("an_coffees_none")) + "</p>"); return; }
+    const open = typeof UI.stockData === "function" ? UI.stockData().filter(s => s.leftover > 0).map(s => s.coffee.id) : [];
+    const codes = UI.homeCodes(all, open, new Date());
+    const coffeeOf = id => DATA.state.coffees.find(c => c.id === id);
+    const nameOf = e => { const c = coffeeOf(e.coffee_id); return c ? c.name : (e._c ? e._c.coffee_name : ""); };
+    const lo = Math.min(4, Math.floor(Math.min(...rows.map(g => g.worst))));
+    const X = s => 14 + (Math.max(lo, Math.min(10, s)) - lo) / (10 - lo) * 300;
+    const ticks = [];
+    for (let v = lo; v <= 10; v++) ticks.push(v);
+    const day = e => new Date(e.date_time).toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" });
+    const seen = new Set();
+    const html = rows.map((g, i) => {
+      const d = stripDots(g.cups), H = Math.max(26, d.rows * STRIP_STEP + 10);
+      const dots = d.dots.map(p => {
+        const e = p.cup, col = codes.colour(e.coffee_id);
+        seen.add(col ? e.coffee_id : "");
+        return '<circle class="cs-dot c' + col + (g.last.includes(e.id) ? " last" : "") + '" data-cup="' + titleAttr(e.id) + '" cx="' + (X(p.score) + p.col * STRIP_STEP).toFixed(1) +
+          '" cy="' + (H - 6 - p.row * STRIP_STEP).toFixed(1) + '" r="3.1"><title>' +
+          escapeHtml(I18N.t("an_strip_dot", { d: day(e), c: I18N.tr(nameOf(e)), r: e.recipe ? I18N.tr(e.recipe) : "", m: fmtRating(Number(e.score_10)) })) + "</title></circle>";
+      }).join("");
+      const grid = ticks.slice(1).map(v => '<line class="cs-grid" x1="' + X(v) + '" x2="' + X(v) + '" y1="0" y2="' + H + '"></line>').join("");
+      let who;
+      if (by === "recipe") {
+        const r = UI.findRecipe(g.key);
+        who = '<button type="button" class="cs-name"' + (r ? ' data-guide-recipe="' + titleAttr(r.id) + '"' : " disabled") + "><span>" + escapeHtml(I18N.tr(g.key)) + "</span></button>";
+      } else {
+        const c = coffeeOf(g.key), name = c ? c.name : nameOf(g.cups[0]);
+        who = '<button type="button" class="cs-name" data-sheet="' + titleAttr(g.key) + '" title="' + titleAttr(I18N.t("bubble_open_sheet")) + '"><i class="hc-dot c' + codes.colour(g.key) +
+          '"></i><span>' + escapeHtml(I18N.tr(name)) + "</span></button>" + (c ? UI.coffeeBadgesHtml(c, 3) : "");
+      }
+      return '<div class="cs-row' + (i >= STRIP_SHOWN ? " an-more-row" : "") + '"><div class="cs-who">' + who + '</div><svg class="cs-plot" viewBox="0 0 328 ' + H.toFixed(1) + '" role="img" aria-label="' +
+        titleAttr(I18N.t("an_strip_aria", { n: g.n, s: plural(g.n), a: fmtRating(g.worst), b: fmtRating(g.best), m: fmtRating(g.mean) })) + '">' + grid + dots +
+        '<line class="cs-mean" x1="' + X(g.mean).toFixed(1) + '" x2="' + X(g.mean).toFixed(1) + '" y1="0" y2="' + H + '"></line></svg>' +
+        '<div class="cs-fig"><b>' + fmtRating(g.mean) + "</b><small>" + escapeHtml(I18N.t("an_cups", { n: g.n, s: plural(g.n) })) + "</small></div></div>";
+    }).join("");
+    const axis = '<div class="cs-row cs-axis" aria-hidden="true"><div></div><svg class="cs-plot" viewBox="0 0 328 16">' +
+      ticks.map(v => '<text x="' + X(v) + '" y="12" text-anchor="middle">' + v + "</text>").join("") + "</svg><div></div></div>";
+    // By recipe, the dots keep their coffee's colour: the legend names them.
+    const named = by === "recipe" ? codes.coffees.filter(id => codes.colour(id) && seen.has(id)).map(id =>
+      '<span><i class="hc-dot c' + codes.colour(id) + '"></i>' + escapeHtml(I18N.tr((coffeeOf(id) || {}).name || "")) + "</span>").join("") +
+      (seen.has("") ? '<span><i class="hc-dot c0"></i>' + escapeHtml(I18N.t("an_strip_others")) + "</span>" : "") : "";
+    const legend = '<p class="cs-legend">' + named + '<span><i class="cs-key-last"></i>' + escapeHtml(I18N.t("an_strip_last")) + '</span><span><i class="cs-key-mean"></i>' +
+      escapeHtml(I18N.t("an_strip_mean")) + "</span></p>";
+    put(body, opts + '<div class="cs-rows">' + html + axis + "</div>" + legend +
+      (rows.length > STRIP_SHOWN ? '<p class="an-less an-hint">' + escapeHtml(I18N.t("an_more_rows", { n: rows.length - STRIP_SHOWN })) + "</p>" : ""));
   }
 
   function renderTastes(list, rated) {
@@ -525,8 +608,8 @@
 
   // ---------- Render ----------
 
-  /* What follows the period: the bars, the coffees, the recipes, the
-     tastes, the grinder, the figures, and the analyses in tabs. */
+  /* What follows the period: the bars, every cup on its score, the tastes,
+     the grinder, the figures, and the analyses in tabs. */
   function renderPeriodTiles() {
     const all = extsWithCalcs(), allAnalyzable = analyzableExts();
     const start = periodStart(state.period, new Date());
@@ -534,8 +617,8 @@
     const rated = analyzable.filter(e => e.score_10 !== "");
     const f = keyFigures(exts, analyzable, start, new Date());
     renderMonth(timeBars(exts, analyzable, state.period, new Date()), f.mean);
-    renderCoffees(rankCoffees(exts, analyzable));
-    renderRecipes(analyzable);
+    state.cups = { all: all, analyzable: analyzable };
+    renderStrips(analyzable, all);
     renderTastes(tasteCounts(exts, all, start), rated);
     UI.drawGrinder("tile-grinder", null, analyzable);
     renderFigures(f);
@@ -598,6 +681,17 @@
         const tile = ev.target.closest(".an-tile");
         if (!tile) return;
         if (ev.target.closest(".an-tile-toggle")) { toggleTile(tile); return; }
+        // v9.68: an option of the tile redraws it alone, the pressed one keeps the focus.
+        const opt = ev.target.closest("[data-opt]");
+        if (opt) {
+          if (setOption(opt.dataset.opt, opt.dataset.value) && state.cups) {
+            renderStrips(state.cups.analyzable, state.cups.all);
+            const again = tile.querySelector('[data-opt="' + opt.dataset.opt + '"][data-value="' + opt.dataset.value + '"]');
+            if (again) again.focus();
+            packTiles();
+          }
+          return;
+        }
         const taste = ev.target.closest("[data-taste]");
         if (taste) { UI.openHistoryOn({ "h-search": taste.dataset.taste }); return; }
         const recipe = ev.target.closest("[data-guide-recipe]");
@@ -658,7 +752,7 @@
   }
 
   Object.assign(UI, {
-    periodStart, inPeriod, timeBars, rankCoffees, tasteCounts, keyFigures, tileSpan, packTiles,
+    periodStart, inPeriod, timeBars, strips, stripDots, tasteCounts, keyFigures, tileSpan, packTiles,
     nearestCard, renderAnalytics, wireAnalytics, showAnalyticsPeriod, setAnalyticsPeriod: setPeriod, toggleTile,
   });
 })();
