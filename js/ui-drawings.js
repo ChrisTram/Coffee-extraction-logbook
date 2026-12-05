@@ -718,6 +718,8 @@
       if (tile && !tile.hidden) DRAWINGS[key]();
     });
   }
+  // v9.70: one drawing alone (pinned to the home, or shown again).
+  const renderDrawing = key => { if (DRAWINGS[key]) DRAWINGS[key](); };
 
   /* The shortcuts. A drawing sums up a page: tapping it leads there. A jar, for
      its part, carries data-sheet and opens its coffee's sheet (delegated to ui-coffee-sheet.js). */
@@ -741,10 +743,10 @@
     /* v9.69: the drawings are tiles of the Analyses grid, js/ui-analytics.js
        takes their clicks (a drawing leads to the page it sums up, a point
        opens its bubble). The jars stay reachable with the keyboard. */
-    const grid = $("#an-tiles");
-    if (grid) grid.addEventListener("keydown", ev => {
+    // On the page itself (v9.70): the shelf may stand on the home, pinned.
+    document.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
-      const b = ev.target.closest(".an-drawing [data-sheet]");
+      const b = ev.target.closest ? ev.target.closest(".an-drawing [data-sheet]") : null;
       if (b && b.tagName !== "BUTTON") { ev.preventDefault(); UI.openSheet(b.dataset.sheet); }
     });
     // No subscription here (v8.75): renderCurrentScreen already redraws the drawings with the Analyses page.
@@ -766,6 +768,6 @@
   Object.assign(UI, {
     wireDrawings, drawingOrder, timelineData, recapData, drawFingerprint, drawGrinder, drawTrajectory, shelfData, grinderData, spectrumData, positionDiagnostic: position,
     onPointClick, drawingShortcut,
-    renderDrawings, renderCoffees30d,
+    renderDrawings, renderDrawing, renderCoffees30d,
   });
 })();

@@ -605,6 +605,9 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 @media (pointer: coarse) { .an-period button { min-height: 44px; } }
 @media (max-width: 560px) {
   .an-head .head-actions { width: 100%; }
+  /* v9.70: « Arranger » beside the title, the period keeps its whole row. */
+  .an-head { position: relative; }
+  .an-head .an-arrange { position: absolute; top: 14px; right: 0; }
   .an-period { width: 100%; }
   .an-period button { flex: 1; padding-inline: 6px; }
 }
@@ -663,6 +666,48 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 [data-tile="grinder"] .an-tile-body { justify-content: center; }
 /* While the tiles fly (js/ui-analytics.js, flipTiles), each clips its content. */
 .an-tiles.flipping .an-tile { overflow: clip; }
+
+/* v9.70: ARRANGING (js/ui-arrange.js). In arranging mode a tile shows its
+   tools over its head and a corner to drag; what it holds does not answer.
+   A tile whose height was chosen keeps it, and its body scrolls inside. */
+.an-arrange[aria-pressed="true"] { border-color: var(--accent); }
+.an-arr-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--lines)); border-radius: 14px; }
+.an-arr-tray[hidden] { display: none; }
+.an-arr-label { min-width: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.an-arr-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px 4px 9px; border: 1px solid var(--lines); border-radius: 99px; background: var(--panel-2); color: var(--ink); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.an-arr-chip:hover { border-color: var(--accent); }
+.an-arr-default { margin-left: auto; }
+.an-tiles.arranging > .an-tile { position: relative; cursor: default; border-style: dashed; border-color: color-mix(in srgb, var(--accent) 45%, var(--lines)); user-select: none; -webkit-user-select: none; }
+.an-tiles.arranging > .an-tile > :not(.an-arr-el) { pointer-events: none; }
+.an-tiles.arranging > .an-tile.pinned { border-color: var(--accent); }
+.an-tiles.arranging > .an-tile:is(.moving, .sizing) { z-index: 2; border-style: solid; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+.an-arr { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--lines); border-radius: 12px; background: var(--panel); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+.an-arr-b { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+.an-arr-b:hover, .an-arr-b:focus-visible { background: var(--panel-2); color: var(--ink); }
+.an-arr-b[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.an-arr-b[data-arr="grip"] { cursor: grab; touch-action: none; }
+.an-arr-b[hidden] { display: none; }
+.an-arr-size { position: absolute; right: 3px; bottom: 3px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--accent-strong); cursor: nwse-resize; touch-action: none; }
+.an-arr-size:hover, .an-arr-size:focus-visible { background: var(--panel-2); }
+.an-arr-badge { position: absolute; left: 12px; bottom: 9px; z-index: 3; padding: 2px 9px; border-radius: 99px; background: var(--panel-2); color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+/* A size is chosen on the twelve columns only: no corner, no figure, no way back on a narrower page. */
+.an-tiles:not([data-cols="12"]) :is(.an-arr-size, .an-arr-badge, [data-arr="reset"]) { display: none; }
+.an-tile.sized { overflow: hidden; }
+.an-tile.sized > :is(.an-tile-body, .analyses-stack) { min-height: 0; overflow: auto; }
+
+/* The home's pins: the same tiles, in a grid of their own under the home. */
+.home-pins { container: analytics / inline-size; margin-top: var(--gap-cards); }
+.home-pins[hidden] { display: none; }
+.home-pins-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.home-pins-title { margin: 0 auto 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.home-pins-period { min-height: 34px; padding: 4px 12px; border: 1px solid var(--lines); border-radius: 99px; background: var(--panel-2); color: var(--muted); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.home-pins-period:hover { color: var(--ink); border-color: var(--accent); }
+.home-pins-period[hidden] { display: none; }
+/* On one column the tools get a row of their own above the title (no size is chosen there, so the height may change), and the two steps point up and down. */
+.an-tiles[data-cols="1"].arranging > .an-tile { padding-top: 62px; }
+.an-tiles[data-cols="1"] .an-arr { left: 8px; justify-content: space-between; }
+.an-tiles[data-cols="1"] .an-arr-b { width: 44px; height: 40px; }
+.an-tiles[data-cols="1"] :is([data-arr="prev"], [data-arr="next"]) svg { transform: rotate(90deg); }
 /* A drawing is a shortcut: its whole surface leads to the page it sums up. */
 .an-tile.an-drawing { cursor: pointer; }
 .an-drawing .an-tile-body { justify-content: center; gap: 8px; }

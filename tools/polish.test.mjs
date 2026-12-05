@@ -115,8 +115,8 @@ const homeCss = read("css/home.css"), stockCss = read("css/stock.css"), journalC
   check("once packed, the rows stop stretching the tiles", /\.an-tiles \{[^}]*row-gap: 0; align-items: start; \}/.test(homeCss) &&
     homeCss.includes(".an-tiles.packed { grid-auto-rows: 4px; grid-auto-flow: row dense; }"));
   const an = read("js/ui-analytics.js");
-  check("packed again whenever a tile changes size", /new ResizeObserver\(\(\) => packBento\(grid\)\)/.test(read("js/ui-bento.js")) && an.includes("UI.watchBento(grid);"));
-  check("and before the Last positions of an opening are read", /change\(\);\s*\/\/[^\n]*\n\s*packTiles\(\);/.test(an));
+  check("packed again whenever a tile changes size", read("js/ui-bento.js").includes("grids.forEach(g => packBento(g));") && an.includes("UI.watchBento(g);"));
+  check("and before the Last positions of an opening are read", /change\(\);\s*\/\/[^\n]*\n\s*packTiles\(grid\);/.test(an));
 }
 
 /* ---------- 5. The journal's filters ---------- */

@@ -11,11 +11,14 @@
  *   - bentoPlace (pure) sets each tile at the lowest spot it fits, the
  *     leftmost on a tie, like a skyline. When a wide tile would leave a hole
  *     under it, a later tile that fits in the hole comes first, or the tile
- *     beside the hole widens over it; what is still open is taken by the
- *     tile above the hole, which grows down to its neighbours' foot. Two tiles that start level and end almost level end
- *     level, and the last tile of a column runs down to the foot of the grid
- *     when the step is small.
- *   - packBento measures every tile at its width, asks bentoPlace, and writes
+ *     beside the hole widens over it (as does a tile beside a strip too
+ *     narrow for any tile still to come); what is still open is taken by the
+ *     tile above the hole, which grows down to its neighbours' foot. Two
+ *     tiles that start level and end almost level end level, and the last
+ *     tile of a column runs down to the foot of the grid unless it would
+ *     more than double.
+ *   - packBento measures every tile at its width, asks bentoPlace, measures
+ *     again the tiles the placement widened, and writes
  *     the result as explicit grid lines over thin rows (ROW px): the grid
  *     itself draws it, nothing is positioned by hand.
  *   - watchBento packs again whenever a tile changes size.
@@ -100,6 +103,17 @@
         c = end;
       }
     };
+    /* A strip right of the tile about to be set, too narrow for any tile
+       still to come (a tile resized to six beside one of four leaves two
+       columns; a hidden tile leaves its place): the tile takes it, or the
+       strip would stay empty. */
+    const stretch = (t, p) => {
+      if (t.fixed) return;
+      let end = p.x + t.w;
+      while (end < n && heights[end] <= p.y) end++;
+      const run = end - (p.x + t.w);
+      if (run > 0 && !queue.some(u => u.w <= run)) t.w += run;
+    };
     while (queue.length) {
       const t = queue[0], p = spot(t);
       if (holes(t, p) > 0) {
@@ -108,16 +122,22 @@
           const q = spot(u);
           return q.y < p.y && q.x >= p.x && q.x + u.w <= p.x + t.w && q.y + u.h <= p.y + slack;
         });
-        if (i > 0) { const u = queue.splice(i, 1)[0]; put(u, spot(u)); continue; }
+        if (i > 0) { const u = queue.splice(i, 1)[0], q = spot(u); stretch(u, q); put(u, q); continue; }
         widen(t, p);
       }
       queue.shift();
+      stretch(t, p);
       put(t, p);
     }
     // The last row: a tile with nothing beside it, down to the foot, takes the room.
     [...new Set(tops)].forEach(top => {
       if (!top || top.fixed || !free(top)) return;
-      const take = c => { heights[c] = top.y + top.h; tops[c] = top; top.w++; };
+      // The tile above a column taken runs down to it first: no gap is left between them.
+      const take = c => {
+        const above = tops[c];
+        if (above && above !== top && heights[c] < top.y && !above.fixed && free(above)) grow(above, top.y);
+        heights[c] = top.y + top.h; tops[c] = top; top.w++;
+      };
       while (top.x + top.w < n && heights[top.x + top.w] <= top.y) take(top.x + top.w);
       while (top.x > 0 && heights[top.x - 1] <= top.y) { take(top.x - 1); top.x--; }
     });
@@ -126,7 +146,7 @@
     [...new Set(tops)].forEach(top => {
       if (!top || top.fixed || !free(top)) return;
       const short = rows - (top.y + top.h);
-      if (short > 0 && short <= Math.max(slack, Math.round(top.h * 0.5))) grow(top, rows);
+      if (short > 0 && short <= Math.max(slack, top.h)) grow(top, rows);
     });
     return { tiles: out.map(t => ({ id: t.id, x: t.x, y: t.y, w: t.w, h: t.h })), rows: rows };
   }
@@ -151,6 +171,8 @@
     const cols = colsOf(grid);
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 18;
     grid.classList.add("packed");
+    // What the styles and the arranging mode read: a size is chosen on twelve columns only.
+    grid.dataset.cols = cols;
     const asked = tiles.map(t => {
       const open = t.classList.contains("open");
       const w = open ? cols : bentoWidth(askedWidth(t), cols);
@@ -164,9 +186,20 @@
     });
     // One reading of every height, after every write.
     const items = tiles.map((t, i) => ({ id: i, w: asked[i].w, h: bentoSpan(t.offsetHeight, gap), fixed: asked[i].fixed }));
-    const placed = bentoPlace(items, cols);
+    let placed = bentoPlace(items, cols);
+    /* A tile the placement widened (over a hole, a strip, the last row) was
+       measured too narrow: its content sits lower at its real width. It is
+       measured again there, and the tiles are placed once more. */
+    const widened = placed.tiles.filter(p => p.w !== items[p.id].w);
+    if (widened.length) {
+      widened.forEach(p => { tiles[p.id].style.gridColumn = "span " + p.w; items[p.id].w = p.w; });
+      widened.forEach(p => { items[p.id].h = bentoSpan(tiles[p.id].offsetHeight, gap); });
+      placed = bentoPlace(items, cols);
+    }
     placed.tiles.forEach(p => {
       const t = tiles[p.id];
+      // The width it really has, for the arranging mode's figure.
+      t.dataset.placedW = p.w;
       t.style.gridColumn = (p.x + 1) + " / span " + p.w;
       t.style.gridRow = (p.y + 1) + " / span " + p.h;
       if (!asked[p.id].fixed) t.style.minHeight = (p.h * ROW - gap) + "px";
@@ -176,14 +209,24 @@
 
   /* Packed again whenever a tile changes size (its content, the page's
      width, the screen showing). A pack that changes nothing leaves every
-     tile at its size, so it never loops. */
+     tile at its size, so it never loops. One observer for every grid
+     (v9.70): a tile pinned to the home moves from one grid to the other, and
+     it is the grid it stands in that is packed. Calling this again after
+     tiles moved is how the new ones are watched. */
+  let observer = null;
   function watchBento(grid) {
-    if (!grid || grid.bentoObserver || typeof ResizeObserver !== "function") return;
+    if (!grid || typeof ResizeObserver !== "function") return;
     // At once, not on the next frame: the observer runs before the paint, so no frame shows the tiles unplaced.
-    const ro = new ResizeObserver(() => packBento(grid));
-    ro.observe(grid);
-    [...grid.children].forEach(el => { if (el.classList.contains("an-tile")) ro.observe(el); });
-    grid.bentoObserver = ro;
+    if (!observer) observer = new ResizeObserver(entries => {
+      const grids = new Set();
+      entries.forEach(en => {
+        const el = en.target, g = el.classList.contains("an-tiles") ? el : el.parentElement;
+        if (g && g.classList && g.classList.contains("an-tiles")) grids.add(g);
+      });
+      grids.forEach(g => packBento(g));
+    });
+    observer.observe(grid);
+    [...grid.children].forEach(el => { if (el.classList.contains("an-tile")) observer.observe(el); });
   }
 
   Object.assign(UI, { bentoSpan, bentoWidth, bentoPlace, packBento, watchBento, BENTO_COLS: COLS });

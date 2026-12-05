@@ -468,7 +468,7 @@
     if (focus) { const b = $('#an-period [data-period="' + state.period + '"]'); if (b) b.focus(); }
     if (nav.screenName !== "analytics") return;
     renderPeriodTiles();
-    if (!calm()) $$("#an-tiles .an-tile[data-period-aware]").forEach(t => {
+    if (!calm()) $$(".an-tiles .an-tile[data-period-aware]").forEach(t => {
       t.classList.remove("an-refresh"); void t.offsetWidth; t.classList.add("an-refresh");
       setTimeout(() => t.classList.remove("an-refresh"), 600);
     });
@@ -478,7 +478,7 @@
 
   /* Every block of the page is a tile of one grid: js/ui-bento.js measures
      each one at its width and places them without a hole. */
-  const packTiles = () => UI.packBento($("#an-tiles"));
+  const packTiles = grid => UI.packBento(grid || $("#an-tiles"));
   // On a phone, some tiles wait under their title (css/home.css): the body is there, not shown.
   function isFolded(tile) {
     const body = tile.querySelector(".an-tile-body");
@@ -491,8 +491,8 @@
      move out of its way: First the positions, Last after the change, then
      each tile is played back from where it was (Invert, Play). The content
      is counter-scaled meanwhile, so the text does not stretch. */
-  function flipTiles(change) {
-    const grid = $("#an-tiles");
+  function flipTiles(change, inGrid) {
+    const grid = inGrid || $("#an-tiles");
     if (!grid || typeof grid.querySelectorAll !== "function") { change(); return; }
     const tiles = [...grid.querySelectorAll(".an-tile")];
     const still = calm() || hidden() || typeof grid.animate !== "function";
@@ -504,7 +504,7 @@
     if (!still) grid.classList.add("flipping");
     change();
     // The spans follow the new heights before the Last positions are read.
-    packTiles();
+    packTiles(grid);
     if (still) return;
     // R15 (v9.26): the timing of every morph (js/ui-morph.js), so the tiles move like the rest.
     const motion = UI.MOTION || { ease: "cubic-bezier(0.2, 0.8, 0.2, 1)", duration: 440 };
@@ -528,7 +528,7 @@
     if (!tile) return;
     const open = force === undefined ? !tile.classList.contains("open") : !!force;
     flipTiles(() => {
-      $$("#an-tiles .an-tile.open").forEach(t => {
+      $$(".an-tiles .an-tile.open").forEach(t => {
         if (t === tile) return;
         t.classList.remove("open");
         const b = t.querySelector(".an-tile-toggle");
@@ -540,7 +540,7 @@
       state.open = open ? tile.dataset.tile : null;
       // What depends on the width is redrawn at its new size.
       if (tile.dataset.tile === "calendar") UI.renderCalendar(extsWithCalcs(), analyzableExts());
-    });
+    }, tile.parentElement);
     if (open && typeof tile.scrollIntoView === "function") {
       setTimeout(() => {
         const r = tile.getBoundingClientRect();
@@ -597,12 +597,36 @@
     UI.renderAnalysesCharts({ all: c.all, allAnalyzable: c.allAnalyzable, exts: c.exts, analyzable: c.analyzable });
   }
 
+  /* v9.70: ANY TILE ALONE. The home draws the tiles pinned to it, and a
+     tile shown again after being hidden is drawn at that moment: each one by
+     its own entry, with the cups of the page's period. A drawing is drawn
+     by js/ui-drawings.js. */
+  const OWN_TILES = {
+    chart30: c => UI.renderChart30(c.all, c.allAnalyzable),
+    calendar: c => UI.renderCalendar(c.all, c.allAnalyzable),
+    findings: c => { UI.renderInsights(c.allAnalyzable); renderFindingsMore(); },
+    milestones: () => UI.renderMilestoneTile(),
+    detail: c => UI.renderAnalysesTabs(c.exts, c.analyzable),
+  };
+  function renderTiles(ids) {
+    if (!state.built) { state.built = true; state.period = readPeriod(); }
+    const c = state.cups = periodCups();
+    ids.forEach(id => {
+      const draw = PERIOD_TILES[id] || OWN_TILES[id];
+      if (draw) draw(c); else UI.renderDrawing(id);
+    });
+  }
+  // The period in force, for the home's pins.
+  const analyticsPeriod = () => (state.built ? state.period : readPeriod());
+
   function renderAnalytics() {
     const empty = DATA.state.extractions.length === 0;
     $("#an-empty").hidden = !empty;
     $("#an-content").hidden = empty;
     if (empty) return;
     if (!state.built) { state.built = true; state.period = readPeriod(); }
+    // v9.70: the tiles come back from the home, in the order, the sizes and the choice of this device.
+    UI.applyBento();
     paintPeriod();
     renderPeriodTiles();
     UI.renderInsights(analyzableExts());
@@ -643,13 +667,14 @@
         setPeriod(PERIODS[(to + PERIODS.length) % PERIODS.length], true);
       });
     }
-    const grid = $("#an-tiles");
-    if (grid) {
+    // v9.70: the home's pins are the same tiles, so they answer the same way.
+    [$("#an-tiles"), $("#home-pin-tiles")].filter(Boolean).forEach(g => {
       // A cup of the grinder map or the best cup: its bubble, before anything else.
-      grid.addEventListener("click", UI.onPointClick, true);
-      grid.addEventListener("click", ev => {
+      g.addEventListener("click", UI.onPointClick, true);
+      g.addEventListener("click", ev => {
         const tile = ev.target.closest(".an-tile");
-        if (!tile) return;
+        // While the tiles are being arranged, a touch arranges (js/ui-arrange.js).
+        if (!tile || g.classList.contains("arranging")) return;
         if (ev.target.closest(".an-tile-toggle")) { toggleTile(tile); return; }
         // v9.68: an option of the tile redraws it alone, the pressed one keeps the focus.
         const opt = ev.target.closest("[data-opt]");
@@ -658,7 +683,7 @@
             if (PERIOD_TILES[tile.dataset.tile]) PERIOD_TILES[tile.dataset.tile](state.cups);
             const again = tile.querySelector('[data-opt="' + opt.dataset.opt + '"][data-value="' + opt.dataset.value + '"]');
             if (again) again.focus();
-            packTiles();
+            packTiles(g);
           }
           return;
         }
@@ -683,12 +708,14 @@
         if (tile.hasAttribute("data-static") && !folded) return;
         if (!tile.classList.contains("open")) toggleTile(tile, true);
       });
-      grid.addEventListener("keydown", ev => {
+      g.addEventListener("keydown", ev => {
         if (ev.key !== "Enter" && ev.key !== " ") return;
         const step = ev.target.closest("[data-guide-recipe]");
         if (step && step.tagName !== "BUTTON") { ev.preventDefault(); UI.openRecipe(step.getAttribute("data-guide-recipe"), step); }
       });
-    }
+      // v9.69: the tiles are placed again whenever one changes size (js/ui-bento.js).
+      UI.watchBento(g);
+    });
     // v9.43: three findings, then all of them, on a narrow page.
     const more = $("#insights-more");
     if (more) more.addEventListener("click", () => {
@@ -697,19 +724,18 @@
       card.classList.toggle("all");
       renderFindingsMore();
     });
-    // v9.69: the tiles are placed again whenever one changes size (js/ui-bento.js).
-    UI.watchBento(grid);
     // Escape folds the open tile back, when nothing else is open over it.
     document.addEventListener("keydown", ev => {
-      if (ev.key !== "Escape" || nav.screenName !== "analytics" || !state.open) return;
+      if (ev.key !== "Escape" || !state.open) return;
       if (document.querySelector("dialog[open]") || document.querySelector(".info-expanded")) return;
-      toggleTile($('#an-tiles .an-tile[data-tile="' + state.open + '"]'), false);
+      const tile = $('.screen.on .an-tile.open[data-tile="' + state.open + '"]');
+      if (tile) toggleTile(tile, false);
     });
     // The calendar counts its weeks on its width, and the selector's mark follows the buttons.
     window.addEventListener("resize", UI.debounce(() => {
-      if (nav.screenName !== "analytics") return;
+      if (!$(".screen.on #g-heatmap")) return;
       UI.renderCalendar(extsWithCalcs(), analyzableExts());
-      placePeriodMark(true);
+      if (nav.screenName === "analytics") placePeriodMark(true);
     }, 200));
     I18N.subscribe(() => { placePeriodMark(true); if (state.built) renderFindingsMore(); });
   }
@@ -717,5 +743,6 @@
   Object.assign(UI, {
     periodStart, inPeriod, timeBars, strips, stripDots, tasteCounts, keyFigures, packTiles,
     renderAnalytics, wireAnalytics, showAnalyticsPeriod, setAnalyticsPeriod: setPeriod, toggleTile,
+    renderTiles, flipTiles, analyticsPeriod,
   });
 })();

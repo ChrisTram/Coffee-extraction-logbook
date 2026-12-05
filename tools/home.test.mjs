@@ -40,7 +40,7 @@ const UI = {
   animateCounter() {}, fallbacks: { dose: 15 }, caffeineOf: e => (Number(e.dose_g) || 0) * 10,
 };
 const fakeDocument = { visibilityState: "visible", querySelector: () => null, addEventListener() {} };
-for (const f of ["js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-bento.js", "js/ui-analytics.js", "js/ui-story.js"]) {
+for (const f of ["js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-bento.js", "js/ui-analytics.js", "js/ui-arrange.js", "js/ui-story.js"]) {
   new Function("UI", "DATA", "TOOLS", "I18N", "TUNING", "CHARTS", "document", "window", "localStorage", "TETSU", read(f))(
     UI, DATA, TOOLS, I18N, TUNING, {}, fakeDocument, { addEventListener() {} }, fakeStorage, TETSU);
 }
@@ -500,6 +500,80 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const tc = UI.tasteCounts(hist, hist, null, hist);
   const choc = tc.find(t => t.tag === "Chocolat");
   check("a taste knows the average of the cups it was ticked on", !!choc && choc.n === 2 && choc.mean === 7, JSON.stringify(tc).slice(0, 200));
+}
+
+/* ---------- v9.70: arranging the bento, pinning its tiles to the home ---------- */
+{
+  const html = read("index.html"), css = read("css/home.css"), arr = read("js/ui-arrange.js"), bento = read("js/ui-bento.js"), an = read("js/ui-analytics.js");
+  const ids = ["month", "figures", "strips", "tastes"];
+  check("the saved order holds; a tile it does not know lands after the one it follows in the page; a stranger is dropped",
+    UI.arrangeOrder(["strips", "month", "gone", "strips"], ids).join() === "strips,tastes,month,figures" && UI.arrangeOrder(null, ids).join() === ids.join(),
+    UI.arrangeOrder(["strips", "month", "gone", "strips"], ids).join());
+  const lay = UI.arrangeLayout({ order: ["tastes"], hidden: ["figures", "nope"], pinned: ["strips", "strips"],
+    size: { month: { w: 6, h: 300 }, figures: { w: 2, h: 5000 }, nope: { w: 6 } } }, ids);
+  check("whatever was stored becomes a layout this version can use: known tiles, sizes within bounds",
+    JSON.stringify(lay) === '{"order":["month","figures","strips","tastes"],"hidden":["figures"],"pinned":["strips"],"size":{"month":{"w":6,"h":300}}}', JSON.stringify(lay));
+  check("nothing stored: the page as it is designed", JSON.stringify(UI.arrangeLayout(null, ids)) === '{"order":["month","figures","strips","tastes"],"hidden":[],"pinned":[],"size":{}}');
+  check("a width snaps to the twelve columns, three at least", UI.arrangeSnapWidth(540, 1100, 18) === 6 && UI.arrangeSnapWidth(100, 1100, 18) === 3 && UI.arrangeSnapWidth(2000, 1100, 18) === 12);
+  check("a height snaps to steps of 20 px, between 120 and 900", UI.arrangeSnapHeight(133) === 140 && UI.arrangeSnapHeight(50) === 120 && UI.arrangeSnapHeight(5000) === 900);
+  check("with the keyboard, the widths a bento likes: 3, 4, 6, 8, 12",
+    [UI.arrangeStepWidth(4, 1), UI.arrangeStepWidth(8, 1), UI.arrangeStepWidth(12, 1), UI.arrangeStepWidth(4, -1), UI.arrangeStepWidth(3, -1), UI.arrangeStepWidth(5, 1), UI.arrangeStepWidth(5, -1)].join() === "6,12,12,3,3,6,4");
+  const list = ["a", "b", "c", "d"];
+  check("one place later jumps over a hidden tile; nowhere to go: the same list",
+    UI.arrangeMove(list, "a", 1, ["b"]).join() === "b,c,a,d" && UI.arrangeMove(list, "c", -1, []).join() === "a,c,b,d" &&
+    UI.arrangeMove(list, "a", -1, []) === list && UI.arrangeMove(list, "d", 1, []) === list && UI.arrangeMove(list, "c", 1, ["d"]) === list);
+  const show = (items, cols) => UI.bentoPlace(items, cols).tiles.map(t => t.id + "@" + t.x + "," + t.y + " " + t.w + "x" + t.h).join(" | ");
+  const a = show([{ id: "m", w: 6, h: 95, fixed: true }, { id: "f", w: 4, h: 89 }, { id: "s", w: 8, h: 130 }, { id: "t", w: 4, h: 80 }], 12);
+  check("a tile resized to six beside one of four: the second takes the two columns no tile could fill", a === "m@0,0 6x95 | f@6,0 6x95 | s@0,95 8x130 | t@8,95 4x130", a);
+  const b = show([{ id: "r", w: 4, h: 91 }, { id: "c", w: 4, h: 91 }, { id: "p", w: 6, h: 113 }, { id: "s", w: 6, h: 113 }], 12);
+  check("a hidden tile leaves its place: the tile beside takes it when none to come fits", b === "r@0,0 4x91 | c@4,0 8x91 | p@0,91 6x113 | s@6,91 6x113", b);
+  const c = show([{ id: "s", w: 8, h: 135 }, { id: "c", w: 8, h: 101 }, { id: "t", w: 4, h: 115 }], 12);
+  check("the tile that takes the last row leaves no gap under the one above", c === "s@0,0 8x135 | c@0,135 12x101 | t@8,0 4x135", c);
+  check("a tile the placement widened is measured again at its real width, and says the width it has",
+    /const widened = placed\.tiles\.filter\(p => p\.w !== items\[p\.id\]\.w\);/.test(bento) && bento.includes("placed = bentoPlace(items, cols);") && bento.includes("t.dataset.placedW = p.w;"));
+  check("a chosen size is read on the tile, and a chosen height holds on twelve columns only",
+    bento.includes("const askedWidth = tile => Number(tile.dataset.chosenW) || Number(tile.dataset.w) || 4;") &&
+    bento.includes("const h = !open && cols >= COLS ? askedHeight(t) : 0;") && bento.includes('t.classList.toggle("sized", !!h);') &&
+    /\.an-tile\.sized > :is\(\.an-tile-body, \.analyses-stack\) \{ min-height: 0; overflow: auto; \}/.test(css));
+  check("one observer for every grid: the grid a tile stands in is the one packed", bento.includes('const el = en.target, g = el.classList.contains("an-tiles") ? el : el.parentElement;'));
+  check("the layout is kept on this device", arr.includes('const KEY = "analytics-bento";') && arr.includes("localStorage.setItem(KEY, JSON.stringify(layout))"));
+  check("the page has its « Arranger » button, the tray of the hidden tiles, and the home its grid of pins",
+    /<button type="button" class="btn btn-small an-arrange" id="an-arrange" aria-pressed="false">Arranger<\/button>/.test(html) &&
+    html.includes('<div class="an-arr-tray" id="an-arr-tray" hidden></div>') && html.includes('<div class="an-tiles" id="home-pin-tiles"></div>') &&
+    /<section class="home-pins" id="home-pins"[^>]* hidden>/.test(html));
+  const dash = html.slice(html.indexOf('<div id="dashboard-content"'), html.indexOf('id="home-pins"'));
+  check("the pins stand after the home's own content, outside its colours",
+    html.indexOf('id="home-pins"') > html.indexOf('id="home-stock"') && html.indexOf('id="home-pins"') < html.indexOf('id="screen-analytics"') &&
+    (dash.match(/<div\b/g) || []).length === (dash.match(/<\/div>/g) || []).length);
+  check("the pins' grid answers to its own width like the Analyses page", css.includes(".home-pins { container: analytics / inline-size; margin-top: var(--gap-cards); }"));
+  check("nothing pinned: nothing is moved and nothing of Analyses is computed on the home",
+    /if \(!pins\.length\) \{[^}]*return; \}\s*applyBento\(\);\s*UI\.renderTiles\(pins\);/.test(arr) && read("js/ui-dashboard.js").includes("UI.renderHomePins(false);"));
+  check("a pinned tile is the same node: it moves to the home when the home is drawn, back when Analyses is",
+    arr.includes('const pins = home && UI.nav.screenName === "dashboard" ? layout.pinned : [];') && an.includes("UI.applyBento();") &&
+    arr.includes("if (parent.children[i] !== t) parent.insertBefore(t, parent.children[i] || null);"));
+  check("any tile can be drawn alone", /const OWN_TILES = \{\s*chart30: [^\n]*\n\s*calendar: [^\n]*\n\s*findings: [^\n]*\n\s*milestones: [^\n]*\n\s*detail: /.test(an) &&
+    an.includes("if (draw) draw(c); else UI.renderDrawing(id);") && read("js/ui-drawings.js").includes("const renderDrawing = key => { if (DRAWINGS[key]) DRAWINGS[key](); };"));
+  check("the home's pins answer like the tiles of Analyses, and a tile being arranged does not",
+    an.includes('[$("#an-tiles"), $("#home-pin-tiles")].filter(Boolean).forEach(g => {') && an.includes('if (!tile || g.classList.contains("arranging")) return;') &&
+    css.includes(".an-tiles.arranging > .an-tile > :not(.an-arr-el) { pointer-events: none; }"));
+  check("each tile's tools: move, one place either way, pin, hide (not on the home), its own size, and a corner",
+    arr.includes('b("grip", "arr_grip") + b("prev", "arr_prev") + b("next", "arr_next") + b("pin", "arr_pin") +') &&
+    arr.includes('(isHome(grid) ? "" : b("hide", "arr_hide")) + b("reset", "arr_reset")') && arr.includes('class="an-arr-size an-arr-el" data-arr="size"'));
+  check("the handles answer the keyboard: arrows move a tile, arrows size it",
+    arr.includes('const dir = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[k];') && arr.includes('if (k === "ArrowRight") s.w = stepWidth(s.w, 1);') &&
+    arr.includes('else if (k === "ArrowDown") s.h = snapHeight((s.h || tile.offsetHeight) + H_STEP);'));
+  check("the handle and the corner are dragged without scrolling the page",
+    /\.an-arr-b\[data-arr="grip"\] \{ cursor: grab; touch-action: none; \}/.test(css) && /\.an-arr-size \{[^}]*touch-action: none; \}/.test(css));
+  check("a size is chosen on twelve columns only: no corner on a narrower page",
+    css.includes('.an-tiles:not([data-cols="12"]) :is(.an-arr-size, .an-arr-badge, [data-arr="reset"]) { display: none; }') && bento.includes("grid.dataset.cols = cols;"));
+  check("widening a tile does not freeze its height: a direction counts after 12 px",
+    arr.includes("wide = wide || Math.abs(e.clientX - x0) >= 12;") && arr.includes("if (tall) s.h = snapHeight(e.clientY - r.top);"));
+  check("Escape leaves the arranging mode, and so does leaving the screen",
+    /if \(ev\.key !== "Escape" \|\| !arranging \|\| document\.querySelector\("dialog\[open\]"\)\) return;\s*setArranging\(arranging, false\);/.test(arr) &&
+    arr.includes('if (arranging && !arranging.closest(".screen.on")) setArranging(arranging, false);'));
+  check("a drawing hidden with the old « Arranger » stays hidden until a layout is chosen here",
+    arr.includes("if (!raw) layout.hidden = UI.drawingOrder().filter(d => !d.visible && ids.includes(d.key)).map(d => d.key);"));
+  check("the calendar recounts its weeks wherever it is shown", read("js/ui-dashboard.js").includes('if ($(".screen.on #g-heatmap") && visibleWeeks() !== weeks) renderCalendar(exts, analyzable);'));
 }
 
 /* ---------- L1 and O1: the page, the laziness, the hooks ---------- */

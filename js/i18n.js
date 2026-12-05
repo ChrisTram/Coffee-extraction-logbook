@@ -164,6 +164,8 @@ const I18N = (() => {
     // home (v9.21): the home's and the Analyses page's zones drawn in JS.
     "#home-open,#home-days,#home-matrix,#home-stock,#home-band,#insights-more,#kpis-secondary,#an-highlight,#an-story," +
     "#tile-month-title,#tile-month-meta,#tile-month,#tile-strips-title,#tile-strips," +
+    // arrange (v9.70): the tools of the arranging mode and the home's pins.
+    ".an-arr-el,#an-arr-tray,#an-arrange,#home-pins-arrange,#home-pins-period," +
     "#tile-tastes,#tile-wheel,#tile-wheel-detail,#tile-grinder,#tile-grinder-reading,#heatmap-title,#story-stage,#story-bars," +
     // moments (v9.23): the milestones tile of Analyses.
     "#tile-milestones";

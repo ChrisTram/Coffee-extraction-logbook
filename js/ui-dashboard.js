@@ -347,7 +347,7 @@
     const empty = exts.length === 0;
     $("#dashboard-empty").hidden = !empty;
     $("#dashboard-content").hidden = empty;
-    if (empty) { UI.renderHome(null); return; }
+    if (empty) { UI.renderHome(null); UI.renderHomePins(true); return; }
     // Q7 (v9.13): the first opening of the day, the home screen sets itself up.
     const morning = UI.morningArrival();
 
@@ -359,6 +359,8 @@
     UI.playMorning(morning);
     renderLatest(exts);
     UI.renderHome({ exts: exts, analyzable: analyzable, last: last, morning: morning });
+    // v9.70: the tiles of Analyses pinned to the home (js/ui-arrange.js). None pinned: nothing is drawn.
+    UI.renderHomePins(false);
   }
 
   /* THE 30 DAYS CHART (on the Analyses page since v9.21, always the last
@@ -436,7 +438,8 @@
       heatmapRecounted = true;
       setTimeout(() => {
         heatmapRecounted = false;
-        if (nav.screenName === "analytics" && visibleWeeks() !== weeks) renderCalendar(exts, analyzable);
+        // Where it is shown: Analyses, or the home when it is pinned there (v9.70).
+        if ($(".screen.on #g-heatmap") && visibleWeeks() !== weeks) renderCalendar(exts, analyzable);
       }, 0);
     }
   }
@@ -446,10 +449,13 @@
      the calendar keep their own window. `exts` and `analyzable` are the
      cups of the chosen period: the analyses in tabs follow it. */
   function renderAnalysesCharts(o) {
-    const exts = o.exts, analyzable = o.analyzable;
     renderChart30(o.all, o.allAnalyzable);
     renderCalendar(o.all, o.allAnalyzable);
+    renderAnalysesTabs(o.exts, o.analyzable);
+  }
 
+  // « En détail »: the analyses in tabs, on the cups of the period (alone since v9.70: its tile can be pinned to the home).
+  function renderAnalysesTabs(exts, analyzable) {
     // Average rating per coffee
     const byCoffee = {};
     exts.forEach(e => {
@@ -599,6 +605,7 @@
     wireFindings();
     UI.wireHome();
     UI.wireAnalytics();
+    UI.wireArrange();
     UI.wireStory();
     // The buttons of the empty places (v9.13), wherever they are drawn.
     UI.wireEmpty();
@@ -649,6 +656,6 @@
     MIN_TASTE_CUPS, WORST_TASTES, HEATMAP_WEEKS, TOP_TASTES,
     wireDashboard, emptyDuelCause, emptyTastesCause, emptyGrindCause,
     updateEmptyCard, renderTastes, renderHeatmapStats, renderDashboard,
-    statsHeatmap, renderAnalysesCharts, renderLatest, renderCalendar, renderChart30,
+    statsHeatmap, renderAnalysesCharts, renderAnalysesTabs, renderLatest, renderCalendar, renderChart30,
   });
 })();
