@@ -348,9 +348,6 @@ Object.assign(I18N_FR, {
     // v9.43: Analyses on a narrow page (js/ui-analytics.js).
     an_findings_more: { fr: "Voir {n} constat{s} de plus" },
     an_findings_less: { fr: "Réduire" },
-    an_draw_prev: { fr: "Dessin précédent" },
-    an_draw_next: { fr: "Dessin suivant" },
-    an_draw_pos: { fr: "{i} sur {n}" },
     // v9.41: the open coffees, at the top of the home (js/ui-home-open.js).
     ho_title: { fr: "Tes cafés ouverts" },
     home_bag_end: { fr: "Fin de sachet" },
@@ -668,4 +665,13 @@ Object.assign(I18N_FR, {
     an_strip_last: { fr: "les 3 dernières" },
     an_strip_mean: { fr: "la moyenne" },
     an_strip_others: { fr: "autres cafés" },
+    // bento (v9.69)
+    an_opt_month_height: { fr: "Ce que dit la hauteur d'une barre" },
+    an_opt_month_height_cups: { fr: "Tasses" },
+    an_opt_month_height_score: { fr: "Note" },
+    an_month_legend_score: { fr: "Plus haut, mieux notées ; plus plein, plus de tasses." },
+    an_opt_tastes_sort: { fr: "Ordre des goûts" },
+    an_opt_tastes_sort_count: { fr: "Les plus cochés" },
+    an_opt_tastes_sort_mean: { fr: "Les mieux notés" },
+    an_taste_mean_aria: { fr: "{t}, {n} fois, {m} de moyenne. Voir ses tasses dans le journal." },
 });

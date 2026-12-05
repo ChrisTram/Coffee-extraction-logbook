@@ -627,30 +627,23 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 /* The compact look of the head (dialogs.css, .head-recap), at the page's full width. */
 .an-recap { display: flex; flex-direction: column; max-width: none; border-color: var(--card-border, var(--lines)); }
 
-/* THE TILES: three columns, a wide tile on two, an open one on the full
-   width where it stands (the grid backfills the holes). */
-.an-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--gap-cards); align-items: stretch; }
-.an-tile-wide { grid-column: span 2; }
-/* v9.25: each tile at its own height. Once js/ui-analytics.js (packTiles)
-   has given every tile its span of thin rows, the rows stop stretching the
-   tiles: a closed tile is as tall as what it holds, and the dense flow sets
-   the next one in the hole under a short one, like a masonry. The gap
-   between two tiles is in their span; the column gap stays. */
-.an-tiles.an-packed { grid-auto-rows: 4px; row-gap: 0; align-items: start; }
-/* While the tiles fly, the charts take their new height at once: the spans
-   are measured on it. */
-.an-tiles.flipping .an-bars, .an-tiles.flipping .canvas-30d { transition: none; }
-.an-tile-full, .an-tile.open { grid-column: 1 / -1; }
-@container analytics (max-width: 940px) {
-  .an-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container analytics (max-width: 600px) {
-  .an-tiles { grid-template-columns: minmax(0, 1fr); }
-  .an-tile-wide { grid-column: auto; }
-}
-.an-tile { display: flex; flex-direction: column; gap: 12px; min-width: 0; cursor: pointer; transition: border-color var(--transition); }
+/* v9.69: THE BENTO. Every block of the page is a tile of one grid of twelve
+   columns, six on a medium page, one on a phone (--cols, read by
+   js/ui-bento.js). The rows are thin (4 px, no row gap) and the script gives
+   each tile its lines: the gap under a tile is in its span, a tile that fills
+   a hole gets its area's height as a minimum. Before the first pack the
+   tiles simply follow each other. */
+.an-tiles { --cols: 12; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap-cards); row-gap: 0; align-items: start; }
+.an-tiles:not(.packed) > .an-tile { grid-column: 1 / -1; margin-bottom: var(--gap-cards); }
+.an-tiles.packed { grid-auto-rows: 4px; grid-auto-flow: row dense; }
+@container analytics (max-width: 940px) { .an-tiles { --cols: 6; } }
+@container analytics (max-width: 600px) { .an-tiles { --cols: 1; } }
+/* A tile is its own container: what it holds answers to ITS width. */
+.an-tile { container: tile / inline-size; display: flex; flex-direction: column; gap: 12px; min-width: 0; cursor: pointer; transition: border-color var(--transition); }
+.an-tile[hidden] { display: none; }
 .an-tile:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--card-border, var(--lines))); }
-.an-tile.open { cursor: default; border-color: var(--accent); }
+.an-tile.open, .an-tile[data-static] { cursor: default; }
+.an-tile.open { border-color: var(--accent); }
 .an-tile-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: start; }
 .an-tile-head h3 { margin: 0; }
 .an-tile-meta { grid-column: 1; margin: 0; font-size: 0.78rem; color: var(--muted); }
@@ -663,9 +656,16 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .an-tile-toggle:hover { color: var(--ink); background: var(--panel-3); }
 .an-tile-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .an-tile.open .an-tile-toggle { transform: rotate(180deg); color: var(--accent-strong); }
-.an-tile-body { min-width: 0; }
+.an-tile-head > .drawing-link, .an-tile-head > .insights-nav { grid-column: 2; grid-row: 1 / span 2; }
+/* The body takes what the tile has: a tile grown to fill a hole gives the room to its chart. */
+.an-tile-body { flex: 1 1 auto; min-width: 0; }
+[data-tile="month"] .an-tile-body, [data-tile="chart30"] .an-tile-body, [data-tile="grinder"] .an-tile-body, .an-drawing .an-tile-body { display: flex; flex-direction: column; }
+[data-tile="grinder"] .an-tile-body { justify-content: center; }
 /* While the tiles fly (js/ui-analytics.js, flipTiles), each clips its content. */
 .an-tiles.flipping .an-tile { overflow: clip; }
+/* A drawing is a shortcut: its whole surface leads to the page it sums up. */
+.an-tile.an-drawing { cursor: pointer; }
+.an-drawing .an-tile-body { justify-content: center; gap: 8px; }
 /* The small label of what keeps its own window, whatever the period. */
 .an-fixed { justify-self: start; display: inline-block; padding: 1px 9px; border-radius: 99px; background: var(--panel-2); color: var(--muted); }
 .card-head .an-tile-meta { margin-top: 2px; }
@@ -682,9 +682,9 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 /* The period in bars: the height counts the cups, the tint says their score. */
 .an-bars {
   display: grid; grid-template-columns: repeat(var(--count, 30), minmax(0, 1fr)); gap: clamp(2px, 0.5cqi, 6px);
-  align-items: end; height: 130px; transition: height 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  grid-template-rows: minmax(0, 1fr); align-items: end; flex: 1 1 130px; min-height: 130px;
 }
-.an-tile.open .an-bars { height: 230px; }
+.an-tile.open .an-bars { min-height: 230px; }
 .an-bar { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
 .an-bar i {
   display: block; height: calc((100% - 18px) * var(--h, 0)); min-height: 3px; border-radius: 4px 4px 1px 1px;
@@ -753,24 +753,31 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 }
 @media (pointer: coarse) { .cs-name { min-height: 36px; } }
 /* The drawings keep a reading size when their tile opens to the full width. */
-.an-tile .drawing-svg { max-width: 420px; margin-inline: auto; }
+.an-tile .drawing-svg { max-width: 520px; margin-inline: auto; }
 .an-tile.open[data-tile="grinder"] .drawing-svg { max-width: 680px; }
 .an-tile .drawing-reading { margin-top: 6px; }
 
-/* The tastes: a chip each, the new ones in copper; open, the aroma wheel. */
-.an-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.an-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 99px;
-  border: 1px solid var(--lines); background: var(--panel-2); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
-  animation: an-pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--i, 0) * 22ms);
+/* The tastes (v9.69): a row each. Its bar counts the cups, the fuller the
+   better rated; then the count and the average. Open, all of them and the
+   aroma wheel. */
+.tg-rows { display: grid; gap: 1px; }
+.tg-row {
+  display: grid; grid-template-columns: minmax(118px, 1.25fr) minmax(30px, 1fr) 1.8em 2.2em; align-items: center; column-gap: 10px;
+  width: 100%; min-height: 34px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer;
 }
-.an-chip:hover { background: var(--panel-3); }
-.an-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.an-chip small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.an-chip.new { border-color: var(--accent); background: var(--accent-bg); }
-.an-chip.new small { color: var(--accent-strong); font-weight: 700; }
-@keyframes an-pop { from { opacity: 0; transform: scale(0.85); } }
-@media (pointer: coarse) { .an-chip { min-height: 44px; } }
+.tg-row:hover { background: var(--panel-2); }
+.tg-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tg-name { min-width: 0; font-size: 0.86rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-name em { margin-left: 6px; font-style: normal; font-size: 0.75rem; font-weight: 700; color: var(--accent-strong); }
+.tg-bar { height: 8px; border-radius: 99px; background: var(--panel-3); overflow: hidden; }
+.tg-bar i {
+  display: block; height: 100%; width: var(--w, 0%); border-radius: inherit; background: var(--accent); opacity: var(--o, 1); transform-origin: 0 50%;
+  animation: tg-grow 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes tg-grow { from { transform: scaleX(0); } }
+.tg-n { font-size: 0.75rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.tg-mean { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; line-height: 1; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { .tg-row { min-height: 44px; } }
 .an-tile .wheel-box { margin-top: 14px; }
 
 /* The key figures, two by two (the old card's look). */
@@ -778,11 +785,11 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 [data-tile="figures"] .kpi-value { font-size: 1.55rem; }
 [data-tile="figures"] .kpi-secondary { margin-top: 12px; }
 .kpi-secondary .an-best-cup { margin: 0; padding: 0; font-family: var(--serif); font-size: 1.05rem; text-decoration: none; }
-@container analytics (min-width: 941px) { .an-tile.open[data-tile="figures"] .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container tile (min-width: 620px) { [data-tile="figures"] .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* The 30 days chart and the calendar grow when opened. */
-.an-tile .canvas-30d { transition: height 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.an-tile.open .canvas-30d { height: 320px; }
+/* The 30 days chart takes the height its tile has, and more when opened. */
+.an-tile .canvas-30d { flex: 1 1 0; height: auto; min-height: 210px; overflow: hidden; }
+.an-tile.open .canvas-30d { min-height: 320px; }
 
 /* Every finding, listed: the carousel of the home screen (screens.css) stops here. */
 .an-findings .insights { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
@@ -791,40 +798,25 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .an-findings .insights > li:nth-child(3) { animation-delay: 100ms; }
 .an-findings .insights > li:nth-child(n+4) { animation-delay: 150ms; }
 .an-findings .insights-nav { display: none; }
-.an-findings .card-head { justify-content: flex-start; }
 .an-findings .an-fixed { background: var(--panel-2); }
 .card-analyses .card-head > div { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 
 /* v9.43: A SHORTER PAGE ON A PHONE. Under 600 px of content, Analyses ran
    over nine screens (7 843 px at 390 by 844). Nothing here touches a wide
    page. */
-.an-findings-more, .drawings-pager { display: none; }
-.an-findings-more { margin: 10px 0 0; }
-.drawings-pager { align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.drawings-pos { min-width: 4.2em; text-align: center; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.draw-step { position: relative; }
-.draw-step::after { content: ""; position: absolute; inset: -6px; }
-.draw-step:disabled { opacity: 0.35; cursor: default; }
+.an-findings-more { display: none; margin: 10px 0 0; }
 @container analytics (max-width: 600px) {
-  /* 1. The tiles that keep their own window wait under their title: the
-     « open » state every tile has shows them whole. The body keeps its width
-     (no display: none): the chart and the calendar are born at their size. */
-  .an-tile:is([data-tile="chart30"], [data-tile="milestones"], [data-tile="calendar"]):not(.open) { gap: 0; }
-  .an-tile:is([data-tile="chart30"], [data-tile="milestones"], [data-tile="calendar"]):not(.open) .an-tile-body {
+  /* 1. The tiles that keep their own window, and the drawings (v9.69), wait
+     under their title: the « open » state every tile has shows them whole.
+     The body keeps its width (no display: none): the chart and the calendar
+     are born at their size. */
+  .an-tile:is([data-tile="chart30"], [data-tile="milestones"], [data-tile="calendar"], .an-drawing):not(.open) { gap: 0; }
+  .an-tile:is([data-tile="chart30"], [data-tile="milestones"], [data-tile="calendar"], .an-drawing):not(.open) .an-tile-body {
     max-height: 0; overflow: hidden; visibility: hidden;
   }
   /* 2. Three findings, the others behind « Voir N constats de plus ». */
   .an-findings:not(.all) .insights > li:nth-child(n+4) { display: none; }
   .an-findings-more:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; }
-  /* 3. The drawings side by side, one at a time: the next one shows its edge. */
-  #card-drawings .drawings-grid {
-    position: relative; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -2px; padding: 2px;
-  }
-  #card-drawings .drawings-grid::-webkit-scrollbar { display: none; }
-  #card-drawings .drawings-grid > .drawing { flex: 0 0 88%; min-width: 0; scroll-snap-align: center; }
-  #card-drawings .drawings-grid > .drawing[hidden] { display: none; }
-  .drawings-pager:not([hidden]) { display: flex; }
   /* 4. « En détail »: its seven tabs on one line that slides, and the card as
      tall as the tab shown (the hidden ones leave the flow, still at their width). */
   .card-analyses .card-head { flex-wrap: wrap; }
@@ -837,8 +829,8 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .an-period-mark.ready, .an-tile-toggle, .an-bars, .an-tile .canvas-30d, .cs-dot { transition: none; }
-  .an-bar i, .an-chip, .an-findings .insights > li, .an-refresh .an-tile-body, .an-refresh .an-tile-meta,
+  .an-period-mark.ready, .an-tile-toggle, .cs-dot { transition: none; }
+  .an-bar i, .tg-bar i, .an-findings .insights > li, .an-refresh .an-tile-body, .an-refresh .an-tile-meta,
   .an-tile.open .an-more, .an-tile.open .an-more-row { animation: none; }
 }
 

@@ -394,20 +394,6 @@
     aside.addEventListener("click", onPanelClick);
     interceptCups($("#latest-list"));
     interceptCups($("#card-last"));
-    // The recipe podium (js/ui-drawings.js) sends to the Guide: beside, on a wide screen.
-    const drawings = $("#card-drawings");
-    if (drawings) {
-      const takeRecipe = ev => {
-        const stepEl = ev.target.closest && ev.target.closest("[data-guide-recipe]");
-        if (!stepEl || !panelWanted()) return;
-        if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
-        ev.stopPropagation();
-        ev.preventDefault();
-        openRecipe(stepEl.getAttribute("data-guide-recipe"), stepEl);
-      };
-      drawings.addEventListener("click", takeRecipe, true);
-      drawings.addEventListener("keydown", takeRecipe, true);
-    }
     /* A coffee opens through the sheet's own delegated handler: we only note
        which list it came from, before it runs. Already beside, the sheet
        re-renders in place and the panel follows. */

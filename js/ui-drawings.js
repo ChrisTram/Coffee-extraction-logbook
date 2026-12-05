@@ -709,70 +709,13 @@
     const seenKeys = new Set(parsed.map(x => x.key));
     return parsed.concat(Object.keys(DRAWINGS).filter(k => !seenKeys.has(k)).map(key => ({ key: key, visible: true })));
   }
-  function applyOrder(order) {
-    const grid = $(".drawings-grid");
-    if (!grid) return;
-    order.forEach(o => {
-      const el = grid.querySelector('[data-drawing="' + o.key + '"]');
-      if (!el) return;
-      el.hidden = !o.visible;
-      grid.appendChild(el);
-    });
-    const noneMsg = $("#drawings-none");
-    if (noneMsg) noneMsg.hidden = order.some(o => o.visible);
-  }
+  /* v9.69: each drawing is a tile of the Analyses grid (index.html,
+     .an-drawing); a hidden one is not computed. */
   function renderDrawings() {
     renderRecap();
-    if (!$("#card-drawings")) return;
-    const order = drawingOrder();
-    applyOrder(order);
-    order.filter(o => o.visible).forEach(o => DRAWINGS[o.key]());
-    if (!$("#drawings-panel").hidden) renderPanel();
-  }
-
-  function renderPanel() {
-    const order = drawingOrder();
-    const name = key => { const t = document.querySelector('[data-drawing="' + key + '"] h4'); return t ? t.textContent : key; };
-    $("#drawings-panel").innerHTML = '<p class="dp-help">' + escapeHtml(I18N.t("drawings_panel_help")) + "</p><ol class=\"dp-list\">" +
-      order.map((o, i) => '<li><label><input type="checkbox" data-dp-show="' + o.key + '"' + (o.visible ? " checked" : "") + "> " +
-        escapeHtml(name(o.key)) + '</label><span class="dp-arrows">' +
-        '<button type="button" class="btn-row" data-dp-up="' + o.key + '"' + (i === 0 ? " disabled" : "") +
-        ' aria-label="' + escapeHtml(I18N.t("drawings_panel_up", { d: name(o.key) })) + '">↑</button>' +
-        '<button type="button" class="btn-row" data-dp-down="' + o.key + '"' + (i === order.length - 1 ? " disabled" : "") +
-        ' aria-label="' + escapeHtml(I18N.t("drawings_panel_down", { d: name(o.key) })) + '">↓</button></span></li>').join("") +
-      '</ol><div class="dp-footer"><button type="button" class="btn btn-small" data-dp-origin>' + escapeHtml(I18N.t("drawings_panel_reset")) + "</button>" +
-      '<button type="button" class="btn btn-small btn-primary" data-dp-done>' + escapeHtml(I18N.t("drawings_panel_done")) + "</button></div>";
-  }
-  async function saveOrder(order) {
-    fallbacks.drawings = order.map(o => (o.visible ? "" : "!") + o.key).join(",");
-    renderDrawings();
-    await UI.saveFallbacks();
-  }
-  function togglePanel(show) {
-    const p = $("#drawings-panel");
-    p.hidden = !show;
-    $("#drawings-arrange").setAttribute("aria-expanded", String(show));
-    if (show) renderPanel();
-  }
-  function wirePanel() {
-    $("#drawings-arrange").addEventListener("click", ev => { ev.stopPropagation(); togglePanel($("#drawings-panel").hidden); });
-    const p = $("#drawings-panel");
-    p.addEventListener("click", ev => {
-      ev.stopPropagation();
-      const b = ev.target.closest("button");
-      if (!b) return;
-      const order = drawingOrder();
-      const i = order.findIndex(o => o.key === (b.dataset.dpUp || b.dataset.dpDown));
-      if (b.dataset.dpUp && i > 0) { [order[i - 1], order[i]] = [order[i], order[i - 1]]; saveOrder(order); }
-      else if (b.dataset.dpDown && i >= 0 && i < order.length - 1) { [order[i + 1], order[i]] = [order[i], order[i + 1]]; saveOrder(order); }
-      else if (b.hasAttribute("data-dp-origin")) { fallbacks.drawings = ""; renderDrawings(); UI.saveFallbacks(); }
-      else if (b.hasAttribute("data-dp-done")) togglePanel(false);
-    });
-    p.addEventListener("change", ev => {
-      const c = ev.target.closest("[data-dp-show]");
-      if (!c) return;
-      const order = drawingOrder().map(o => (o.key === c.dataset.dpShow ? { ...o, visible: c.checked } : o));
-      saveOrder(order);
+    Object.keys(DRAWINGS).forEach(key => {
+      const tile = $('.an-tile[data-drawing="' + key + '"]');
+      if (tile && !tile.hidden) DRAWINGS[key]();
     });
   }
 
@@ -792,25 +735,20 @@
     },
   };
 
+  const drawingShortcut = name => { if (SHORTCUTS[name]) SHORTCUTS[name](); };
+
   function wireDrawings() {
-    const card = $("#card-drawings");
-    if (!card) return;
-    card.addEventListener("click", ev => {
-      if (ev.target.closest("[data-sheet]")) return;
-      const zone = ev.target.closest("[data-shortcut]");
-      if (zone && SHORTCUTS[zone.dataset.shortcut]) SHORTCUTS[zone.dataset.shortcut]();
-    });
-    // Jars can also be reached with the keyboard.
-    card.addEventListener("keydown", ev => {
+    /* v9.69: the drawings are tiles of the Analyses grid, js/ui-analytics.js
+       takes their clicks (a drawing leads to the page it sums up, a point
+       opens its bubble). The jars stay reachable with the keyboard. */
+    const grid = $("#an-tiles");
+    if (grid) grid.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
-      const b = ev.target.closest("[data-sheet]");
-      if (b) { ev.preventDefault(); UI.openSheet(b.dataset.sheet); }
+      const b = ev.target.closest(".an-drawing [data-sheet]");
+      if (b && b.tagName !== "BUTTON") { ev.preventDefault(); UI.openSheet(b.dataset.sheet); }
     });
     // No subscription here (v8.75): renderCurrentScreen already redraws the drawings with the Analyses page.
-    wirePanel();
-
-    // The drawings' points, on the dashboard and in the coffee sheet.
-    card.addEventListener("click", onPointClick, true);
+    // The drawings' points in the coffee sheet.
     const sheet = $("#sheet-content");
     if (sheet) sheet.addEventListener("click", onPointClick, true);
     // And the best cup of the weekly recap.
@@ -827,7 +765,7 @@
 
   Object.assign(UI, {
     wireDrawings, drawingOrder, timelineData, recapData, drawFingerprint, drawGrinder, drawTrajectory, shelfData, grinderData, spectrumData, positionDiagnostic: position,
-    onPointClick,
+    onPointClick, drawingShortcut,
     renderDrawings, renderCoffees30d,
   });
 })();

@@ -1178,8 +1178,10 @@ couleur de son café (`UI.homeCodes`, les couleurs de l'accueil) et ouvre sa
 tasse, la ligne porte les badges du café et ouvre sa fiche, ou la recette dans
 le Guide ; elle remplace « Tes cafés », « Tes recettes » et le podium), la
 carte du moulin (`drawGrinder` accepte une liste de tasses), tes goûts
-(`UI.tasteCounts` : « nouveau » si coché pour la première fois dans la période ;
-un goût ouvre `openHistoryOn({ "h-search": goût })`), les chiffres clés
+(`UI.tasteCounts` : « nouveau » si coché pour la première fois dans la période,
+et depuis la v9.69 la moyenne des tasses où il est coché ; des lignes, une barre
+par goût teintée par cette moyenne, triées par coches ou par note ; un goût
+ouvre `openHistoryOn({ "h-search": goût })`), les chiffres clés
 (`UI.keyFigures`, qui roulent d'une période à l'autre) et les analyses en
 onglets. Le calendrier, le graphe des 30 jours, les constats et les dessins
 gardent leur fenêtre et le disent (`.an-fixed`). Les options d'une tuile (v9.68)
@@ -1189,13 +1191,36 @@ gardées sur l'appareil (localStorage `analytics-options`) ; en changer une ne
 redessine que sa tuile. Une tuile s'ouvre sur toute la
 largeur à sa place (`toggleTile`, FLIP : la grille `dense` se recompose, chaque
 tuile repart de son ancien rectangle, le contenu contre-mis à l'échelle et
-rogné pendant le vol) ; Échap la referme. Chaque tuile a sa propre hauteur
-(v9.25) : `packTiles` donne à chacune un `grid-row-end: span N` de rangées de
-4 px (`UI.tileSpan`, sa hauteur plus l'écart), `.an-packed` arrête l'étirement,
-et le flux `dense` range une tuile dans le trou sous une plus courte (une
-maçonnerie). Un ResizeObserver sur les tuiles repacke à chaque changement de
-taille ; `flipTiles` repacke avant de lire les positions d'arrivée. Le récap de la semaine passée
-(`#card-recap`) et les dessins (`#card-drawings`) y vivent depuis la v9.21.
+rogné pendant le vol) ; Échap la referme. Le récap de la semaine passée
+(`#card-recap`) y vit depuis la v9.21.
+
+LA GRILLE BENTO (v9.69, js/ui-bento.js). Toute la page est UNE grille
+(`#an-tiles`) de douze colonnes, six sous 940 px de conteneur, une sous 600
+(`--cols`, lu par le JS) : les constats, « En détail » et les cinq dessins
+sont des tuiles comme les autres (`.an-tile`, `data-tile`, largeur en
+douzièmes dans `data-w`), il n'y a plus de carte des dessins, ni son panneau
+« Arranger », ni son défilement sur téléphone. `UI.bentoPlace(tuiles, colonnes)`
+(pur, testé sur 400 dispositions tirées au sort) pose chaque tuile à l'endroit
+le plus haut où elle tient, le plus à gauche à égalité. Quand une tuile large
+laisserait un trou : une tuile suivante qui tient dans le trou passe devant ;
+sinon la tuile voisine du trou s'élargit dessus ; ce qui reste est pris par la
+tuile du dessus, qui descend. Deux tuiles qui commencent au même niveau et
+finissent presque au même niveau finissent ensemble, la dernière tuile seule
+sur sa rangée prend la rangée, et une colonne qui finit un peu court descend
+jusqu'au pied. Une tuile `fixed` (taille choisie) ne bouge jamais.
+`UI.packBento(grille)` mesure chaque tuile à sa largeur, demande le placement
+et l'écrit en lignes de grille explicites sur des rangées de 4 px
+(`UI.bentoSpan`, hauteur plus écart), avec la hauteur de sa zone en
+`min-height` : une tuile qui a grandi est une carte plus haute, jamais une
+carte avec du vide dessous (son corps `.an-tile-body` est en `flex: 1`, le
+graphe des 30 jours et « Le mois » prennent la place donnée).
+`UI.bentoWidth` ramène une largeur à la grille du moment (la moitié ou le tout
+sur six colonnes). `UI.watchBento` repacke, sans attendre l'image suivante, à
+chaque changement de taille d'une tuile ; `flipTiles` repacke avant de lire les
+positions d'arrivée. Avant le premier placement (`.an-tiles:not(.packed)`) les
+tuiles sont une simple pile. Une tuile `data-static` (constats, « En détail »,
+dessins) ne s'ouvre pas en grand ; un dessin est un raccourci sur toute sa
+surface (`UI.drawingShortcut`), son lien en tête.
 SÉRIES ET PALIERS (R9, v9.23, `data-tile="milestones"`, `#tile-milestones`, toute
 la largeur, sa propre fenêtre) : la série en cours et la meilleure avec ses dates, les
 paliers de `MILESTONES.compute` sur une ligne (en colonne sur une page étroite), les
@@ -1205,19 +1230,15 @@ dessins), et le prochain palier de tasses (`UI.renderMilestoneTile`, appelé par
 
 SUR UNE PAGE ÉTROITE (v9.43, requête `@container analytics (max-width: 600px)`
 de css/home.css, la même qui met les tuiles sur une colonne). La page faisait
-7 843 px à 390 par 844 ; quatre replis, aucun sur une page large. (1) Les tuiles
-`chart30`, `milestones` et `calendar` sans la classe `open` cachent leur corps
+7 843 px à 390 par 844 ; trois replis, aucun sur une page large. (1) Les tuiles
+`chart30`, `milestones`, `calendar` et les cinq dessins (v9.69) sans la classe `open` cachent leur corps
 (`max-height: 0; overflow: hidden; visibility: hidden`, JAMAIS `display: none` :
 le canevas et le calendrier doivent naître à leur largeur) ; `toggleTile` ne
 change pas, « ouverte » les montre en entier. (2) `.an-findings:not(.all)` ne
 montre que trois constats ; `#insights-more` (`renderFindingsMore`) bascule la
-classe `all`. (3) `.drawings-grid` devient une rangée qui glisse
-(`scroll-snap-type: x mandatory`, un dessin à 88 pour cent de large) ;
-`#drawings-pager` (`renderDrawingsPager`, `stepDrawing`, `UI.nearestCard` pur)
-dit « 2 sur 7 » et avance d'un dessin, suit le défilement du doigt, et n'est
-réécrit que si le nombre de dessins ou la langue change. Les flèches existent
-aussi parce que deux dessins se lisent au doigt (`svg[data-scrub]`) : glisser
-sur eux ne fait pas défiler la rangée. (4) Les onglets d'« En détail » sur une
+classe `all`. (3) Les dessins glissaient sur une rangée avec un compteur ;
+depuis la v9.69 ce sont des tuiles repliées sous leur titre, un toucher les
+déplie (`isFolded`). (4) Les onglets d'« En détail » sur une
 ligne (`.card-head > .tabs-analyses`, il faut ce `>` : la règle
 `.card-analyses .card-head > div` attrape aussi les onglets), l'onglet choisi
 ramené au milieu par `showAnalysis` (`scrollLeft`, jamais `scrollIntoView`,
@@ -1299,7 +1320,8 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
   aux cinq chiffres du dessous. Légende de l'échelle, puis les mini statistiques
   en deux colonnes. Un rattrapage unique recompte après la mise en page, et `app.js`
   redemande un rendu au redimensionnement.
-- **Arranger** (v8.57, `#dessins-arranger`, `#dessins-panneau`) : quels dessins voir et
+- **Arranger** (v8.57, retiré en v9.69 avec la carte des dessins ; `drawingOrder()`
+  lit encore l'ancien choix) : quels dessins voir et
   dans quel ordre. Chaque dessin porte `data-dessin` ; le choix vit dans la colonne
   `drawings` de la ligne de réglages (« etagere,!horloge,… », « ! » = masqué), donc se
   synchronise. `UI.ordreDessins()` y ajoute en fin de liste, visible, tout dessin

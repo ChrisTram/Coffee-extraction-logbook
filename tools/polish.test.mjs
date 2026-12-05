@@ -44,7 +44,7 @@ const UI = {
   animateCounter() {}, fallbacks: { dose: 15 },
 };
 const fakeDocument = { visibilityState: "visible", querySelector: () => null, addEventListener() {} };
-for (const f of ["js/ui-home.js", "js/ui-analytics.js"]) {
+for (const f of ["js/ui-home.js", "js/ui-bento.js", "js/ui-analytics.js"]) {
   new Function("UI", "DATA", "TOOLS", "I18N", "TUNING", "MILESTONES", "CHARTS", "document", "window", "localStorage", read(f))(
     UI, DATA, TOOLS, I18N, TUNING, MILESTONES, {}, fakeDocument, { addEventListener() {} }, fakeStorage);
 }
@@ -110,11 +110,12 @@ const homeCss = read("css/home.css"), stockCss = read("css/stock.css"), journalC
 
 /* ---------- 4. The Analyses tiles, each at its own height ---------- */
 {
-  check("a tile spans its height plus the gap, in rows of 4 px", UI.tileSpan(227, 18) === Math.ceil(245 / 4) && UI.tileSpan(0, 18) === 5);
-  check("never less than one row", UI.tileSpan(0, 0) === 1 && UI.tileSpan(-5, 0) === 1);
-  check("once packed, the rows stop stretching the tiles", /\.an-tiles\.an-packed \{ grid-auto-rows: 4px; row-gap: 0; align-items: start; \}/.test(homeCss));
+  check("a tile spans its height plus the gap, in rows of 4 px", UI.bentoSpan(227, 18) === Math.ceil(245 / 4) && UI.bentoSpan(0, 18) === 5);
+  check("never less than one row", UI.bentoSpan(0, 0) === 1 && UI.bentoSpan(-5, 0) === 1);
+  check("once packed, the rows stop stretching the tiles", /\.an-tiles \{[^}]*row-gap: 0; align-items: start; \}/.test(homeCss) &&
+    homeCss.includes(".an-tiles.packed { grid-auto-rows: 4px; grid-auto-flow: row dense; }"));
   const an = read("js/ui-analytics.js");
-  check("packed again whenever a tile changes size", /new ResizeObserver\(\(\) => packTiles\(\)\)/.test(an));
+  check("packed again whenever a tile changes size", /new ResizeObserver\(\(\) => packBento\(grid\)\)/.test(read("js/ui-bento.js")) && an.includes("UI.watchBento(grid);"));
   check("and before the Last positions of an opening are read", /change\(\);\s*\/\/[^\n]*\n\s*packTiles\(\);/.test(an));
 }
 

@@ -142,7 +142,7 @@ html.steam-still .lc-w, html.steam-still .lc-w svg { animation-play-state: pause
 /* The streaks on the left, the milestones on a line on the right; one
    column on a narrow page. */
 .ms-tile .an-tile-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 32px; align-items: start; }
-@container analytics (max-width: 600px) {
+@container tile (max-width: 620px) {
   .ms-tile .an-tile-body { grid-template-columns: minmax(0, 1fr); }
 }
 .ms-streaks { display: flex; gap: 26px; }
@@ -183,7 +183,7 @@ button.ms-item:hover .ms-dot { transform: scale(1.2); }
 @keyframes ms-pop { from { opacity: 0; transform: translateY(6px) scale(0.94); } }
 .ms-next { margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); }
 /* A narrow page: the line goes down, a milestone per row, the dot on the left. */
-@container analytics (max-width: 600px) {
+@container tile (max-width: 620px) {
   .ms-track { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .ms-track li::before { left: 5.5px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
   .ms-track li:first-child::before { left: 5.5px; top: 18px; }

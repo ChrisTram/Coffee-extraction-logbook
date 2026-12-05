@@ -40,7 +40,7 @@ const UI = {
   animateCounter() {}, fallbacks: { dose: 15 }, caffeineOf: e => (Number(e.dose_g) || 0) * 10,
 };
 const fakeDocument = { visibilityState: "visible", querySelector: () => null, addEventListener() {} };
-for (const f of ["js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-analytics.js", "js/ui-story.js"]) {
+for (const f of ["js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-bento.js", "js/ui-analytics.js", "js/ui-story.js"]) {
   new Function("UI", "DATA", "TOOLS", "I18N", "TUNING", "CHARTS", "document", "window", "localStorage", "TETSU", read(f))(
     UI, DATA, TOOLS, I18N, TUNING, {}, fakeDocument, { addEventListener() {} }, fakeStorage, TETSU);
 }
@@ -333,7 +333,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const anSrc = read("js/ui-analytics.js"), drawSrc = read("js/ui-drawings.js");
   const page = read("index.html"), analytics = page.slice(page.indexOf('<section id="screen-analytics"'), page.indexOf("<!-- ================= SCREEN 2: ENTRY"));
   check("the tile is in the page, wide, and follows the period; « Tes cafés » and « Tes recettes » left",
-    /<section class="card an-tile an-tile-wide" data-tile="strips" data-period-aware/.test(analytics) && analytics.includes('id="tile-strips"') &&
+    /<section class="card an-tile" data-tile="strips" data-period-aware data-w="8"/.test(analytics) && analytics.includes('id="tile-strips"') &&
     !/data-tile="coffees"|data-tile="recipes"|tile-podium|an-ranks/.test(analytics) && !/an-rank|renderCoffees\(|rankCoffees/.test(anSrc + read("css/home.css")));
   check("the podium is gone, from the tiles and from the drawings, and the grinder map is drawn once",
     !/podium/i.test(analytics + drawSrc + anSrc) && !/data-drawing="grinder"/.test(analytics) && !/dw-stair/.test(read("css/dialogs.css")) &&
@@ -343,7 +343,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   check("the row names its coffee with its badges and opens its sheet; a recipe opens in the Guide",
     anSrc.includes('class="cs-name" data-sheet="') && anSrc.includes("UI.coffeeBadgesHtml(c, 3)") && anSrc.includes("' data-guide-recipe=\"' + titleAttr(r.id)"));
   check("two options, kept on this device: per coffee or per recipe, by score or by cups",
-    anSrc.includes('const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"] };') && anSrc.includes('localStorage.setItem(OPTIONS_KEY, JSON.stringify(options))') &&
+    anSrc.includes('const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"], month_height:') && anSrc.includes('localStorage.setItem(OPTIONS_KEY, JSON.stringify(options))') &&
     /role="radiogroup" aria-label="' \+ titleAttr\(I18N\.t\("an_opt_" \+ k\)\)/.test(anSrc));
   check("the tile answers to its own width, and keeps the home's coffee colours",
     /\.an-strips \{ container: strips \/ inline-size; --coffee-0: var\(--muted\); --coffee-1: #e3b341;/.test(read("css/home.css")) &&
@@ -421,26 +421,85 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
 
 /* ---------- v9.43: Analyses on a narrow page ---------- */
 {
-  const boxes = [{ left: 0, width: 275 }, { left: 285, width: 275 }, { left: 570, width: 275 }];
-  check("the pager names the drawing nearest the middle of the row", UI.nearestCard(boxes, 0, 312) === 0 && UI.nearestCard(boxes, 270, 312) === 1 &&
-    UI.nearestCard(boxes, 560, 312) === 2);
-  check("half way between two, the first one keeps the name", UI.nearestCard([{ left: 0, width: 100 }, { left: 100, width: 100 }], 50, 100) === 0);
   const html = read("index.html"), css = read("css/home.css"), an = read("js/ui-analytics.js");
   const narrow = css.slice(css.indexOf("@container analytics (max-width: 600px) {\n  /* 1."));
-  check("the page has the findings' « more » button and the drawings' pager, hidden until needed",
-    /id="insights-more"[^>]* hidden>/.test(html) && /id="drawings-pager" hidden>/.test(html) && /\.an-findings-more, \.drawings-pager \{ display: none; \}/.test(css));
-  check("a narrow page folds the three tiles that keep their own window, without display: none (the chart is born at its size)",
-    /\.an-tile:is\(\[data-tile="chart30"\], \[data-tile="milestones"\], \[data-tile="calendar"\]\):not\(\.open\) \.an-tile-body \{\s*max-height: 0; overflow: hidden; visibility: hidden;/.test(narrow) &&
+  check("the page has the findings' « more » button, hidden until needed",
+    /id="insights-more"[^>]* hidden>/.test(html) && /\.an-findings-more \{ display: none;/.test(css));
+  check("a narrow page folds the tiles that keep their own window and the drawings, without display: none (the chart is born at its size)",
+    /\.an-tile:is\(\[data-tile="chart30"\], \[data-tile="milestones"\], \[data-tile="calendar"\], \.an-drawing\):not\(\.open\) \.an-tile-body \{\s*max-height: 0; overflow: hidden; visibility: hidden;/.test(narrow) &&
     !/an-tile-body \{[^}]*display: none/.test(narrow));
+  check("a folded tile opens on a tap, even one that does not open on a wide page",
+    an.includes('getComputedStyle(body).visibility === "hidden"') && an.includes('if (tile.hasAttribute("data-static") && !folded) return;'));
   check("it shows three findings until asked for all", narrow.includes(".an-findings:not(.all) .insights > li:nth-child(n+4) { display: none; }") && /const FINDINGS_SHOWN = 3;/.test(an));
-  check("the drawings slide one at a time, the hidden ones stay hidden", /#card-drawings \.drawings-grid \{[^}]*overflow-x: auto; scroll-snap-type: x mandatory;/.test(narrow) &&
-    narrow.includes("#card-drawings .drawings-grid > .drawing[hidden] { display: none; }"));
   check("the tabs of « En détail » stay on one line and the card takes the height of the tab shown",
     /\.card-analyses \.card-head > \.tabs-analyses \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/.test(narrow) &&
     narrow.includes(".analyses-stack > .analysis:not(.current) { position: absolute; top: 0; left: 0; right: 0; }"));
   check("a wide page is left alone: every rule of the fold lives in the container query",
-    !/^\.analyses-stack > \.analysis:not\(\.current\)|^#card-drawings \.drawings-grid \{/m.test(css));
-  check("the pager's buttons are rewritten only when their count or the language changes", an.includes("if (key !== pagerKey)"));
+    !/^\.analyses-stack > \.analysis:not\(\.current\)/m.test(css));
+  check("the drawings' own card, its « Arranger » panel and its pager left with the bento (v9.69)",
+    !/card-drawings|drawings-grid|drawings-pager|drawings-panel|drawings-arrange/.test(html + css + an + read("js/ui-drawings.js") + read("css/dialogs.css")));
+}
+
+/* ---------- v9.69: the bento, one grid for the whole page ---------- */
+{
+  const html = read("index.html"), css = read("css/home.css"), bento = read("js/ui-bento.js");
+  const show = (items, cols) => UI.bentoPlace(items, cols).tiles.map(t => t.id + "@" + t.x + "," + t.y + " " + t.w + "x" + t.h).join(" | ");
+  check("a width in twelfths: as it is on twelve columns, a half or the whole on six, the whole on one",
+    [UI.bentoWidth(8, 12), UI.bentoWidth(8, 6), UI.bentoWidth(6, 6), UI.bentoWidth(4, 6), UI.bentoWidth(4, 1), UI.bentoWidth(2, 12), UI.bentoWidth(20, 12)].join() === "8,6,3,3,1,3,12");
+  check("a tile spans its height plus the gap, in rows of 4 px, never less than one", UI.bentoSpan(227, 18) === Math.ceil(245 / 4) && UI.bentoSpan(0, 18) === 5 && UI.bentoSpan(-5, 0) === 1);
+  const a = show([{ id: "a", w: 8, h: 60 }, { id: "b", w: 4, h: 90 }, { id: "c", w: 8, h: 50 }, { id: "d", w: 4, h: 40 }], 12);
+  check("each tile goes to the lowest spot it fits, and a column that ends a little short runs down to the foot",
+    a === "a@0,0 8x60 | b@8,0 4x90 | c@0,60 8x70 | d@8,90 4x40", a);
+  const b = show([{ id: "m", w: 6, h: 66 }, { id: "f", w: 3, h: 85 }, { id: "s", w: 6, h: 130 }, { id: "t", w: 3, h: 80 }], 6);
+  check("a wide tile would leave a hole: a later tile that fits comes first, and the two end level",
+    b === "m@0,0 6x66 | f@0,66 3x85 | t@3,66 3x85 | s@0,151 6x130", b);
+  const c = show([{ id: "s", w: 6, h: 130 }, { id: "g", w: 3, h: 66 }, { id: "c", w: 6, h: 88 }], 6);
+  check("nothing fits in the hole: the tile beside it widens over it", c === "s@0,0 6x130 | g@0,130 6x66 | c@0,196 6x88", c);
+  const d = show([{ id: "a", w: 4, h: 70 }, { id: "b", w: 4, h: 70 }, { id: "c", w: 4, h: 80 }, { id: "d", w: 12, h: 20 }], 12);
+  check("the tiles of a row end level", d === "a@0,0 4x80 | b@4,0 4x80 | c@8,0 4x80 | d@0,80 12x20", d);
+  const e = show([{ id: "a", w: 6, h: 70 }, { id: "b", w: 6, h: 70 }, { id: "c", w: 4, h: 50 }], 12);
+  check("the last tile, alone on its row, takes the row", e === "a@0,0 6x70 | b@6,0 6x70 | c@0,70 12x50", e);
+  const f = show([{ id: "a", w: 8, h: 70, fixed: true }, { id: "b", w: 4, h: 40, fixed: true }, { id: "c", w: 12, h: 70 }], 12);
+  check("a tile whose size was chosen keeps it", f === "a@0,0 8x70 | b@8,0 4x40 | c@0,70 12x70", f);
+  check("one column: a stack", show([{ id: "a", w: 1, h: 70 }, { id: "b", w: 1, h: 30 }], 1) === "a@0,0 1x70 | b@0,70 1x30");
+  // 400 layouts drawn from a fixed seed: whatever the tiles, the grid stays a grid.
+  let seed = 7;
+  const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  const broken = [];
+  for (let k = 0; k < 400 && !broken.length; k++) {
+    const cols = [12, 6, 1][rnd(3)], n = 2 + rnd(14);
+    const items = Array.from({ length: n }, (_, i) => ({ id: i, w: UI.bentoWidth([3, 4, 6, 8, 12][rnd(5)], cols), h: 20 + rnd(130), fixed: rnd(6) === 0 }));
+    const out = UI.bentoPlace(items, cols).tiles;
+    const cells = new Set();
+    out.forEach(t => {
+      const it = items[t.id];
+      if (t.x < 0 || t.x + t.w > cols || t.w < it.w || t.h < it.h || (it.fixed && (t.w !== it.w || t.h !== it.h))) broken.push("size " + k);
+      for (let x = t.x; x < t.x + t.w; x++) for (let y = t.y; y < t.y + t.h; y++) { if (cells.has(x + ":" + y)) broken.push("overlap " + k); cells.add(x + ":" + y); }
+    });
+    if (out.length !== n) broken.push("count " + k);
+  }
+  check("400 random layouts: every tile placed, none overlaps, none smaller than asked, a chosen size untouched", broken.length === 0, broken.slice(0, 3).join());
+  check("the grid has twelve columns, six on a medium page, one on a phone, and thin rows once packed",
+    /\.an-tiles \{ --cols: 12; display: grid; grid-template-columns: repeat\(var\(--cols\), minmax\(0, 1fr\)\);/.test(css) &&
+    css.includes("@container analytics (max-width: 940px) { .an-tiles { --cols: 6; } }") && css.includes("@container analytics (max-width: 600px) { .an-tiles { --cols: 1; } }") &&
+    css.includes(".an-tiles.packed { grid-auto-rows: 4px; grid-auto-flow: row dense; }"));
+  check("before the first pack, the tiles are a plain stack (never a broken grid)", css.includes(".an-tiles:not(.packed) > .an-tile { grid-column: 1 / -1; margin-bottom: var(--gap-cards); }"));
+  check("the grid itself draws the placement: explicit lines, and the area's height as a minimum",
+    bento.includes('t.style.gridColumn = (p.x + 1) + " / span " + p.w;') && bento.includes('t.style.gridRow = (p.y + 1) + " / span " + p.h;') &&
+    bento.includes('t.style.minHeight = (p.h * ROW - gap) + "px";'));
+  check("an open tile takes every column", bento.includes('const w = open ? cols : bentoWidth(askedWidth(t), cols);'));
+  const widths = [...html.matchAll(/<section class="card[^"]*\ban-tile[^"]*" data-tile="(\w+)"[^>]* data-w="(\d+)"/g)].map(m => m[1] + ":" + m[2]).join(" ");
+  check("every block of the page is a tile with its width in twelfths",
+    widths === "month:8 figures:4 strips:8 tastes:4 grinder:4 chart30:8 findings:12 calendar:8 milestones:4 detail:12 shelf:4 ribbon:4 clock:4 progress:6 spectrum:6", widths);
+  check("a tile is a column: its body takes the height the grid gives it", /\.an-tile \{[^}]*container: tile \/ inline-size;[^}]*display: flex; flex-direction: column;/.test(css) &&
+    css.includes(".an-tile-body { flex: 1 1 auto; min-width: 0; }"));
+  const an = read("js/ui-analytics.js");
+  check("« Le mois » draws cups or score, « Tes goûts » sorts by ticks or by score",
+    an.includes('month_height: ["cups", "score"], tastes_sort: ["count", "mean"] };') && an.includes('optionHtml("month_height")') && an.includes('optionHtml("tastes_sort")'));
+  const hist = [cup("2026-10-01", { score_10: 9, descriptors: "Chocolat|Noisette" }), cup("2026-10-02", { score_10: 5, descriptors: "Chocolat" }), cup("2026-10-03", { score_10: 8, descriptors: "Noisette" })];
+  const tc = UI.tasteCounts(hist, hist, null, hist);
+  const choc = tc.find(t => t.tag === "Chocolat");
+  check("a taste knows the average of the cups it was ticked on", !!choc && choc.n === 2 && choc.mean === 7, JSON.stringify(tc).slice(0, 200));
 }
 
 /* ---------- L1 and O1: the page, the laziness, the hooks ---------- */
@@ -486,17 +545,17 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   check("a card states the grams, opens the coffee sheet and brews", openSrc.includes('Math.round(s.leftover) + " g"') && openSrc.includes('class="ho-main" data-sheet="') && openSrc.includes("data-open-brew"));
   check("a dot of its chart opens its cup", openSrc.includes('data-spot-cup="') && read("js/ui-last-cup.js").includes('closest("[data-spot-cup]")'));
   check("the analyses, the calendar, the chart and the drawings moved to Analyses",
-    ['id="kpis"', 'id="g-heatmap"', 'id="g-30days"', 'id="insights"', 'id="card-drawings"', 'class="tabs-analyses"', 'id="card-recap"'].every(s => analytics.includes(s) && !home.includes(s)));
+    ['id="kpis"', 'id="g-heatmap"', 'id="g-30days"', 'id="insights"', 'data-drawing="shelf"', 'class="tabs-analyses"', 'id="card-recap"'].every(s => analytics.includes(s) && !home.includes(s)));
   check("the band lives outside the container box (fixed to the window)", home.indexOf('id="home-band"') < home.indexOf('id="dashboard-content"'));
   const sources = ["js/ui-core.js", "js/app.js", "js/ui-dashboard.js", "js/ui-home.js", "js/ui-nav.js"].map(read).join("\n");
   check("nothing draws Analyses at boot: only the shown screen does", !/renderAnalytics\(/.test(sources.replace('UI.renderAnalytics(force)', "")));
   const dash = read("js/ui-dashboard.js");
   check("every latest cup row keeps its cup id (the journal group's hook)", dash.includes('\'" data-ext="\' + e.id + \'"') && dash.includes("last-clickable"));
-  const tiles = [...analytics.matchAll(/<section class="card an-tile[^"]*" data-tile="(\w+)"( data-period-aware)?/g)];
+  const tiles = [...analytics.matchAll(/<section class="card[^"]*\ban-tile[^"]*" data-tile="(\w+)"( data-period-aware)?/g)];
   const fixed = tiles.filter(t => !t[2]).map(t => t[1]);
-  // The calendar, the 30 days chart, and since v9.23 the streaks and milestones.
-  check("the tiles that keep their own window say so", fixed.length === 3 &&
-    fixed.every(name => new RegExp('data-tile="' + name + '"[\\s\\S]*?an-fixed').test(analytics)), fixed.join());
+  // The calendar, the 30 days chart, the streaks and milestones (v9.23), and since v9.69 the findings and the five drawings.
+  check("the tiles that keep their own window say so, each in its own head", tiles.length === 15 && fixed.length === 9 &&
+    fixed.every(name => { const i = analytics.indexOf('data-tile="' + name + '"'); return analytics.slice(i, analytics.indexOf("</section>", i)).includes("an-fixed"); }), fixed.join());
   check("the period is a radio group of four", (analytics.match(/role="radio"/g) || []).length === 4 && analytics.includes('role="radiogroup"'));
   check("the story is a dialog: the focus stays inside, Escape is native", /<dialog id="modal-story"/.test(html) && read("js/ui-story.js").includes('addEventListener("cancel"'));
 }

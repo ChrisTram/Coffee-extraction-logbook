@@ -204,7 +204,7 @@ const ids = list => list.map(m => m.id);
     home.indexOf("UI.renderMoments(o)") > home.indexOf("renderBand(o.last)"));
   check("Analyses draws the tile", an.includes("UI.renderMilestoneTile()"));
   const tile = html.slice(html.indexOf('data-tile="milestones"') - 80, html.indexOf('id="tile-milestones"') + 40);
-  check("the tile: full width, its own window said, its body drawn in JS", /an-tile an-tile-full ms-tile/.test(tile) && tile.includes("an-fixed") &&
+  check("the tile: a third of the grid, its own window said, its body drawn in JS", /an-tile ms-tile" data-tile="milestones" data-w="4"/.test(tile) && tile.includes("an-fixed") &&
     tile.includes("Séries et paliers") && read("js/i18n.js").includes('"#tile-milestones"'));
   const pageScripts = [...html.matchAll(/<script defer src="(js\/[^"?]+)/g)].map(m => m[1]);
   check("the rules load before the screens, the screen after the moments", pageScripts.indexOf("js/milestones.js") > -1 &&
@@ -238,7 +238,6 @@ const ids = list => list.map(m => m.id);
     .flatMap(m => m[1].split(",").map(s => s.trim().split(/\s+/).pop()).filter(s => !s.includes("::")));
   const unpositioned = hosts.filter(h => { const first = (h.match(/^[.#][\w-]+/) || [h])[0]; return !positioned.some(p => p === h || p === first || p.startsWith(first + ".") || p.startsWith(first + ":")); });
   check("every hit area wider than its button has a positioned host", hosts.length >= 3 && unpositioned.length === 0, unpositioned.join(", "));
-  check("the drawings' pager step is one of them", hosts.includes(".draw-step") && /\.draw-step \{[^}]*position: relative/.test(homeCss));
   check("a screen switch never waits forever for a frame (it used to keep the old screen, in its old language)",
     /let done = false;[\s\S]{0,200}startViewTransition\(run\)[\s\S]{0,200}skipTransition\(\)[\s\S]{0,40}run\(\);[\s\S]{0,20}\}, 500\)/.test(core));
 }

@@ -662,7 +662,7 @@ h1, h2, h3, h4, .ref-title, .card h3 {
 @media (pointer: coarse) {
   .btn-square-small { min-width: 40px; min-height: 40px; }
   .tabs-analyses [role="tab"] { min-height: 40px; }
-  #recap-close, .link-card, .drawing-link, #drawings-arrange, .lc-coffee, #aside-wt, .recipe-video-link, .link-recipe { min-height: 40px; display: inline-flex; align-items: center; }
+  #recap-close, .link-card, .drawing-link, .lc-coffee, #aside-wt, .recipe-video-link, .link-recipe { min-height: 40px; display: inline-flex; align-items: center; }
   .btn-small { min-height: 40px; }
   .tag, .pill, .last-tag-plus { position: relative; }
   /* ::before and not ::after: ::after already holds the diagnostics bubble. */
@@ -1380,7 +1380,7 @@ g.jar-shake { transform-box: fill-box; }
 
 
 /* The shelf: the jars nest in the drawing, the beans fly above it. */
-.drawing[data-drawing="shelf"] { position: relative; }
+.an-tile[data-drawing="shelf"] { position: relative; }
 .dw-inside .jar-glass { stroke: var(--accent); }
 .dw-after .jar-glass { stroke: var(--danger); }
 .dw-jar:hover .jar-glass, .dw-jar:focus-visible .jar-glass { stroke-width: 3; }

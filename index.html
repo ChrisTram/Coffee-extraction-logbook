@@ -7,21 +7,21 @@
 <!-- Site version, single source of truth: the footer reads it, and files
      loaded on demand put it in their URL. Set it with
      node tools/bump_version.mjs X, never by hand. -->
-<meta name="app-version" content="9.68">
-<link rel="stylesheet" href="css/base.css?v=9.68">
-<link rel="stylesheet" href="css/screens.css?v=9.68">
-<link rel="stylesheet" href="css/dialogs.css?v=9.68">
-<link rel="stylesheet" href="css/finishing.css?v=9.68">
-<link rel="stylesheet" href="css/stock.css?v=9.68">
-<link rel="stylesheet" href="css/extras.css?v=9.68">
-<link rel="stylesheet" href="css/journal.css?v=9.68">
-<link rel="stylesheet" href="css/home.css?v=9.68">
-<link rel="stylesheet" href="css/gestures.css?v=9.68">
-<link rel="stylesheet" href="css/moments.css?v=9.68">
-<link rel="stylesheet" href="css/panel.css?v=9.68">
-<link rel="stylesheet" href="css/aside.css?v=9.68">
-<link rel="stylesheet" href="css/feel.css?v=9.68">
-<link rel="stylesheet" href="css/morph.css?v=9.68">
+<meta name="app-version" content="9.69">
+<link rel="stylesheet" href="css/base.css?v=9.69">
+<link rel="stylesheet" href="css/screens.css?v=9.69">
+<link rel="stylesheet" href="css/dialogs.css?v=9.69">
+<link rel="stylesheet" href="css/finishing.css?v=9.69">
+<link rel="stylesheet" href="css/stock.css?v=9.69">
+<link rel="stylesheet" href="css/extras.css?v=9.69">
+<link rel="stylesheet" href="css/journal.css?v=9.69">
+<link rel="stylesheet" href="css/home.css?v=9.69">
+<link rel="stylesheet" href="css/gestures.css?v=9.69">
+<link rel="stylesheet" href="css/moments.css?v=9.69">
+<link rel="stylesheet" href="css/panel.css?v=9.69">
+<link rel="stylesheet" href="css/aside.css?v=9.69">
+<link rel="stylesheet" href="css/feel.css?v=9.69">
+<link rel="stylesheet" href="css/morph.css?v=9.69">
 <!-- crossorigin use-credentials: without it the browser fetches the manifest
      WITHOUT cookies, the front door redirects it to /login, and it tries to
      parse HTML as JSON. Result: "Manifest: Syntax error" and a PWA that
@@ -65,7 +65,7 @@
      charts link. -->
 <link rel="preload" href="css/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.68" as="script">
+<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.69" as="script">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -313,8 +313,13 @@
          following week, until it is dismissed. On the home screen until v9.17. -->
     <article class="card card-recap head-recap an-recap" id="card-recap" hidden></article>
 
+    <!-- v9.69: THE BENTO. Every block of the page is a tile of this one grid
+         (twelve columns, six on a medium page, one on a phone): the period's
+         tiles, the findings, the analyses in tabs and each drawing.
+         js/ui-bento.js places them without a hole; data-w is a tile's width
+         in twelfths. A tile with data-static does not open large. -->
     <div class="an-tiles" id="an-tiles">
-      <section class="card an-tile an-tile-wide" data-tile="month" data-period-aware aria-labelledby="tile-month-title">
+      <section class="card an-tile" data-tile="month" data-period-aware data-w="8" aria-labelledby="tile-month-title">
         <header class="an-tile-head">
           <h3 id="tile-month-title">Le mois</h3>
           <p class="an-tile-meta" id="tile-month-meta"></p>
@@ -323,7 +328,7 @@
         <div class="an-tile-body" id="tile-month"></div>
       </section>
 
-      <section class="card an-tile" data-tile="figures" data-period-aware aria-labelledby="tile-figures-title">
+      <section class="card an-tile" data-tile="figures" data-period-aware data-w="4" aria-labelledby="tile-figures-title">
         <header class="an-tile-head">
           <h3 id="tile-figures-title">Chiffres clés</h3>
           <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-figures-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
@@ -337,7 +342,7 @@
       <!-- v9.68: every cup on its score, one row per coffee or per recipe
            (js/ui-analytics.js, strips). In place of « Tes cafés » and of
            « Tes recettes ». -->
-      <section class="card an-tile an-tile-wide" data-tile="strips" data-period-aware aria-labelledby="tile-strips-title">
+      <section class="card an-tile" data-tile="strips" data-period-aware data-w="8" aria-labelledby="tile-strips-title">
         <header class="an-tile-head">
           <h3 id="tile-strips-title">Tous tes cafés, tasse par tasse</h3>
           <p class="an-tile-meta">un point, une tasse</p>
@@ -346,14 +351,14 @@
         <div class="an-tile-body an-strips" id="tile-strips"></div>
       </section>
 
-      <section class="card an-tile" data-tile="tastes" data-period-aware aria-labelledby="tile-tastes-title">
+      <section class="card an-tile" data-tile="tastes" data-period-aware data-w="4" aria-labelledby="tile-tastes-title">
         <header class="an-tile-head">
           <h3 id="tile-tastes-title">Tes goûts</h3>
           <p class="an-tile-meta">touche un goût, ses tasses</p>
           <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-tastes-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
         </header>
         <div class="an-tile-body">
-          <div class="an-chips" id="tile-tastes"></div>
+          <div class="an-tastes" id="tile-tastes"></div>
           <div class="an-more wheel-box" id="tile-wheel-box">
             <svg id="tile-wheel" class="wheel" viewBox="0 0 300 300" role="img" aria-label="Roue des arômes de la période : les familles au centre, leurs goûts autour, la teinte selon la note moyenne"></svg>
             <div class="wheel-detail" id="tile-wheel-detail" aria-live="polite"></div>
@@ -361,7 +366,19 @@
         </div>
       </section>
 
-      <section class="card an-tile an-tile-wide" data-tile="chart30" aria-labelledby="tile-chart30-title">
+      <section class="card an-tile" data-tile="grinder" data-period-aware data-w="4" aria-labelledby="tile-grinder-title">
+        <header class="an-tile-head">
+          <h3 id="tile-grinder-title">Le moulin</h3>
+          <p class="an-tile-meta">tes tasses à leurs microns</p>
+          <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-grinder-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
+        </header>
+        <div class="an-tile-body">
+          <svg id="tile-grinder" class="drawing-svg" viewBox="0 0 320 126" role="img" aria-label="Tes tasses de la période à leurs microns, dans la plage de chaque machine"></svg>
+          <p class="drawing-reading" id="tile-grinder-reading"></p>
+        </div>
+      </section>
+
+      <section class="card an-tile" data-tile="chart30" data-w="8" aria-labelledby="tile-chart30-title">
         <header class="an-tile-head">
           <h3 id="tile-chart30-title">Note et tasses, 30 derniers jours</h3>
           <p class="an-tile-meta an-fixed">toujours 30 jours</p>
@@ -375,30 +392,22 @@
         </div>
       </section>
 
-      <section class="card an-tile" data-tile="grinder" data-period-aware aria-labelledby="tile-grinder-title">
+      <!-- EVERY finding, listed (the home screen shows one of them). -->
+      <section class="card card-dark an-tile an-findings" data-tile="findings" data-w="12" data-static aria-labelledby="tile-findings-title">
         <header class="an-tile-head">
-          <h3 id="tile-grinder-title">Le moulin</h3>
-          <p class="an-tile-meta">tes tasses à leurs microns</p>
-          <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-grinder-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
+          <h3 id="tile-findings-title">Ce que tes données disent</h3>
+          <p class="an-tile-meta an-fixed">sur tout ton carnet</p>
+          <div class="insights-nav" id="insights-nav" hidden></div>
         </header>
         <div class="an-tile-body">
-          <svg id="tile-grinder" class="drawing-svg" viewBox="0 0 320 126" role="img" aria-label="Tes tasses de la période à leurs microns, dans la plage de chaque machine"></svg>
-          <p class="drawing-reading" id="tile-grinder-reading"></p>
+          <ul class="insights" id="insights"></ul>
+          <!-- v9.43: on a narrow page, three findings, then the others on request (js/ui-analytics.js). -->
+          <button type="button" class="link-card an-findings-more" id="insights-more" aria-controls="insights" hidden></button>
+          <button type="button" class="link-card" data-go="tuning">Voir mes réglages gagnants</button>
         </div>
       </section>
 
-      <!-- R9 (v9.23): the streaks and the milestones, over the whole logbook
-           (js/ui-celebrate.js): each milestone opens its cup. -->
-      <section class="card an-tile an-tile-full ms-tile" data-tile="milestones" aria-labelledby="tile-milestones-title">
-        <header class="an-tile-head">
-          <h3 id="tile-milestones-title">Séries et paliers</h3>
-          <p class="an-tile-meta an-fixed">sur tout ton carnet</p>
-          <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-milestones-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
-        </header>
-        <div class="an-tile-body" id="tile-milestones"></div>
-      </section>
-
-      <section class="card an-tile an-tile-full" data-tile="calendar" aria-labelledby="heatmap-title">
+      <section class="card an-tile" data-tile="calendar" data-w="8" aria-labelledby="heatmap-title">
         <header class="an-tile-head">
           <h3 id="heatmap-title">Les dernières semaines</h3>
           <p class="an-tile-meta an-fixed">sa propre fenêtre, sans la période</p>
@@ -412,142 +421,137 @@
           <div class="mini-stats an-more" id="heatmap-stats"></div>
         </div>
       </section>
-    </div>
 
-    <!-- EVERY finding, listed (the home screen shows one of them). -->
-    <article class="card card-dark an-findings">
-      <div class="card-head">
-        <h3>Ce que tes données disent</h3>
-        <p class="an-tile-meta an-fixed">sur tout ton carnet</p>
-        <div class="insights-nav" id="insights-nav" hidden></div>
-      </div>
-      <ul class="insights" id="insights"></ul>
-      <!-- v9.43: on a narrow page, three findings, then the others on request (js/ui-analytics.js). -->
-      <button type="button" class="link-card an-findings-more" id="insights-more" aria-controls="insights" hidden></button>
-      <button type="button" class="link-card" data-go="tuning">Voir mes réglages gagnants</button>
-    </article>
+      <!-- R9 (v9.23): the streaks and the milestones, over the whole logbook
+           (js/ui-celebrate.js): each milestone opens its cup. -->
+      <section class="card an-tile ms-tile" data-tile="milestones" data-w="4" aria-labelledby="tile-milestones-title">
+        <header class="an-tile-head">
+          <h3 id="tile-milestones-title">Séries et paliers</h3>
+          <p class="an-tile-meta an-fixed">sur tout ton carnet</p>
+          <button type="button" class="an-tile-toggle" aria-expanded="false" aria-labelledby="tile-milestones-title"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></button>
+        </header>
+        <div class="an-tile-body" id="tile-milestones"></div>
+      </section>
 
-    <!-- THE ANALYSES IN DETAIL, IN TABS (v8.39; on the home screen until v9.21, now period-aware). Six charts
-         used to stack here in six cards: we scrolled past them without
-         reading. One card, one tab per question, and next to each
-         chart its reading in one sentence. The canvas ids and
-         empty-card messages have not changed: the rendering knows nothing of
-         tabs. -->
-    <article class="card card-analyses col-full">
-      <div class="card-head">
-        <div><h3>En détail</h3><p class="an-tile-meta">suit la période</p></div>
-        <div class="tabs-analyses" role="tablist" aria-label="Analyses en détail">
-          <button type="button" role="tab" id="tab-coffees" aria-controls="analysis-coffees" aria-selected="true" data-analysis="coffees">Cafés</button>
-          <button type="button" role="tab" id="tab-recipes" aria-controls="analysis-recipes" aria-selected="false" tabindex="-1" data-analysis="recipes">Recettes</button>
-          <button type="button" role="tab" id="tab-machines" aria-controls="analysis-machines" aria-selected="false" tabindex="-1" data-analysis="machines">Machines</button>
-          <button type="button" role="tab" id="tab-tastes" aria-controls="analysis-tastes" aria-selected="false" tabindex="-1" data-analysis="tastes">Goûts</button>
-          <button type="button" role="tab" id="tab-aromas" aria-controls="analysis-aromas" aria-selected="false" tabindex="-1" data-analysis="aromas">Arômes</button>
-          <button type="button" role="tab" id="tab-diagnostics" aria-controls="analysis-diagnostics" aria-selected="false" tabindex="-1" data-analysis="diagnostics">Diagnostics</button>
-          <button type="button" role="tab" id="tab-grind" aria-controls="analysis-grind" aria-selected="false" tabindex="-1" data-analysis="grind">Mouture</button>
-        </div>
-      </div>
-
-      <!-- The STACK: the six panels in the same grid cell, only one
-           visible. All stay rendered, so each chart is born at its real
-           size; a panel with display: none gave a 0 x 0 canvas. -->
-      <div class="analyses-stack">
-      <div class="analysis current" role="tabpanel" id="analysis-coffees" aria-labelledby="tab-coffees">
-        <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-coffees"></canvas></div></div>
-        <p class="analysis-reading" id="reading-coffees"></p>
-      </div>
-      <div class="analysis" role="tabpanel" id="analysis-recipes" aria-labelledby="tab-recipes" aria-hidden="true" inert>
-        <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-recipes"></canvas></div></div>
-        <p class="analysis-reading" id="reading-recipes"></p>
-      </div>
-      <div class="analysis" role="tabpanel" id="analysis-machines" aria-labelledby="tab-machines" aria-hidden="true" inert>
-        <div class="analysis-chart">
-          <div class="duel" id="duel-machines"></div>
-          <div class="canvas-h200" id="box-duel"><canvas id="g-duel"></canvas></div>
-          <div class="card-empty" id="empty-duel" hidden></div>
-        </div>
-        <p class="analysis-reading" id="reading-machines"></p>
-      </div>
-      <div class="analysis" role="tabpanel" id="analysis-tastes" aria-labelledby="tab-tastes" aria-hidden="true" inert>
-        <div class="analysis-chart">
-          <div class="canvas-h240" id="box-tastes"><canvas id="g-tastes"></canvas></div>
-          <div class="card-empty" id="empty-tastes" hidden></div>
-        </div>
-        <div class="analysis-reading">
-          <p id="reading-tastes"></p>
-          <p class="card-note" id="rating-tastes"></p>
-        </div>
-      </div>
-      <!-- The aroma wheel (v8.45): hand-made SVG, drawn by CHARTS.roueAromes. -->
-      <div class="analysis" role="tabpanel" id="analysis-aromas" aria-labelledby="tab-aromas" aria-hidden="true" inert>
-        <div class="analysis-chart">
-          <div class="wheel-box" id="box-aromas">
-            <svg id="wheel-aromas" class="wheel" viewBox="0 0 300 300" role="img" aria-label="Roue des arômes : les familles au centre, leurs goûts autour, la teinte selon la note moyenne"></svg>
-            <div class="wheel-detail" id="wheel-detail" aria-live="polite"></div>
+      <!-- THE ANALYSES IN DETAIL, IN TABS (v8.39, period-aware since v9.21):
+           one tile, one tab per question, and next to each chart its reading
+           in one sentence. All the panels stay rendered in the same cell, so
+           each chart is born at its real size. -->
+      <section class="card an-tile card-analyses" data-tile="detail" data-period-aware data-w="12" data-static aria-labelledby="tile-detail-title">
+        <div class="card-head">
+          <div><h3 id="tile-detail-title">En détail</h3><p class="an-tile-meta">suit la période</p></div>
+          <div class="tabs-analyses" role="tablist" aria-label="Analyses en détail">
+            <button type="button" role="tab" id="tab-coffees" aria-controls="analysis-coffees" aria-selected="true" data-analysis="coffees">Cafés</button>
+            <button type="button" role="tab" id="tab-recipes" aria-controls="analysis-recipes" aria-selected="false" tabindex="-1" data-analysis="recipes">Recettes</button>
+            <button type="button" role="tab" id="tab-machines" aria-controls="analysis-machines" aria-selected="false" tabindex="-1" data-analysis="machines">Machines</button>
+            <button type="button" role="tab" id="tab-tastes" aria-controls="analysis-tastes" aria-selected="false" tabindex="-1" data-analysis="tastes">Goûts</button>
+            <button type="button" role="tab" id="tab-aromas" aria-controls="analysis-aromas" aria-selected="false" tabindex="-1" data-analysis="aromas">Arômes</button>
+            <button type="button" role="tab" id="tab-diagnostics" aria-controls="analysis-diagnostics" aria-selected="false" tabindex="-1" data-analysis="diagnostics">Diagnostics</button>
+            <button type="button" role="tab" id="tab-grind" aria-controls="analysis-grind" aria-selected="false" tabindex="-1" data-analysis="grind">Mouture</button>
           </div>
-          <div class="card-empty" id="empty-aromas" hidden></div>
         </div>
-        <div class="analysis-reading">
-          <p id="reading-aromas"></p>
-          <p class="card-note">Arc plus large : goût plus souvent coché. Teinte plus pleine : tasses mieux notées. Touche une famille pour la déplier.</p>
+  
+        <!-- The STACK: the six panels in the same grid cell, only one
+             visible. All stay rendered, so each chart is born at its real
+             size; a panel with display: none gave a 0 x 0 canvas. -->
+        <div class="analyses-stack">
+        <div class="analysis current" role="tabpanel" id="analysis-coffees" aria-labelledby="tab-coffees">
+          <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-coffees"></canvas></div></div>
+          <p class="analysis-reading" id="reading-coffees"></p>
         </div>
-      </div>
-      <div class="analysis" role="tabpanel" id="analysis-diagnostics" aria-labelledby="tab-diagnostics" aria-hidden="true" inert>
-        <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-diagnostics"></canvas></div></div>
-        <p class="analysis-reading" id="reading-diagnostics"></p>
-      </div>
-      <div class="analysis" role="tabpanel" id="analysis-grind" aria-labelledby="tab-grind" aria-hidden="true" inert>
-        <div class="analysis-chart">
-          <div class="canvas-h240" id="box-grind"><canvas id="g-grind"></canvas></div>
-          <div class="card-empty" id="empty-grind" hidden></div>
+        <div class="analysis" role="tabpanel" id="analysis-recipes" aria-labelledby="tab-recipes" aria-hidden="true" inert>
+          <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-recipes"></canvas></div></div>
+          <p class="analysis-reading" id="reading-recipes"></p>
         </div>
-        <p class="analysis-reading" id="reading-grind"></p>
-      </div>
-      </div>
-    </article>
+        <div class="analysis" role="tabpanel" id="analysis-machines" aria-labelledby="tab-machines" aria-hidden="true" inert>
+          <div class="analysis-chart">
+            <div class="duel" id="duel-machines"></div>
+            <div class="canvas-h200" id="box-duel"><canvas id="g-duel"></canvas></div>
+            <div class="card-empty" id="empty-duel" hidden></div>
+          </div>
+          <p class="analysis-reading" id="reading-machines"></p>
+        </div>
+        <div class="analysis" role="tabpanel" id="analysis-tastes" aria-labelledby="tab-tastes" aria-hidden="true" inert>
+          <div class="analysis-chart">
+            <div class="canvas-h240" id="box-tastes"><canvas id="g-tastes"></canvas></div>
+            <div class="card-empty" id="empty-tastes" hidden></div>
+          </div>
+          <div class="analysis-reading">
+            <p id="reading-tastes"></p>
+            <p class="card-note" id="rating-tastes"></p>
+          </div>
+        </div>
+        <!-- The aroma wheel (v8.45): hand-made SVG, drawn by CHARTS.roueAromes. -->
+        <div class="analysis" role="tabpanel" id="analysis-aromas" aria-labelledby="tab-aromas" aria-hidden="true" inert>
+          <div class="analysis-chart">
+            <div class="wheel-box" id="box-aromas">
+              <svg id="wheel-aromas" class="wheel" viewBox="0 0 300 300" role="img" aria-label="Roue des arômes : les familles au centre, leurs goûts autour, la teinte selon la note moyenne"></svg>
+              <div class="wheel-detail" id="wheel-detail" aria-live="polite"></div>
+            </div>
+            <div class="card-empty" id="empty-aromas" hidden></div>
+          </div>
+          <div class="analysis-reading">
+            <p id="reading-aromas"></p>
+            <p class="card-note">Arc plus large : goût plus souvent coché. Teinte plus pleine : tasses mieux notées. Touche une famille pour la déplier.</p>
+          </div>
+        </div>
+        <div class="analysis" role="tabpanel" id="analysis-diagnostics" aria-labelledby="tab-diagnostics" aria-hidden="true" inert>
+          <div class="analysis-chart"><div class="canvas-h240"><canvas id="g-diagnostics"></canvas></div></div>
+          <p class="analysis-reading" id="reading-diagnostics"></p>
+        </div>
+        <div class="analysis" role="tabpanel" id="analysis-grind" aria-labelledby="tab-grind" aria-hidden="true" inert>
+          <div class="analysis-chart">
+            <div class="canvas-h240" id="box-grind"><canvas id="g-grind"></canvas></div>
+            <div class="card-empty" id="empty-grind" hidden></div>
+          </div>
+          <p class="analysis-reading" id="reading-grind"></p>
+        </div>
+        </div>
+      </section>
 
-    <!-- YOUR COFFEES IN DRAWINGS (v8.49), rendered by js/ui-drawings.js; on the home screen until v9.21.
-         Each drawing is a shortcut to the page it summarises; a jar on
-         the shelf opens its coffee's sheet. -->
-    <article class="card card-drawings col-full" id="card-drawings">
-      <div class="card-head">
-        <div><h3>Tes cafés en dessins</h3><p class="card-sub">Touche un dessin pour ouvrir ce qu'il résume.</p><p class="an-tile-meta an-fixed">Chaque dessin garde sa propre fenêtre.</p></div>
-        <!-- Arrange (v8.57): which ones to see and in what order, behind a single button. -->
-        <button type="button" class="btn btn-small btn-subtle" id="drawings-arrange" aria-expanded="false" aria-controls="drawings-panel">Arranger</button>
-      </div>
-      <div class="drawings-panel" id="drawings-panel" hidden></div>
-      <p class="card-empty" id="drawings-none" hidden>Aucun dessin affiché. « Arranger » les fait revenir.</p>
-      <!-- v9.43: on a narrow page the drawings sit side by side and slide, one
-           at a time; the pager above them says which one and steps
-           (js/ui-analytics.js). A wide page keeps its grid, the pager hidden. -->
-      <div class="drawings-pager" id="drawings-pager" hidden></div>
-      <div class="drawings-grid">
-        <section class="drawing" data-drawing="shelf" data-shortcut="coffees">
-          <header class="drawing-head"><h4>L'étagère</h4><button type="button" class="drawing-link" data-shortcut="coffees">Mes cafés<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
-          <svg id="drawing-shelf" class="drawing-svg" viewBox="0 0 320 160" role="img" aria-label="Tes sachets en bocaux, remplis de ce qui reste"></svg>
-          <p class="drawing-reading" id="drawing-shelf-reading"></p>
-        </section>
-        <section class="drawing" data-drawing="ribbon" data-shortcut="coffees">
-          <header class="drawing-head"><h4>La frise des sachets</h4><button type="button" class="drawing-link" data-shortcut="coffees">Mes cafés<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
-          <svg id="drawing-ribbon" class="drawing-svg" viewBox="0 0 320 150" role="img" aria-label="Tes sachets des trois derniers mois, de leur ouverture à leur fin, teintés par leur note"></svg>
-          <p class="drawing-reading" id="drawing-ribbon-reading"></p>
-        </section>
-        <section class="drawing" data-drawing="progress" data-shortcut="history">
-          <header class="drawing-head"><h4>Ta progression</h4><button type="button" class="drawing-link" data-shortcut="history">Journal<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
-          <svg id="drawing-progress" class="drawing-svg" viewBox="0 0 320 160" data-scrub data-scrub-top="16" data-scrub-bottom="112" role="img" aria-label="Ta moyenne glissante sur cinq tasses, avec les sachets ouverts et les recettes essayées"></svg>
-          <p class="drawing-reading" id="drawing-progress-reading"></p>
-        </section>
-        <section class="drawing" data-drawing="clock" data-shortcut="history">
-          <header class="drawing-head"><h4>L'horloge du café</h4><button type="button" class="drawing-link" data-shortcut="history">Journal<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
-          <svg id="drawing-clock" class="drawing-svg" viewBox="0 0 320 200" role="img" aria-label="Tes tasses des trois derniers mois à leur heure, plus loin du centre quand elles sont mieux notées"></svg>
-          <p class="drawing-reading" id="drawing-clock-reading"></p>
-        </section>
-        <section class="drawing" data-drawing="spectrum" data-shortcut="diagnostics">
-          <header class="drawing-head"><h4>Le spectre d'extraction</h4><button type="button" class="drawing-link" data-shortcut="diagnostics">Diagnostics<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
-          <svg id="drawing-spectrum" class="drawing-svg" viewBox="0 0 320 160" role="img" aria-label="Tes diagnostics de sous-extrait à sur-extrait, une rangée par recette"></svg>
-          <p class="drawing-reading" id="drawing-spectrum-reading"></p>
-        </section>
-      </div>
-    </article>
+      <!-- The drawings (v8.49, js/ui-drawings.js), each a tile since v9.69. A
+           drawing is a shortcut to the page it sums up; a jar on the shelf
+           opens its coffee's sheet. -->
+      <section class="card an-tile an-drawing" data-tile="shelf" data-w="4" data-drawing="shelf" data-shortcut="coffees" data-static aria-labelledby="tile-shelf-title">
+        <header class="an-tile-head"><h3 id="tile-shelf-title">L'étagère</h3><p class="an-tile-meta an-fixed">en ce moment</p><button type="button" class="drawing-link" data-shortcut="coffees">Mes cafés<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
+        <div class="an-tile-body">
+        <svg id="drawing-shelf" class="drawing-svg" viewBox="0 0 320 160" role="img" aria-label="Tes sachets en bocaux, remplis de ce qui reste"></svg>
+        <p class="drawing-reading" id="drawing-shelf-reading"></p>
+        </div>
+      </section>
+
+      <section class="card an-tile an-drawing" data-tile="ribbon" data-w="4" data-drawing="ribbon" data-shortcut="coffees" data-static aria-labelledby="tile-ribbon-title">
+        <header class="an-tile-head"><h3 id="tile-ribbon-title">La frise des sachets</h3><p class="an-tile-meta an-fixed">3 derniers mois</p><button type="button" class="drawing-link" data-shortcut="coffees">Mes cafés<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
+        <div class="an-tile-body">
+        <svg id="drawing-ribbon" class="drawing-svg" viewBox="0 0 320 150" role="img" aria-label="Tes sachets des trois derniers mois, de leur ouverture à leur fin, teintés par leur note"></svg>
+        <p class="drawing-reading" id="drawing-ribbon-reading"></p>
+        </div>
+      </section>
+
+      <section class="card an-tile an-drawing" data-tile="clock" data-w="4" data-drawing="clock" data-shortcut="history" data-static aria-labelledby="tile-clock-title">
+        <header class="an-tile-head"><h3 id="tile-clock-title">L'horloge du café</h3><p class="an-tile-meta an-fixed">3 derniers mois</p><button type="button" class="drawing-link" data-shortcut="history">Journal<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
+        <div class="an-tile-body">
+        <svg id="drawing-clock" class="drawing-svg" viewBox="0 0 320 200" role="img" aria-label="Tes tasses des trois derniers mois à leur heure, plus loin du centre quand elles sont mieux notées"></svg>
+        <p class="drawing-reading" id="drawing-clock-reading"></p>
+        </div>
+      </section>
+
+      <section class="card an-tile an-drawing" data-tile="progress" data-w="6" data-drawing="progress" data-shortcut="history" data-static aria-labelledby="tile-progress-title">
+        <header class="an-tile-head"><h3 id="tile-progress-title">Ta progression</h3><p class="an-tile-meta an-fixed">sur tout ton carnet</p><button type="button" class="drawing-link" data-shortcut="history">Journal<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
+        <div class="an-tile-body">
+        <svg id="drawing-progress" class="drawing-svg" viewBox="0 0 320 160" data-scrub data-scrub-top="16" data-scrub-bottom="112" role="img" aria-label="Ta moyenne glissante sur cinq tasses, avec les sachets ouverts et les recettes essayées"></svg>
+        <p class="drawing-reading" id="drawing-progress-reading"></p>
+        </div>
+      </section>
+
+      <section class="card an-tile an-drawing" data-tile="spectrum" data-w="6" data-drawing="spectrum" data-shortcut="diagnostics" data-static aria-labelledby="tile-spectrum-title">
+        <header class="an-tile-head"><h3 id="tile-spectrum-title">Le spectre d'extraction</h3><p class="an-tile-meta an-fixed">sur tout ton carnet</p><button type="button" class="drawing-link" data-shortcut="diagnostics">Diagnostics<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></header>
+        <div class="an-tile-body">
+        <svg id="drawing-spectrum" class="drawing-svg" viewBox="0 0 320 160" role="img" aria-label="Tes diagnostics de sous-extrait à sur-extrait, une rangée par recette"></svg>
+        <p class="drawing-reading" id="drawing-spectrum-reading"></p>
+        </div>
+      </section>
+    </div>
   </div>
 </section>
 
@@ -2216,87 +2220,88 @@ Cảm ơn shop.</pre>
 <!-- ALL defer, and definitely not async: defer preserves order, async does not,
      and data.js would blow up looking for SYNC or GRIND. The download now
      runs in parallel with HTML parsing instead of blocking it. -->
-<script defer src="js/legacy-names.js?v=9.68"></script>
-<script defer src="js/tools.js?v=9.68"></script>
-<script defer src="js/i18n.fr.js?v=9.68"></script>
-<script defer src="js/i18n.fr2.js?v=9.68"></script>
-<script defer src="js/i18n.js?v=9.68"></script>
-<script defer src="js/grind.js?v=9.68"></script>
-<script defer src="js/recipes.js?v=9.68"></script>
+<script defer src="js/legacy-names.js?v=9.69"></script>
+<script defer src="js/tools.js?v=9.69"></script>
+<script defer src="js/i18n.fr.js?v=9.69"></script>
+<script defer src="js/i18n.fr2.js?v=9.69"></script>
+<script defer src="js/i18n.js?v=9.69"></script>
+<script defer src="js/grind.js?v=9.69"></script>
+<script defer src="js/recipes.js?v=9.69"></script>
 <!-- sync.js BEFORE data.js: data.js uses it at load time. -->
-<script defer src="js/sync.js?v=9.68"></script>
-<script defer src="js/data-csv.js?v=9.68"></script>
-<script defer src="js/data-schema.js?v=9.68"></script>
-<script defer src="js/data-store.js?v=9.68"></script>
-<script defer src="js/data-calcs.js?v=9.68"></script>
-<script defer src="js/data-migrations.js?v=9.68"></script>
-<script defer src="js/data.js?v=9.68"></script>
-<script defer src="js/tuning.js?v=9.68"></script>
+<script defer src="js/sync.js?v=9.69"></script>
+<script defer src="js/data-csv.js?v=9.69"></script>
+<script defer src="js/data-schema.js?v=9.69"></script>
+<script defer src="js/data-store.js?v=9.69"></script>
+<script defer src="js/data-calcs.js?v=9.69"></script>
+<script defer src="js/data-migrations.js?v=9.69"></script>
+<script defer src="js/data.js?v=9.69"></script>
+<script defer src="js/tuning.js?v=9.69"></script>
 <!-- v9.18: the bags without the DOM (shelf rows, the next cup), read by the screens below. -->
-<script defer src="js/bags.js?v=9.68"></script>
-<script defer src="js/search.js?v=9.68"></script>
-<script defer src="js/compare.js?v=9.68"></script>
-<script defer src="js/milestones.js?v=9.68"></script>
-<script defer src="js/charts.js?v=9.68"></script>
-<script defer src="js/ui-core.js?v=9.68"></script>
-<script defer src="js/ui-accent.js?v=9.68"></script>
-<script defer src="js/ui-feel.js?v=9.68"></script>
-<script defer src="js/ui-morph.js?v=9.68"></script>
-<script defer src="js/ui-sync-bean.js?v=9.68"></script>
-<script defer src="js/ui-nav.js?v=9.68"></script>
-<script defer src="js/ui-scrub.js?v=9.68"></script>
-<script defer src="js/ui-pull.js?v=9.68"></script>
-<script defer src="js/ui-findings.js?v=9.68"></script>
-<script defer src="js/ui-last-cup.js?v=9.68"></script>
-<script defer src="js/ui-dashboard.js?v=9.68"></script>
-<script defer src="js/ui-home.js?v=9.68"></script>
-<script defer src="js/ui-home-open.js?v=9.68"></script>
-<script defer src="js/ui-home-charts.js?v=9.68"></script>
-<script defer src="js/ui-cup.js?v=9.68"></script>
-<script defer src="js/ui-dial.js?v=9.68"></script>
-<script defer src="js/ui-rating-dial.js?v=9.68"></script>
-<script defer src="js/ui-dictate.js?v=9.68"></script>
-<script defer src="js/ui-time-field.js?v=9.68"></script>
-<script defer src="js/ui-entry.js?v=9.68"></script>
-<script defer src="js/ui-blend.js?v=9.68"></script>
-<script defer src="js/ui-entry-aside.js?v=9.68"></script>
-<script defer src="js/ui-recipe-source.js?v=9.68"></script>
-<script defer src="js/ui-pills.js?v=9.68"></script>
-<script defer src="js/ui-chrono.js?v=9.68"></script>
-<script defer src="js/ui-draft.js?v=9.68"></script>
-<script defer src="js/ui-quick.js?v=9.68"></script>
-<script defer src="js/ui-history.js?v=9.68"></script>
-<script defer src="js/ui-journal.js?v=9.68"></script>
-<script defer src="js/ui-table.js?v=9.68"></script>
-<script defer src="js/ui-compare.js?v=9.68"></script>
-<script defer src="js/ui-guide.js?v=9.68"></script>
-<script defer src="js/ui-catalog.js?v=9.68"></script>
-<script defer src="js/ui-coffee-sheet.js?v=9.68"></script>
-<script defer src="js/ui-brew.js?v=9.68"></script>
-<script defer src="js/ui-drawings.js?v=9.68"></script>
-<script defer src="js/ui-analytics.js?v=9.68"></script>
-<script defer src="js/ui-story.js?v=9.68"></script>
+<script defer src="js/bags.js?v=9.69"></script>
+<script defer src="js/search.js?v=9.69"></script>
+<script defer src="js/compare.js?v=9.69"></script>
+<script defer src="js/milestones.js?v=9.69"></script>
+<script defer src="js/charts.js?v=9.69"></script>
+<script defer src="js/ui-core.js?v=9.69"></script>
+<script defer src="js/ui-accent.js?v=9.69"></script>
+<script defer src="js/ui-feel.js?v=9.69"></script>
+<script defer src="js/ui-morph.js?v=9.69"></script>
+<script defer src="js/ui-sync-bean.js?v=9.69"></script>
+<script defer src="js/ui-nav.js?v=9.69"></script>
+<script defer src="js/ui-scrub.js?v=9.69"></script>
+<script defer src="js/ui-pull.js?v=9.69"></script>
+<script defer src="js/ui-findings.js?v=9.69"></script>
+<script defer src="js/ui-last-cup.js?v=9.69"></script>
+<script defer src="js/ui-dashboard.js?v=9.69"></script>
+<script defer src="js/ui-home.js?v=9.69"></script>
+<script defer src="js/ui-home-open.js?v=9.69"></script>
+<script defer src="js/ui-home-charts.js?v=9.69"></script>
+<script defer src="js/ui-cup.js?v=9.69"></script>
+<script defer src="js/ui-dial.js?v=9.69"></script>
+<script defer src="js/ui-rating-dial.js?v=9.69"></script>
+<script defer src="js/ui-dictate.js?v=9.69"></script>
+<script defer src="js/ui-time-field.js?v=9.69"></script>
+<script defer src="js/ui-entry.js?v=9.69"></script>
+<script defer src="js/ui-blend.js?v=9.69"></script>
+<script defer src="js/ui-entry-aside.js?v=9.69"></script>
+<script defer src="js/ui-recipe-source.js?v=9.69"></script>
+<script defer src="js/ui-pills.js?v=9.69"></script>
+<script defer src="js/ui-chrono.js?v=9.69"></script>
+<script defer src="js/ui-draft.js?v=9.69"></script>
+<script defer src="js/ui-quick.js?v=9.69"></script>
+<script defer src="js/ui-history.js?v=9.69"></script>
+<script defer src="js/ui-journal.js?v=9.69"></script>
+<script defer src="js/ui-table.js?v=9.69"></script>
+<script defer src="js/ui-compare.js?v=9.69"></script>
+<script defer src="js/ui-guide.js?v=9.69"></script>
+<script defer src="js/ui-catalog.js?v=9.69"></script>
+<script defer src="js/ui-coffee-sheet.js?v=9.69"></script>
+<script defer src="js/ui-brew.js?v=9.69"></script>
+<script defer src="js/ui-drawings.js?v=9.69"></script>
+<script defer src="js/ui-bento.js?v=9.69"></script>
+<script defer src="js/ui-analytics.js?v=9.69"></script>
+<script defer src="js/ui-story.js?v=9.69"></script>
 <!-- v9.13: the jar to the gram, the moments that move, the empty places. -->
-<script defer src="js/ui-jar.js?v=9.68"></script>
-<script defer src="js/ui-moments.js?v=9.68"></script>
-<script defer src="js/ui-celebrate.js?v=9.68"></script>
-<script defer src="js/ui-roll.js?v=9.68"></script>
-<script defer src="js/ui-brewer.js?v=9.68"></script>
-<script defer src="js/ui-arrivals.js?v=9.68"></script>
-<script defer src="js/ui-scenes.js?v=9.68"></script>
-<script defer src="js/ui-empty.js?v=9.68"></script>
+<script defer src="js/ui-jar.js?v=9.69"></script>
+<script defer src="js/ui-moments.js?v=9.69"></script>
+<script defer src="js/ui-celebrate.js?v=9.69"></script>
+<script defer src="js/ui-roll.js?v=9.69"></script>
+<script defer src="js/ui-brewer.js?v=9.69"></script>
+<script defer src="js/ui-arrivals.js?v=9.69"></script>
+<script defer src="js/ui-scenes.js?v=9.69"></script>
+<script defer src="js/ui-empty.js?v=9.69"></script>
 <!-- v9.18: Mes cafés as a page with its shelf and the entry jars (O2), the end of a bag (Q9). -->
-<script defer src="js/ui-coffees.js?v=9.68"></script>
-<script defer src="js/ui-shelf.js?v=9.68"></script>
-<script defer src="js/ui-bag-end.js?v=9.68"></script>
-<script defer src="js/ui-panel.js?v=9.68"></script>
-<script defer src="js/ui-panel-edit.js?v=9.68"></script>
-<script defer src="js/ui-rate-sheet.js?v=9.68"></script>
-<script defer src="js/ui-palette.js?v=9.68"></script>
-<script defer src="js/ui-shortcuts.js?v=9.68"></script>
-<script defer src="js/ui-tuning.js?v=9.68"></script>
-<script defer src="js/ui-share.js?v=9.68"></script>
-<script defer src="js/ui-welcome.js?v=9.68"></script>
-<script defer src="js/app.js?v=9.68"></script>
+<script defer src="js/ui-coffees.js?v=9.69"></script>
+<script defer src="js/ui-shelf.js?v=9.69"></script>
+<script defer src="js/ui-bag-end.js?v=9.69"></script>
+<script defer src="js/ui-panel.js?v=9.69"></script>
+<script defer src="js/ui-panel-edit.js?v=9.69"></script>
+<script defer src="js/ui-rate-sheet.js?v=9.69"></script>
+<script defer src="js/ui-palette.js?v=9.69"></script>
+<script defer src="js/ui-shortcuts.js?v=9.69"></script>
+<script defer src="js/ui-tuning.js?v=9.69"></script>
+<script defer src="js/ui-share.js?v=9.69"></script>
+<script defer src="js/ui-welcome.js?v=9.69"></script>
+<script defer src="js/app.js?v=9.69"></script>
 </body>
 </html>

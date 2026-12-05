@@ -160,9 +160,9 @@ const I18N = (() => {
     "#drawing-etagere,#drawing-horloge,#drawing-spectre,#drawing-moulin," +
     "#drawing-etagere-reading,#drawing-horloge-reading,#drawing-spectre-reading,#drawing-moulin-reading," +
     "#card-recap,#legend-30d,#aside-video,#matrix-recipes,#sheet-comparison,#sheet-duo,#sheet-footprint,#sheet-trajectory,#sheet-grinder," +
-    "#drawings-panel,#bubble-cup,#drawing-frise,#drawing-progression,#drawing-frise-reading,#drawing-progression-reading," +
+    "#bubble-cup,#drawing-frise,#drawing-progression,#drawing-frise-reading,#drawing-progression-reading," +
     // home (v9.21): the home's and the Analyses page's zones drawn in JS.
-    "#home-open,#home-days,#home-matrix,#home-stock,#home-band,#insights-more,#drawings-pager,#kpis-secondary,#an-highlight,#an-story," +
+    "#home-open,#home-days,#home-matrix,#home-stock,#home-band,#insights-more,#kpis-secondary,#an-highlight,#an-story," +
     "#tile-month-title,#tile-month-meta,#tile-month,#tile-strips-title,#tile-strips," +
     "#tile-tastes,#tile-wheel,#tile-wheel-detail,#tile-grinder,#tile-grinder-reading,#heatmap-title,#story-stage,#story-bars," +
     // moments (v9.23): the milestones tile of Analyses.

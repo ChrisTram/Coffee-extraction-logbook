@@ -3,7 +3,8 @@
  * The analyses lived at the bottom of the dashboard, seven tabs and seven
  * drawings 2,900 px down. They now have a page of their own, with the period
  * at the top (7 jours, 30 jours, 3 mois, Tout) and a grid of tiles that open
- * large in place:
+ * large in place. Since v9.69 EVERY block of the page is a tile of that one
+ * grid, a bento that js/ui-bento.js places without a hole:
  *
  *   - the period in bars, a bar per day (per week over three months, per
  *     month over everything), the height counting the cups, the tint saying
@@ -149,9 +150,16 @@
   /* The tastes ticked in the period, the most ticked first. NEW: a taste
      ticked for the very first time inside the period (there is no « new »
      over everything, nor in a logbook younger than the period). */
-  function tasteCounts(periodExts, allExts, start) {
-    const count = new Map();
-    periodExts.forEach(e => String(e.descriptors || "").split("|").filter(Boolean).forEach(t => count.set(t, (count.get(t) || 0) + 1)));
+  function tasteCounts(periodExts, allExts, start, analyzable) {
+    const count = new Map(), notes = new Map();
+    // v9.69: each taste also says the average of its rated cups (the analysable ones, when given).
+    const ok = analyzable ? new Set(analyzable.map(e => e.id)) : null;
+    periodExts.forEach(e => String(e.descriptors || "").split("|").filter(Boolean).forEach(t => {
+      count.set(t, (count.get(t) || 0) + 1);
+      if (e.score_10 === "" || e.score_10 === undefined || (ok && !ok.has(e.id))) return;
+      if (!notes.has(t)) notes.set(t, []);
+      notes.get(t).push(Number(e.score_10));
+    }));
     const firstSeen = new Map();
     allExts.forEach(e => String(e.descriptors || "").split("|").filter(Boolean).forEach(t => {
       const d = dayOf(e.date_time);
@@ -161,7 +169,7 @@
        taste would be, and the word would say nothing. */
     const firstCup = allExts.reduce((m, e) => (dayOf(e.date_time) < m ? dayOf(e.date_time) : m), "9999");
     const from = start && firstCup < localDateKey(start) ? localDateKey(start) : null;
-    return [...count.entries()].map(([tag, n]) => ({ tag, n, isNew: !!from && firstSeen.get(tag) >= from }))
+    return [...count.entries()].map(([tag, n]) => ({ tag, n, isNew: !!from && firstSeen.get(tag) >= from, mean: notes.has(tag) ? average(notes.get(tag)) : null }))
       .sort((a, b) => b.n - a.n || a.tag.localeCompare(b.tag));
   }
 
@@ -234,12 +242,18 @@
       ? I18N.t(notes !== null ? "an_month_meta" : "an_month_meta_unrated", { n: cups, s: plural(cups), m: notes !== null ? fmtRating(notes) : "" })
       : I18N.t("an_empty_period");
     const max = Math.max(1, ...t.bars.map(b => b.n));
+    /* v9.69: the height counts the cups and the tint says their score, or
+       the other way round (the option of the tile). By score, the scale runs
+       from 3 to 10. */
+    const byScore = option("month_height") === "score";
+    const tall = b => (!b.n ? 0.03 : byScore ? (b.mean === null ? 0.06 : Math.max(0.08, (Math.min(10, b.mean) - 3) / 7)) : Math.max(0.08, b.n / max));
+    const full = b => (byScore ? 0.4 + 0.6 * b.n / max : tint(b.mean));
     const every = t.bars.length > 16 ? Math.ceil(t.bars.length / 10) : 1;
     const bars = t.bars.map((b, i) => {
       const title = b.n ? I18N.t(b.mean !== null ? "an_bar_rated" : "an_bar", { d: bucketLabel(b, t.unit), n: b.n, s: plural(b.n), m: b.mean !== null ? fmtRating(b.mean) : "" })
         : bucketLabel(b, t.unit) + " : " + (b.away ? I18N.t("away_day") : "0");
       return '<span class="an-bar' + (b.n ? "" : " zero") + (b.away ? " away" : "") + '" title="' + titleAttr(title) + '" style="--h:' +
-        (b.n ? Math.max(0.08, b.n / max) : 0.03).toFixed(3) + ";--o:" + tint(b.mean).toFixed(2) + ";--i:" + i + '">' +
+        tall(b).toFixed(3) + ";--o:" + full(b).toFixed(2) + ";--i:" + i + '">' +
         '<i></i><small' + (i % every === 0 || i === t.bars.length - 1 ? "" : ' class="quiet"') + ">" +
         escapeHtml(axisLabel(b, t.unit, t.bars.length)) + "</small></span>";
     }).join("");
@@ -248,16 +262,16 @@
       ? '<p class="an-more an-best-line">' + escapeHtml(I18N.t("an_month_best_" + t.unit, { d: bucketLabel(best, t.unit), n: best.n, s: plural(best.n), m: fmtRating(best.mean) })) +
         ' <button type="button" class="link-card" data-journal-from="' + best.from + '" data-journal-to="' + best.to + '">' + escapeHtml(I18N.t("an_month_open_journal")) + " ›</button></p>"
       : "";
-    put(body, '<div class="an-bars" data-unit="' + t.unit + '" style="--count:' + t.bars.length + '" role="img" aria-label="' +
+    put(body, '<div class="an-opts">' + optionHtml("month_height") + '</div><div class="an-bars" data-unit="' + t.unit + '" style="--count:' + t.bars.length + '" role="img" aria-label="' +
       titleAttr($("#tile-month-title").textContent + ". " + $("#tile-month-meta").textContent) + '">' + bars + "</div>" +
-      '<p class="an-more an-legend">' + escapeHtml(I18N.t("an_month_legend")) + "</p>" + bestLine);
+      '<p class="an-more an-legend">' + escapeHtml(I18N.t(byScore ? "an_month_legend_score" : "an_month_legend")) + "</p>" + bestLine);
   }
 
   // ---------- The options of a tile (v9.68) ----------
 
   /* What a tile lets you choose, kept on this device: a small segmented
      control at the top of its body. The first value is the default. */
-  const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"] };
+  const OPTIONS = { strips_by: ["coffee", "recipe"], strips_sort: ["mean", "cups"], month_height: ["cups", "score"], tastes_sort: ["count", "mean"] };
   const OPTIONS_KEY = "analytics-options";
   let options = null;
   function readOptions() {
@@ -345,13 +359,24 @@
       (rows.length > STRIP_SHOWN ? '<p class="an-less an-hint">' + escapeHtml(I18N.t("an_more_rows", { n: rows.length - STRIP_SHOWN })) + "</p>" : ""));
   }
 
+  /* The tastes (v9.69): a row each, where chips were. Its bar counts the
+     cups (the fuller, the better rated), then the count and the average of
+     its rated cups. The most ticked first, or the best rated: by score, a
+     taste ticked once says little and goes last. A row opens its cups. */
+  const TASTES_SHOWN = 8;
   function renderTastes(list, rated) {
     const body = $("#tile-tastes");
     if (!body) return;
-    put(body, list.length ? list.map((t, i) =>
-      '<button type="button" class="an-chip' + (t.isNew ? " new" : "") + (i >= 10 ? " an-more" : "") + '" data-taste="' + titleAttr(t.tag) + '" style="--i:' + i + '" aria-label="' +
-        titleAttr(I18N.t("an_taste_aria", { t: I18N.tag(t.tag), n: t.n })) + '">' + escapeHtml(I18N.tag(t.tag)) +
-        "<small>" + t.n + (t.isNew ? ", " + escapeHtml(I18N.t("an_new")) : "") + "</small></button>").join("")
+    const rank = t => (t.mean === null ? -2 : t.n < 2 ? -1 : t.mean);
+    const rows = option("tastes_sort") === "mean" ? list.slice().sort((a, b) => rank(b) - rank(a) || b.n - a.n) : list;
+    const max = Math.max(1, ...list.map(t => t.n));
+    put(body, list.length ? '<div class="an-opts">' + optionHtml("tastes_sort") + '</div><div class="tg-rows">' + rows.map((t, i) =>
+      '<button type="button" class="tg-row' + (i >= TASTES_SHOWN ? " an-more-row" : "") + '" data-taste="' + titleAttr(t.tag) + '" style="--w:' + (t.n / max * 100).toFixed(1) +
+        "%;--o:" + tint(t.mean).toFixed(2) + ";--i:" + i + '" aria-label="' +
+        titleAttr(I18N.t(t.mean === null ? "an_taste_aria" : "an_taste_mean_aria", { t: I18N.tag(t.tag), n: t.n, m: t.mean === null ? "" : fmtRating(t.mean) })) + '">' +
+        '<span class="tg-name">' + escapeHtml(I18N.tag(t.tag)) + (t.isNew ? "<em>" + escapeHtml(I18N.t("an_new")) + "</em>" : "") + "</span>" +
+        '<span class="tg-bar" aria-hidden="true"><i></i></span><small class="tg-n">' + t.n + '</small><b class="tg-mean">' + (t.mean === null ? "·" : fmtRating(t.mean)) + "</b></button>").join("") + "</div>" +
+        (rows.length > TASTES_SHOWN ? '<p class="an-less an-hint">' + escapeHtml(I18N.t("an_more_rows", { n: rows.length - TASTES_SHOWN })) + "</p>" : "")
       : '<p class="an-none">' + escapeHtml(I18N.t("an_tastes_none")) + "</p>");
     const box = $("#tile-wheel-box");
     if (box) box.hidden = !CHARTS.aromaWheel(rated, { svg: "tile-wheel", detail: "tile-wheel-detail", reading: "tile-wheel-reading" });
@@ -449,29 +474,15 @@
     });
   }
 
-  // ---------- v9.25: each tile at its own height ----------
+  // ---------- v9.69: the bento ----------
 
-  /* A masonry made of the grid itself. The rows are thin (ROW px, no row
-     gap); each tile spans as many as its content needs, plus the gap, and
-     the grid's dense flow sets it in the first hole it fits. A closed tile
-     is as tall as what it holds, never stretched to its tallest neighbour
-     with an empty half; the next tile slides up under a short one. Measured
-     again whenever a tile changes size (a ResizeObserver, wireAnalytics):
-     a span changes no tile's own height, so it never loops. */
-  const ROW = 4;
-  function tileSpan(height, gap) {
-    return Math.max(1, Math.ceil((Math.max(0, Number(height) || 0) + Math.max(0, Number(gap) || 0)) / ROW));
-  }
-  function packTiles() {
-    const grid = $("#an-tiles");
-    if (!grid || typeof grid.querySelectorAll !== "function" || typeof getComputedStyle !== "function" || !grid.offsetWidth) return;
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 18;
-    // Packed first: the rows no longer stretch the tiles, so each one measures its content.
-    grid.classList.add("an-packed");
-    // offsetHeight, not the box on screen: a tile in flight is scaled.
-    const tiles = [...grid.querySelectorAll(".an-tile")];
-    const heights = tiles.map(t => t.offsetHeight);
-    tiles.forEach((t, i) => { t.style.gridRowEnd = "span " + tileSpan(heights[i], gap); });
+  /* Every block of the page is a tile of one grid: js/ui-bento.js measures
+     each one at its width and places them without a hole. */
+  const packTiles = () => UI.packBento($("#an-tiles"));
+  // On a phone, some tiles wait under their title (css/home.css): the body is there, not shown.
+  function isFolded(tile) {
+    const body = tile.querySelector(".an-tile-body");
+    return !!body && typeof getComputedStyle === "function" && getComputedStyle(body).visibility === "hidden";
   }
 
   // ---------- Opening a tile in place (FLIP) ----------
@@ -545,10 +556,10 @@
      wide page: the tiles that keep their own window (30 days chart,
      milestones, calendar) show their title alone until touched, the open
      state every tile already has; « Ce que tes données disent » shows three
-     findings, the others on request; the drawings slide side by side, one at
-     a time; the tabs of « En détail » stay on one line and its card takes the
-     height of the tab shown. The first two are CSS over classes this file
-     sets; the pager and the « more » button are written here. */
+     findings, the others on request; the drawings wait under their title too
+     (v9.69, they slid side by side before); the tabs of « En détail » stay on
+     one line and its card takes the height of the tab shown. All of it is
+     CSS over classes this file sets; the « more » button is written here. */
   const FINDINGS_SHOWN = 3;
   function renderFindingsMore() {
     const card = $(".an-findings"), b = $("#insights-more");
@@ -560,70 +571,30 @@
     b.setAttribute("aria-expanded", String(all));
   }
 
-  // The drawings shown (« Arranger » hides some), in their order.
-  const drawingsGrid = () => $("#card-drawings .drawings-grid");
-  const drawingCards = () => $$("#card-drawings .drawings-grid > [data-drawing]").filter(el => !el.hidden);
-  // Which card sits nearest the middle of the row (pure: the lefts and widths are given).
-  function nearestCard(boxes, scrollLeft, width) {
-    const mid = scrollLeft + width / 2;
-    let best = 0, gap = Infinity;
-    boxes.forEach((b, i) => { const d = Math.abs(b.left + b.width / 2 - mid); if (d < gap) { gap = d; best = i; } });
-    return best;
-  }
-  function drawingAt() {
-    const grid = drawingsGrid(), cards = drawingCards();
-    if (!grid || !cards.length) return 0;
-    return nearestCard(cards.map(c => ({ left: c.offsetLeft, width: c.offsetWidth })), grid.scrollLeft, grid.clientWidth);
-  }
-  /* The pager: built once per count and language, then only its position
-     and its two ends change (a button rewritten under a finger loses it). */
-  let pagerKey = "";
-  function renderDrawingsPager() {
-    const pager = $("#drawings-pager");
-    if (!pager) return;
-    const n = drawingCards().length;
-    pager.hidden = n < 2;
-    if (pager.hidden) { pager.innerHTML = ""; pagerKey = ""; return; }
-    const key = n + ":" + I18N.t("an_draw_prev");
-    if (key !== pagerKey) {
-      pagerKey = key;
-      pager.innerHTML = '<button type="button" class="btn-square-small draw-step" data-draw-step="-1" aria-label="' + titleAttr(I18N.t("an_draw_prev")) + '">' + UI.icon("gauche") + "</button>" +
-        '<span class="drawings-pos" aria-live="polite"></span>' +
-        '<button type="button" class="btn-square-small draw-step" data-draw-step="1" aria-label="' + titleAttr(I18N.t("an_draw_next")) + '">' + UI.icon("chevron") + "</button>";
-    }
-    const at = drawingAt();
-    const pos = pager.querySelector(".drawings-pos");
-    const text = I18N.t("an_draw_pos", { i: at + 1, n: n });
-    if (pos && pos.textContent !== text) pos.textContent = text;
-    const [prev, next] = pager.querySelectorAll("[data-draw-step]");
-    if (prev) prev.disabled = at === 0;
-    if (next) next.disabled = at === n - 1;
-  }
-  function stepDrawing(dir) {
-    const grid = drawingsGrid(), cards = drawingCards();
-    const to = cards[Math.max(0, Math.min(cards.length - 1, drawingAt() + dir))];
-    if (!grid || !to || typeof grid.scrollTo !== "function") return;
-    grid.scrollTo({ left: to.offsetLeft - (grid.clientWidth - to.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" });
-  }
-
   // ---------- Render ----------
 
   /* What follows the period: the bars, every cup on its score, the tastes,
-     the grinder, the figures, and the analyses in tabs. */
-  function renderPeriodTiles() {
-    const all = extsWithCalcs(), allAnalyzable = analyzableExts();
-    const start = periodStart(state.period, new Date());
+     the grinder, the figures, and the analyses in tabs. Each tile has its
+     own entry: an option redraws its tile alone. */
+  function periodCups() {
+    const all = extsWithCalcs(), allAnalyzable = analyzableExts(), now = new Date();
+    const start = periodStart(state.period, now);
     const exts = inPeriod(all, start), analyzable = inPeriod(allAnalyzable, start);
-    const rated = analyzable.filter(e => e.score_10 !== "");
-    const f = keyFigures(exts, analyzable, start, new Date());
-    renderMonth(timeBars(exts, analyzable, state.period, new Date()), f.mean);
-    state.cups = { all: all, analyzable: analyzable };
-    renderStrips(analyzable, all);
-    renderTastes(tasteCounts(exts, all, start), rated);
-    UI.drawGrinder("tile-grinder", null, analyzable);
-    renderFigures(f);
-    renderHighlight(f);
-    UI.renderAnalysesCharts({ all: all, allAnalyzable: allAnalyzable, exts: exts, analyzable: analyzable });
+    return { all: all, allAnalyzable: allAnalyzable, now: now, start: start, exts: exts, analyzable: analyzable,
+      rated: analyzable.filter(e => e.score_10 !== ""), figures: keyFigures(exts, analyzable, start, now) };
+  }
+  const PERIOD_TILES = {
+    month: c => renderMonth(timeBars(c.exts, c.analyzable, state.period, c.now), c.figures.mean),
+    strips: c => renderStrips(c.analyzable, c.all),
+    tastes: c => renderTastes(tasteCounts(c.exts, c.all, c.start, c.analyzable), c.rated),
+    grinder: c => UI.drawGrinder("tile-grinder", null, c.analyzable),
+    figures: c => renderFigures(c.figures),
+  };
+  function renderPeriodTiles() {
+    const c = state.cups = periodCups();
+    Object.keys(PERIOD_TILES).forEach(k => PERIOD_TILES[k](c));
+    renderHighlight(c.figures);
+    UI.renderAnalysesCharts({ all: c.all, allAnalyzable: c.allAnalyzable, exts: c.exts, analyzable: c.analyzable });
   }
 
   function renderAnalytics() {
@@ -638,9 +609,8 @@
     // R9 (v9.23): the streaks and the milestones, over the whole logbook (js/ui-celebrate.js).
     UI.renderMilestoneTile();
     UI.renderDrawings();
-    // v9.43: what a narrow page folds (the count of findings, the drawings' pager).
+    // v9.43: what a narrow page folds (the count of findings).
     renderFindingsMore();
-    renderDrawingsPager();
     UI.renderStoryBanner();
     UI.maybeOpenStory();
     packTiles();
@@ -685,7 +655,7 @@
         const opt = ev.target.closest("[data-opt]");
         if (opt) {
           if (setOption(opt.dataset.opt, opt.dataset.value) && state.cups) {
-            renderStrips(state.cups.analyzable, state.cups.all);
+            if (PERIOD_TILES[tile.dataset.tile]) PERIOD_TILES[tile.dataset.tile](state.cups);
             const again = tile.querySelector('[data-opt="' + opt.dataset.opt + '"][data-value="' + opt.dataset.value + '"]');
             if (again) again.focus();
             packTiles();
@@ -698,8 +668,19 @@
         if (recipe) { UI.openRecipe(recipe.getAttribute("data-guide-recipe"), recipe); return; }
         const journal = ev.target.closest("[data-journal-from]");
         if (journal) { UI.openHistoryOn({ "h-from": journal.dataset.journalFrom, "h-to": journal.dataset.journalTo }); return; }
+        /* v9.69: a drawing leads to the page it sums up, by its link or by
+           its whole surface; folded under its title on a phone, a touch
+           first unfolds it. */
+        const link = ev.target.closest(".drawing-link");
+        if (link) { UI.drawingShortcut(link.dataset.shortcut); return; }
+        const folded = !tile.classList.contains("open") && isFolded(tile);
+        if (tile.dataset.drawing && !folded) {
+          if (!ev.target.closest("[data-sheet], [data-cup], a")) UI.drawingShortcut(tile.dataset.shortcut);
+          return;
+        }
         // Anything else that acts (a coffee, a legend pill, the wheel) acts; the rest of a closed tile opens it.
         if (ev.target.closest("button, a, [data-sheet], [data-cup], [role=button], canvas, .wheel, .heatmap-container")) return;
+        if (tile.hasAttribute("data-static") && !folded) return;
         if (!tile.classList.contains("open")) toggleTile(tile, true);
       });
       grid.addEventListener("keydown", ev => {
@@ -716,26 +697,8 @@
       card.classList.toggle("all");
       renderFindingsMore();
     });
-    // v9.43: the drawings' pager steps, and follows the finger.
-    const pager = $("#drawings-pager");
-    if (pager) pager.addEventListener("click", ev => {
-      const b = ev.target.closest("[data-draw-step]");
-      if (b) stepDrawing(Number(b.getAttribute("data-draw-step")));
-    });
-    const row = drawingsGrid();
-    if (row) {
-      let ticking = false;
-      row.addEventListener("scroll", () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => { ticking = false; renderDrawingsPager(); });
-      }, { passive: true });
-    }
-    // v9.25: the tiles are packed again whenever one changes size (content, width, the page showing).
-    if (grid && typeof ResizeObserver === "function") {
-      const ro = new ResizeObserver(() => packTiles());
-      grid.querySelectorAll(".an-tile").forEach(t => ro.observe(t));
-    }
+    // v9.69: the tiles are placed again whenever one changes size (js/ui-bento.js).
+    UI.watchBento(grid);
     // Escape folds the open tile back, when nothing else is open over it.
     document.addEventListener("keydown", ev => {
       if (ev.key !== "Escape" || nav.screenName !== "analytics" || !state.open) return;
@@ -748,11 +711,11 @@
       UI.renderCalendar(extsWithCalcs(), analyzableExts());
       placePeriodMark(true);
     }, 200));
-    I18N.subscribe(() => { placePeriodMark(true); if (state.built) { renderFindingsMore(); renderDrawingsPager(); } });
+    I18N.subscribe(() => { placePeriodMark(true); if (state.built) renderFindingsMore(); });
   }
 
   Object.assign(UI, {
-    periodStart, inPeriod, timeBars, strips, stripDots, tasteCounts, keyFigures, tileSpan, packTiles,
-    nearestCard, renderAnalytics, wireAnalytics, showAnalyticsPeriod, setAnalyticsPeriod: setPeriod, toggleTile,
+    periodStart, inPeriod, timeBars, strips, stripDots, tasteCounts, keyFigures, packTiles,
+    renderAnalytics, wireAnalytics, showAnalyticsPeriod, setAnalyticsPeriod: setPeriod, toggleTile,
   });
 })();
