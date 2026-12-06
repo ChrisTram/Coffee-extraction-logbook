@@ -1218,7 +1218,7 @@ const I18N_EN = {
     pe_cup_none: "none",
     pe_fig_water: "Water, g",
     pe_err_grind: "Grind as rotation.number.click, for example 1.5.0",
-    pe_err_time: "A time in minutes and seconds, for example 3:45",
+    pe_err_time: "A time in minutes and seconds, for example 345 or 3:45",
     pe_err_number: "A number, with a decimal point if needed",
     pe_err_range: "Between {a} and {b}",
     pe_tastes: "Tastes",

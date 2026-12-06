@@ -242,7 +242,7 @@ export const TOOLS = [
         grind_dial: { type: "string", description: "Mouture au cadran, ex. 1.5.0." },
         temperature_c: { type: "number", minimum: 40, maximum: 100, description: "Température de l'eau (Switch seulement)." },
         heat_level: { type: "integer", minimum: 1, maximum: 10, description: "Feu de 1 à 10 (Brikka seulement)." },
-        total_time: { type: "string", description: "Temps total, ex. 3:50 (ou 230 pour des secondes)." },
+        total_time: { type: "string", description: "Temps total, ex. 3:50 ou 350 (trois chiffres : minutes puis secondes) ; en secondes, avec l'unité : 230 s." },
         score_10: { type: "number", minimum: 0, maximum: 10, description: "Note sur 10, au demi-point. Sans elle, la tasse reste à noter." },
         failed: { type: "boolean", description: "Tasse ratée : hors des moyennes et des conseils." },
         comment: { type: "string", description: "Commentaire." },
@@ -861,7 +861,7 @@ export function createLogbookServer(options = {}) {
       let time = "";
       if (given("total_time")) {
         time = app.TOOLS.parseDuration(args.total_time);
-        if (time === null || time === "" || time > 3599) throw new ToolError("Temps illisible : « " + args.total_time + " » (attendu 3:50, ou 230 pour des secondes)." + nothing);
+        if (time === null || time === "" || time > 3599) throw new ToolError("Temps illisible : « " + args.total_time + " » (attendu 3:50 ou 350, ou 230 s pour des secondes)." + nothing);
       }
       const score = given("score_10") ? Math.round(checkNumber("score_10", args.score_10, 0, 10) * 2) / 2 : "";
       const comment = given("comment") ? String(args.comment).trim() : "";

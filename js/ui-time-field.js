@@ -7,7 +7,8 @@
  * The field is the source of truth: saving, the draft and the stopwatch read
  * and write it through UI.readDuration and UI.writeDuration (js/ui-entry.js),
  * which share the panel's reading (TOOLS.parseDuration): « 3:50 », « 3 50 »,
- * « 3.50 », « 230 ». Leaving the field rewrites what was understood as m:ss;
+ * « 3.50 », and the three digits alone, « 350 » (v9.72: the phone's numeric
+ * keyboard has no colon). Leaving the field rewrites what was understood as m:ss;
  * what cannot be read is underlined in red and refused at saving.
  *
  * The quick buttons stay beside: five seconds less or more, fifteen more, and
@@ -51,7 +52,7 @@
   }
 
   /* Leaving the field: what was understood is written back as m:ss (« 3 50 »
-     becomes « 3:50 », « 230 » too), what was not is marked. */
+     becomes « 3:50 », « 350 » too), what was not is marked. */
   function settle(inst) {
     const s = UI.readDuration(inst.prefix);
     if (s === null) inst.input.setAttribute("aria-invalid", "true");

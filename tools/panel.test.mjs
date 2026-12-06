@@ -56,8 +56,12 @@ const P = load("js/ui-panel-edit.js", stubUI()).panelEditMath;
   check("nothing typed is nothing, letters are not a number", P.parseNumber("") === "" && P.parseNumber("abc") === null && P.parseNumber("-3") === null);
   check("a time reads as m:ss, m'ss, « m ss » or 3m45", P.parseTime("3:45") === 225 && P.parseTime("3'45") === 225 &&
     P.parseTime("3 45") === 225 && P.parseTime("3m45") === 225 && P.parseTime("4:05") === 245);
-  check("a bare number under 10 is minutes, above it seconds, with a unit as said",
-    P.parseTime("4") === 240 && P.parseTime("258") === 258 && P.parseTime("90s") === 90 && P.parseTime("2 min") === 120);
+  check("one bare digit is minutes, two are seconds, a unit is as said",
+    P.parseTime("4") === 240 && P.parseTime("45") === 45 && P.parseTime("90s") === 90 && P.parseTime("2 min") === 120 && P.parseTime("258 s") === 258);
+  // v9.72, Chris: « trop chiant de devoir taper un ":" je veux juste taper mes 3 chiffres ».
+  check("three or four bare digits are the minutes then the seconds, no colon to type",
+    P.parseTime("345") === 225 && P.parseTime("350") === 230 && P.parseTime("230") === 150 && P.parseTime("1230") === 750 && P.parseTime("045") === 45 && P.parseTime("400") === 240);
+  check("three digits whose seconds do not exist are refused, never read as seconds", P.parseTime("275") === null && P.parseTime("199") === null && P.parseTime("12345") === null);
   check("a time with 60 seconds or more, or words, is refused", P.parseTime("3:75") === null && P.parseTime("trois") === null);
 
   const grind = P.parseField("grind", "1,5,0");

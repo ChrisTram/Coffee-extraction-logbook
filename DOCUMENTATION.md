@@ -1717,7 +1717,11 @@ qu'avant.
   « Les réglages », depuis la v9.62, et non plus dans le bloc replié du chrono) :
   temps total et écoulement
   sont chacun un champ texte « 3:50 », celui du panneau d'une tasse, lu par
-  `TOOLS.parseDuration` (« 3:50 », « 3 50 », « 3.50 », « 230 ») ; les deux roues
+  `TOOLS.parseDuration` (« 3:50 », « 3 50 », « 3.50 », et depuis la v9.72 les
+  trois chiffres seuls, « 350 » : trois ou quatre chiffres sont les minutes puis
+  les secondes, « 275 » est refusé, un chiffre seul est des minutes, deux des
+  secondes, et des secondes au-delà se disent « 230 s » ; jusqu'à la v9.71,
+  « 230 » voulait dire 230 secondes) ; les deux roues
   de la v9.13 ont disparu. En quittant le champ, la valeur comprise est réécrite
   en m:ss ; l'illisible est marqué et refusé à l'enregistrement. −5 s, +5 s,
   +15 s, et « Reprendre le chrono » quand le chrono a un temps ; flèches haut et

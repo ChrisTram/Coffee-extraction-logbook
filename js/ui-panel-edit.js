@@ -62,7 +62,7 @@
     return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
   }
 
-  /* A duration as typed (« 3:45 », « 3 45 », « 258 »): the one reading the
+  /* A duration as typed (« 3:45 », « 3 45 », « 345 »): the one reading the
      entry's time field shares since v9.59, TOOLS.parseDuration. */
   const parseTime = text => TOOLS.parseDuration(text);
 

@@ -244,10 +244,15 @@ const TOOLS = (() => {
     return out;
   }
 
-  /* A DURATION AS TYPED: « 3:45 », « 3'45 », « 3 45 », « 3.45 », « 3m45 »; a
-     bare number under 10 is minutes (« 4 »), above it seconds (« 258 »). "" for
-     nothing, null when unreadable. One reading for the cup's panel (v9.31) and
-     for the entry's time field (v9.59). */
+  /* A DURATION AS TYPED: « 3:45 », « 3'45 », « 3 45 », « 3.45 », « 3m45 ».
+     Bare digits, the way a time is read on a stopwatch (v9.72, Chris: « trop
+     chiant de devoir taper un ":" je veux juste taper mes 3 chiffres »): three
+     or four are the minutes then the seconds (« 345 » is 3:45, « 1230 » is
+     12:30; « 275 » is no time, 75 seconds do not exist), one alone is minutes
+     (« 4 »), two are seconds (« 45 »). Until v9.71 three digits were seconds
+     (« 230 » was 3:50): that is still said with its unit, « 230 s ». "" for
+     nothing, null when unreadable. One reading for the cup's panel (v9.31),
+     the entry's time field (v9.59) and the catalogue's add_cup. */
   function parseDuration(text) {
     const t = String(text === undefined || text === null ? "" : text).trim().toLowerCase();
     if (t === "") return "";
@@ -261,6 +266,10 @@ const TOOLS = (() => {
     const n = Number(m[1]);
     if (m[2] === "s") return n;
     if (m[2] === "min" || m[2] === "m") return n * 60;
+    if (m[1].length >= 3) {
+      const sec = n % 100;
+      return sec < 60 ? Math.floor(n / 100) * 60 + sec : null;
+    }
     return n < 10 ? n * 60 : n;
   }
 

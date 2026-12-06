@@ -490,7 +490,7 @@ Object.assign(I18N_FR, {
     pe_cup_none: { fr: "aucune" },
     pe_fig_water: { fr: "Eau, g" },
     pe_err_grind: { fr: "Mouture au format rotation.numéro.cran, par exemple 1.5.0" },
-    pe_err_time: { fr: "Un temps en minutes et secondes, par exemple 3:45" },
+    pe_err_time: { fr: "Un temps en minutes et secondes, par exemple 345 ou 3:45" },
     pe_err_number: { fr: "Un nombre, avec une virgule si besoin" },
     pe_err_range: { fr: "Entre {a} et {b}" },
     pe_tastes: { fr: "Goûts" },

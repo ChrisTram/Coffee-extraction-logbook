@@ -1271,9 +1271,11 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   UIx.writeDuration("f-total", 245);
   check("v9.59: writing a time shows it as m:ss, and it reads back in seconds",
     String(timeField.value) === "4:05" && UIx.readDuration("f-total") === 245, String(timeField.value));
-  const typed = ["3:50", "3 50", "3.50", "230", "4"].map(t => { timeField.value = t; return UIx.readDuration("f-total"); });
-  check("v9.59: « 3:50 », « 3 50 », « 3.50 » and « 230 » are the same time, a bare « 4 » is four minutes",
+  const typed = ["3:50", "3 50", "3.50", "350", "4"].map(t => { timeField.value = t; return UIx.readDuration("f-total"); });
+  check("v9.72: « 3:50 », « 3 50 », « 3.50 » and the three digits « 350 » are the same time, a bare « 4 » is four minutes",
     typed.join() === "230,230,230,230,240", typed.join());
+  timeField.value = "275";
+  check("v9.72: three digits that are no time are null, not 275 seconds", UIx.readDuration("f-total") === null);
   timeField.value = "trois";
   check("v9.59: what cannot be read is null, never « no time »", UIx.readDuration("f-total") === null);
   timeField.value = "3:50";

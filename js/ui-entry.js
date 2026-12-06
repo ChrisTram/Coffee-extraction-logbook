@@ -20,7 +20,8 @@
 
   /* A DURATION IS ONE FIELD, TYPED AS « 3:50 » (v9.59), stored in seconds.
      The same field and the same reading as the cup's panel
-     (TOOLS.parseDuration): « 3:50 », « 3 50 », « 3.50 » or « 230 ». Until v9.58
+     (TOOLS.parseDuration): « 3:50 », « 3 50 », « 3.50 » or, since v9.72, the
+     three digits alone, « 350 ». Until v9.58
      the entry had two wheels, minutes and seconds, over two number fields;
      Chris found the panel's single field far quicker. Storage does not change:
      the CSVs keep seconds, so there is nothing to migrate.
