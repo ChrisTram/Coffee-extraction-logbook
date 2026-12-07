@@ -45,7 +45,8 @@ const coffee = roast => ({ id: "c", roast });
   check("Tetsu 4:6: Philocoffea, 20 g / 300 g, 93 88 83 °C by roast",
     s("tetsu-devil").dose === 20 && s("tetsu-devil").water === 300 && /Philocoffea/.test(s("tetsu-devil").by) &&
     ["Claire", "Medium", "Foncée"].map(t => sourceTemperature("tetsu-devil", coffee(t))).join() === "93,88,83");
-  check("the Chronicler and its Sweet: 15 g / 240 g, 92 °C", ["chronicler", "sweet"].every(id => s(id).dose === 15 && s(id).water === 240 && s(id).temp === 92));
+  check("the Chronicler and its Sweet: 15 g / 240 g, no temperature, the source gives none", ["chronicler", "sweet"].every(id => s(id).dose === 15 && s(id).water === 240 &&
+    s(id).temp === null && ["Claire", "Medium", "Foncée"].every(t => sourceTemperature(id, coffee(t)) === "")));
   check("the Sherrycipe: no temperature, its source gives none", s("sherrycipe").temp === null && sourceTemperature("sherrycipe", coffee("Medium")) === "");
   check("the Tetsu Devil says its figures come from summaries", s("devil-switch").unchecked === true && s("devil-switch").water === 280);
   /* A source that differs from the original recipe must be CITED in it: its

@@ -528,8 +528,11 @@ function temperatureForCoffee(recipe, coffee) {
    origin; a recipe without one has no entry and the screens say « source non
    précisée ». Never fill a gap here by guessing.
    - Chronicler and its Sweet: Chris's source document, « 15 g / 240 g, ratio
-     1:16, 92 degrés » (DECISIONS.md, « La Chronicler porte 240 g »), 600 to
-     700 microns from the source (note).
+     1:16 » (DECISIONS.md, « La Chronicler porte 240 g »), 600 to 700 microns
+     from the source (note). NO temperature (v9.73): the 92 degrés of that
+     document is Chris's, the video (description, 26 February 2023) and the
+     blog post it links (coffeechronicler.com/hario-switch) give none, by
+     roast or otherwise. The recipe keeps 92 as Chris's own figure.
    - Better 1 Cup: James Hoffmann, November 2022, 15 g / 250 g, 95 to 100 °C.
    - One and Done: Lance Hedrick, 15 g / 225 g, 90 to 93 °C, 2:00 to 2:30.
    - Tetsu 4:6: « Sa version : 20 g, 300 g », Philocoffea's 93, 88, 83 °C.
@@ -543,8 +546,8 @@ function temperatureForCoffee(recipe, coffee) {
    tolerates, a temperature inside it is not a gap; `tempText`, `total` and
    `grind` are shown as written (French, translated by I18N.tr). */
 const RECIPE_SOURCES = {
-  "chronicler":    { by: "The Coffee Chronicler", dose: 15, water: 240, temp: 92, total: "2:45 à 3:15", grind: "600 à 700 µm" },
-  "sweet":         { by: "The Coffee Chronicler", dose: 15, water: 240, temp: 92, total: "2:45 à 3:15", grind: "600 à 700 µm" },
+  "chronicler":    { by: "The Coffee Chronicler", dose: 15, water: 240, temp: null, total: "2:45 à 3:15", grind: "600 à 700 µm" },
+  "sweet":         { by: "The Coffee Chronicler", dose: 15, water: 240, temp: null, total: "2:45 à 3:15", grind: "600 à 700 µm" },
   "hoffmann-1cup": { by: "James Hoffmann", dose: 15, water: 250, temp: 95, range: [95, 100], tempText: "95 à 100 °C", total: "2:45 à 3:15", grind: "medium fine" },
   "one-and-done":  { by: "Lance Hedrick", dose: 15, water: 225, temp: 92, range: [90, 93], tempText: "90 à 93 °C", total: "2:00 à 2:30" },
   "tetsu-devil":   { by: "Tetsu Kasuya, Philocoffea", dose: 20, water: 300, temp: 93, range: [83, 93], tempText: "93, 88 ou 83 °C", total: "3:30", grind: "medium coarse" },

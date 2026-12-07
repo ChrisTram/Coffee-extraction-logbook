@@ -3149,6 +3149,29 @@ entre dans une analyse, ce sera une décision, pas un oubli.
 La démonstration nomme Aquafina sur toutes ses tasses au chargement : ses dates
 sont rajeunies à chaque ouverture, la date de la passe ne les couvrirait plus.
 
+### v9.73 : la Chronicler n'a pas de température de source
+
+Chris, devant la colonne « Source » de la saisie : « les données de température
+recommandées doivent être selon les recommandations de la recette sur le type
+de grain [...] si t'as pas l'info plutôt rien mettre ».
+
+Vérifié le 7 décembre 2026 : la description de la vidéo (The Coffee Chronicler,
+26 février 2023) donne 20 g / 320 ml et les trois temps, aucune température ;
+l'article qu'elle cite (coffeechronicler.com/hario-switch) non plus, il dit
+seulement que la recette convient aux torréfactions claires nordiques. La
+transcription n'est pas lisible sans lecteur. Le 92 °C venait du document de
+départ de Chris, pas de l'auteur : il restait affiché comme « Source » pour
+tous les cafés, clairs ou foncés.
+
+`RECIPE_SOURCES` porte donc `temp: null` pour la Chronicler et sa Sweet, comme
+la Sherrycipe : la colonne « Source » dit « non donnée », « Essayer la source »
+ne touche plus la température, et une température ne compte plus jamais comme
+un écart à la source sur ces deux recettes. « Ta recette » garde 92, c'est le
+chiffre de Chris. Aucune table par torréfaction n'est inventée : seules les
+recettes dont l'auteur en publie une la portent (Tetsu 4:6, Better 1 Cup, One
+and Done, dans `TEMP_BY_ROAST`). La note de la recette n'est pas touchée, ce
+qui aurait demandé une étape de schéma pour une phrase.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
