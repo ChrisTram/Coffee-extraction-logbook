@@ -73,10 +73,10 @@
     const sel = $("#q-recipe");
     const v = sel.value;
     const groups = ["Brikka", "Switch"].map(m => {
-      const list = recipesForMethod(m);
+      const list = UI.byFamily(recipesForMethod(m));
       if (!list.length) return "";
       return '<optgroup label="' + m + '">' +
-        list.map(r => "<option>" + r.name + "</option>").join("") + "</optgroup>";
+        list.map(r => '<option value="' + UI.titleAttr(r.name) + '">' + UI.titleAttr(UI.recipeChoiceText(r)) + "</option>").join("") + "</optgroup>";
     }).join("");
     sel.innerHTML = groups;
     if (v && findRecipe(v)) sel.value = v;

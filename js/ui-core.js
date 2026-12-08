@@ -410,6 +410,42 @@ const UI = (() => {
   function findRecipe(nameKey) { return DATA.state.recipes.find(r => r.name === nameKey); }
   function recipeWithVariants() { return liveRecipes().find(r => r.has_variants); }
 
+  /* RECIPE FAMILIES (v9.76). The recipes of one family, same brewer (the
+     Costaud's Bloom and Immersion, the Chronicler and its Sweet, the classic
+     Brikka and its preheated water), are ONE recipe with options for Chris,
+     as the 4:6 is: one line in the entry's menu, one card in the Guide, one
+     row in the home's matrix. Each keeps its own sheet (steps, temperature,
+     source) and each cup the name of the one it was brewed with.
+     `live`: only the active ones, what a menu offers. No family, or a family
+     of one: []. */
+  function familyMembers(r, live) {
+    if (!r || !r.family) return [];
+    const list = (live ? liveRecipes() : DATA.state.recipes).filter(x => x.family === r.family && x.method === r.method);
+    return list.length > 1 ? list : [];
+  }
+  // The family's name: its shortest name without the "(…)" of the option.
+  function familyName(r) {
+    const members = familyMembers(r);
+    if (!members.length) return r ? r.name : "";
+    return members.map(x => x.name.replace(/\s*\([^()]*\)\s*$/, "")).sort((a, b) => a.length - b.length)[0];
+  }
+  // The option's word, "Bloom", "Sweet", "Eau préchauffée".
+  function familyOption(r) { return r ? I18N.tr(r.variant || r.name) : ""; }
+  // The name a cup's recipe counts under on the home: its family's.
+  function recipeGroupOf(name) { const r = findRecipe(name); return r ? familyName(r) : name; }
+  // A list of recipes with each family's together, at the place of its first.
+  function byFamily(list) {
+    const out = [];
+    list.forEach(r => {
+      if (out.includes(r)) return;
+      const members = familyMembers(r).filter(x => list.includes(x));
+      (members.length ? members : [r]).forEach(x => { if (!out.includes(x)) out.push(x); });
+    });
+    return out;
+  }
+  // In a menu with no pills (the quick entry, a coffee's recipe): « Le Costaud · Bloom ».
+  function recipeChoiceText(r) { return familyMembers(r, true).length ? familyName(r) + " · " + familyOption(r) : r.name; }
+
   // title attribute: the full value of a truncated cell, on hover.
   // Double quotes would break the attribute, so they are neutralised.
   // The shared escaping (TOOLS.escapeHtml), under its old name.
@@ -769,6 +805,7 @@ const UI = (() => {
     dayKey, extsWithCalcs, fmtShortDate, fmtDateTime, fmtDecimal, fmtHour, dayLabelOf, fmtDuration, fmtVND, icon,
     localNow, markRating, wireRating, isRatingEmpty, paintSlider, average, nav, normalizeScreen, forgetSignatures, setHtml, setText,
     recipeWithVariants, recipesForMethod, liveRecipes, renderCurrentScreen, fallbacks,
+    familyMembers, familyName, familyOption, recipeGroupOf, recipeChoiceText, byFamily,
     migrateLocalFallbacks, ifChanged, signatureTable, signatures,
     deleteExtractionWithUndo, toast, toastAction, findRecipe, oneAtATime, watchForUpdates,
   };

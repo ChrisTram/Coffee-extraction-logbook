@@ -114,8 +114,11 @@
   function fillRecipeSelect() {
     const sel = $("#f-recipe");
     const value = sel.value;
-    const list = recipesForMethod(entry.method);
-    sel.innerHTML = list.map(r => "<option>" + r.name + "</option>").join("");
+    /* v9.76: a family's recipes side by side, at the place of the first,
+       all under the family's name; syncFamilyOptions shows only one. */
+    const list = UI.byFamily(recipesForMethod(entry.method));
+    sel.innerHTML = list.map(r => '<option value="' + titleAttr(r.name) + '">' +
+      titleAttr(UI.familyMembers(r, true).length ? UI.familyName(r) : r.name) + "</option>").join("");
     if (list.some(r => r.name === value)) sel.value = value;
     else {
       /* Fall back to the FIRST recipe when none is marked as default, which is
@@ -126,6 +129,59 @@
       const fallback = list.find(r => r.isDefault) || list[0];
       if (fallback) sel.value = fallback.name;
     }
+    syncFamilyOptions();
+  }
+
+  /* ONE LINE PER FAMILY in the menu (v9.76): the chosen recipe's option,
+     or the family's first when another recipe is chosen; the others hidden.
+     The value stays the recipe's own name, so that everything that sets the
+     menu (a cup edited, a copy, a draft, the Guide's Brew) keeps working. */
+  function syncFamilyOptions() {
+    const sel = $("#f-recipe");
+    if (!sel) return;
+    const familyOf = o => { const r = findRecipe(o.value); return r && UI.familyMembers(r, true).length ? r.family + "|" + r.method : ""; };
+    const chosen = sel.options[sel.selectedIndex];
+    const taken = new Set(chosen && familyOf(chosen) ? [familyOf(chosen)] : []);
+    [...sel.options].forEach(o => {
+      const f = familyOf(o);
+      const shown = !f || o === chosen || !taken.has(f);
+      if (f) taken.add(f);
+      o.hidden = !shown;
+    });
+  }
+
+  /* THE FAMILY'S OPTIONS (v9.76): the Costaud's Bloom or Immersion, the
+     Chronicler's Classique or Sweet, as pills under the menu, the chosen
+     one's subtitle under them. Choosing one switches the recipe, and the
+     form follows as for any recipe. The classic Brikka has none: its
+     « eau préchauffée » box already is that switch (onPreheat). */
+  let familyHtml = "";
+  function updateFamilyField() {
+    const zone = $("#field-family");
+    syncFamilyOptions();
+    if (!zone) return;
+    const r = findRecipe($("#f-recipe").value);
+    const members = r && r.method === entry.method && !PREHEAT_FAMILIES.includes(r.family || "") ? UI.familyMembers(r, true) : [];
+    zone.hidden = !members.length;
+    if (!members.length) { if (familyHtml) { zone.innerHTML = ""; familyHtml = ""; } return; }
+    const esc = TOOLS.escapeHtml;
+    const html = '<span class="label">' + esc(I18N.t("family_field")) + "</span>" +
+      '<div class="vp-options" role="radiogroup" aria-label="' + titleAttr(I18N.t("family_field")) + '">' +
+      members.map(x => {
+        const on = x.name === r.name;
+        return '<button type="button" class="vp-opt' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-family-pick="' + titleAttr(x.name) + '">' +
+          "<b>" + esc(UI.familyOption(x)) + '</b><span class="vp-g">' + esc(x.temp ? x.temp + " °C" : I18N.tr(x.tempText || "")) + "</span></button>";
+      }).join("") + "</div>" +
+      (r.subtitle ? '<p class="vp-when">' + esc(I18N.tr(r.subtitle)) + "</p>" : "");
+    if (html !== familyHtml) { zone.innerHTML = html; familyHtml = html; }
+  }
+  function onFamilyPick(ev) {
+    const b = ev.target.closest && ev.target.closest("[data-family-pick]");
+    if (!b) return;
+    const sel = $("#f-recipe");
+    if (sel.value === b.dataset.familyPick) return;
+    sel.value = b.dataset.familyPick;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   function chooseMethod(m, keepRecipe) {
@@ -433,6 +489,7 @@
     }
     zone.innerHTML = msgs.map(m => '<div class="warning">' + m + "</div>").join("");
     updateBagAge();
+    updateFamilyField();
     updateVariantField();
     UI.updateEntryAside();
   }
@@ -980,6 +1037,7 @@
     ["input", "change"].forEach(ev => $("#f-date").addEventListener(ev, markDateTouched));
     $("#f-date").addEventListener("change", updateBagAge);
     $("#f-recipe").addEventListener("change", () => { prefillFromRecipe($("#f-recipe").value); updateWarnings(); });
+    $("#field-family").addEventListener("click", onFamilyPick);
     ["f-temp", "f-power"].forEach(id => $("#" + id).addEventListener("input", UI.updateTwins));
     ["f-grind", "f-temp", "f-power", "f-water", "f-dose"].forEach(id =>
       $("#" + id).addEventListener("input", updateDiagnosticCorrection));

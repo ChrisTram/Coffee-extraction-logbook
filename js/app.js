@@ -303,7 +303,7 @@
     const sel = $("#c-recipe");
     const v = sel.value;
     sel.innerHTML = '<option value="">' + I18N.t("none") + "</option>" +
-      liveRecipes().map(r => "<option>" + r.name + "</option>").join("");
+      UI.byFamily(liveRecipes()).map(r => '<option value="' + UI.titleAttr(r.name) + '">' + UI.titleAttr(UI.recipeChoiceText(r)) + "</option>").join("");
     if (v && findRecipe(v)) sel.value = v;
   }
 

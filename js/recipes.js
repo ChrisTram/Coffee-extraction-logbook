@@ -266,7 +266,8 @@ const STARTER_RECIPES = [
   /* Variant of the Chronicler: it shares its CARD in the Guide (family
      chronicler), but it is placed LAST in the list, at Chris's request:
      in the entry menu, it came before the recipes he actually
-     uses. */
+     uses. Since v9.76 the menu shows the family on one line (ui-entry.js,
+     syncFamilyOptions), its Sweet a pill under it. */
   {
     id: "sweet",
     name: "The Coffee Chronicler's Recipe (Sweet)",

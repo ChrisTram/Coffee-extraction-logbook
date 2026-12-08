@@ -531,6 +531,7 @@ Object.assign(I18N_FR, {
     rs_temp_none: { fr: "non donnée" },
     rs_temp_roasts_title: { fr: "Selon la torréfaction : {l}. Ton café : {r}." },
     rs_temp_span: { fr: "{a} à {b} °C" },
+    family_field: { fr: "Variante" },
     rs_temp_roasts_title_between: { fr: "Selon la torréfaction : {l}. Ton café est {r}, entre deux : il part de {v}." },
     rs_temp_roasts_title_any: { fr: "Selon la torréfaction : {l}. Choisis un café pour avoir son chiffre." },
     rs_try: { fr: "Essayer la source" },

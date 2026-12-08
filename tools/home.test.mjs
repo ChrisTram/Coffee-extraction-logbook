@@ -268,6 +268,26 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     vr[0].cells[0].avg === 7.5 && vr[0].cells[0].n === 2 && vr[0].cells[1].avg === 6 && vr[1].cells[1] === null &&
     vr[1].cells[0].best === true && vr[0].cells[0].best === false && vr[0].cells[1].best === false);
 
+  /* v9.76: a family of recipes is one row, split back by the recipe of each
+     cup, as the 4:6 by its options. */
+  UI.recipeGroupOf = n => n.replace(/\s*\([^()]*\)\s*$/, "");
+  const fc = [
+    { coffee_id: "a", recipe: "Le Costaud (Bloom)", score_10: 6 },
+    { coffee_id: "a", recipe: "Le Costaud (Immersion)", score_10: 8 },
+    { coffee_id: "a", recipe: "Le Costaud (Immersion)", score_10: 7 },
+    { coffee_id: "b", recipe: "Le Costaud (Bloom)", score_10: 9 },
+  ];
+  const fm = UI.recipeMatrix(fc, ["a", "b"], ["Le Costaud"]);
+  const fr = UI.variantRows(fc, ["a", "b"], "Le Costaud", undefined, true);
+  delete UI.recipeGroupOf;
+  check("a family's cups make ONE row of the matrix, under the family's name",
+    fm.length === 1 && fm[0].recipe === "Le Costaud" && fm[0].cells[0].n === 3 && fm[0].cells[1].n === 1, JSON.stringify(fm));
+  check("the family's row splits by the recipe of its cups, the most brewed first, the best of a coffee flagged",
+    fr.map(r => r.code + ":" + r.n).join() === "Le Costaud (Bloom):2,Le Costaud (Immersion):2" || fr.map(r => r.code + ":" + r.n).join() === "Le Costaud (Immersion):2,Le Costaud (Bloom):2",
+    JSON.stringify(fr.map(r => [r.code, r.n])));
+  check("a family's sub-row is flagged as such, its best cell found",
+    fr.every(r => r.family) && fr.find(r => r.code === "Le Costaud (Immersion)").cells[0].best === true && fr.find(r => r.code === "Le Costaud (Bloom)").cells[1].avg === 9);
+
   // A bag of 250 g opened ten days ago: three cups of 15 g, 205 g left, 5 g a day.
   const opened = before(now, 10);
   const bagCups = [3, 5, 9].map(k => ({ date_time: before(now, 10 - k) + "T08:00", grams: 15 }));

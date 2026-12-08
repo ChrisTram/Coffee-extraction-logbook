@@ -2030,6 +2030,9 @@ p.vp-when { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
 .field-variant { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--lines); border-radius: var(--radius-small); background: var(--panel-2); }
 .field-variant > .label { display: block; margin-bottom: 8px; }
 .field-variant .vp-group:last-of-type { margin-bottom: 10px; }
+/* A family has two options (v9.76): two columns, the subtitle of the chosen one under them. */
+.field-family .vp-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field-family + .field-variant { margin-top: 10px; }
 .pe-variant { margin: 10px 0 6px; }
 .vchip-mini { padding: 3px 6px; }
 .h-card-recipe + .vchip { margin-left: 6px; }

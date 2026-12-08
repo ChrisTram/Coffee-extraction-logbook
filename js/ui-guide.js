@@ -229,7 +229,8 @@
       (r.number ? '<span class="recipe-num">' + r.number + "</span>" : '<span class="recipe-num">' + r.method + "</span>") +
       badges + "</div>" +
       '<h3><button type="button" class="recipe-toggle" data-toggle="' + r.id + '" aria-expanded="' + isOpen + '" aria-controls="body-' + r.id + '">' +
-        '<span class="rb-name">' + r.name + "</span>" +
+        // v9.76: a family is one recipe, its name without the option's; the pills say which.
+        '<span class="rb-name">' + (group && group.length > 1 ? attr(UI.familyName(r)) : r.name) + "</span>" +
         '<span class="rb-summary">' + attr(summary) + "</span>" +
         '<span class="rb-rating">' + (rating ? rating : I18N.t("recipe_never_made")) + "</span>" +
       "</button></h3>" +

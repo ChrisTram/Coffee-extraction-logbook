@@ -1259,6 +1259,7 @@ const I18N_EN = {
     rs_temp_none: "not given",
     rs_temp_roasts_title: "By roast level: {l}. Your coffee: {r}.",
     rs_temp_span: "{a} to {b} °C",
+    family_field: "Variant",
     rs_temp_roasts_title_between: "By roast level: {l}. Your coffee is {r}, between two of them: it starts at {v}.",
     rs_temp_roasts_title_any: "By roast level: {l}. Pick a coffee to get its figure.",
     rs_try: "Try the source",

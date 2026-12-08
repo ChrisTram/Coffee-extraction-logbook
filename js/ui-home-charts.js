@@ -45,7 +45,9 @@
   const plural = n => (n > 1 ? "s" : "");
   const dayOf = dt => String(dt).slice(0, 10);
   const rated = e => e.score_10 !== "" && e.score_10 !== undefined && e.score_10 !== null && Number.isFinite(Number(e.score_10));
-  const recipeOf = e => e.recipe || e.method || "";
+  /* v9.76: a cup counts under its recipe's FAMILY, the Costaud's Bloom and
+     Immersion one row, one mark; variantRows splits the row back. */
+  const recipeOf = e => (e.recipe && UI.recipeGroupOf ? UI.recipeGroupOf(e.recipe) : e.recipe) || e.method || "";
 
   // ---------- The two codes (pure) ----------
 
@@ -221,14 +223,16 @@
      only those already used, the most brewed first. Same cells as the matrix,
      the best option of each coffee flagged when it has two to compare. A cup
      saved without options counts as the default, as the entry would have
-     brewed it. */
-  function variantRows(cups, coffees, recipe, measure) {
-    const codeOf = e => TETSU.clean(e.recipe_variant) || TETSU.DEFAULT;
+     brewed it.
+     `family` (v9.76): the row of a family of recipes, split by the recipe
+     each cup was brewed with; its code is that recipe's name. */
+  function variantRows(cups, coffees, recipe, measure, family) {
+    const codeOf = family ? e => e.recipe : e => TETSU.clean(e.recipe_variant) || TETSU.DEFAULT;
     const mine = cups.filter(e => rated(e) && recipeOf(e) === recipe && coffees.includes(e.coffee_id));
     const count = {};
     mine.forEach(e => { const k = codeOf(e); count[k] = (count[k] || 0) + 1; });
     const codes = Object.keys(count).sort((p, q) => count[q] - count[p] || p.localeCompare(q));
-    const rows = codes.map(code => ({ code, n: count[code], water: (mine.find(e => codeOf(e) === code && Number(e.water_g) > 0) || {}).water_g || 0,
+    const rows = codes.map(code => ({ code, family: !!family, n: count[code], water: (mine.find(e => codeOf(e) === code && Number(e.water_g) > 0) || {}).water_g || 0,
       cells: coffees.map(c => {
         const list = mine.filter(e => codeOf(e) === code && e.coffee_id === c);
         return list.length ? { avg: measured(list, measure), n: list.length, best: false } : null;
@@ -362,8 +366,9 @@
   // The accent, stronger with the score: pale at 5 and under, full from 9.
   const tint = m => Math.round(Math.max(0.1, Math.min(1, (m - 5) / 4)) * 62);
   // "sucré · corps plein", and the pours as small bars, to scale (as the chip of js/ui-guide.js).
-  const variantWords = code => (UI.variantLabel ? UI.variantLabel(code) : code);
+  const variantWords = (code, family) => (family ? (UI.familyOption ? UI.familyOption(UI.findRecipe(code)) || code : code) : UI.variantLabel ? UI.variantLabel(code) : code);
   function variantBars(v) {
+    if (v.family) return "";
     const { v40, v60 } = TETSU.parse(v.code);
     return '<span class="vchip-bars" aria-hidden="true">' + TETSU.pours(Number(v.water) > 0 ? Number(v.water) : 225, v40, v60)
       .map((p, i) => '<i class="' + (i < 2 ? "a" : "b") + '" style="flex:' + p + ' 1 0"></i>').join("") + "</span>";
@@ -492,20 +497,23 @@
       /* v9.55: the Tetsu 4:6 says its options, discreetly. One option used:
          its bars and its words under the recipe's name. Several: a thin row
          for each, under the recipe's own, its cells smaller. */
-      const variants = (UI.findRecipe(row.recipe) || {}).has_variants ? variantRows(cups, coffees, row.recipe, measure) : [];
+      // v9.76: a family's row splits by the recipe of its cups, as the 4:6 by its options.
+      const family = cups.some(e => e.recipe && e.recipe !== row.recipe && recipeOf(e) === row.recipe);
+      const variants = family ? variantRows(cups, coffees, row.recipe, measure, true)
+        : (UI.findRecipe(row.recipe) || {}).has_variants ? variantRows(cups, coffees, row.recipe, measure) : [];
       const only = variants.length === 1 ? variants[0] : null;
-      const head = '<span class="hm-row" role="rowheader" title="' + titleAttr(recipe + (only ? " · " + variantWords(only.code) : "")) + '">' + glyph(codes.shape(row.recipe)) +
+      const head = '<span class="hm-row" role="rowheader" title="' + titleAttr(recipe + (only ? " · " + variantWords(only.code, only.family) : "")) + '">' + glyph(codes.shape(row.recipe)) +
         (only ? '<span class="hm-name"><span>' + escapeHtml(recipe) + '</span><small class="hm-var">' + variantBars(only) +
-          "<span>" + escapeHtml(variantWords(only.code)) + "</span></small></span>" : "<span>" + escapeHtml(recipe) + "</span>") + "</span>";
+          "<span>" + escapeHtml(variantWords(only.code, only.family)) + "</span></small></span>" : "<span>" + escapeHtml(recipe) + "</span>") + "</span>";
       const cells = (list, extra) => list.map((c, i) => {
-        const name = coffeeName(coffees[i]), r = recipe + (extra ? ", " + variantWords(extra.code) : "");
+        const name = coffeeName(coffees[i]), r = recipe + (extra ? ", " + variantWords(extra.code, extra.family) : "");
         if (!c) return '<span class="hm-cell none' + (extra ? " hm-mini" : "") + '" role="cell" title="' + titleAttr(I18N.t("hc_cell_none", { c: name, r })) + '">·</span>';
         const tip = I18N.t(tipKey("hc_cell_title"), { c: name, r, m: fmtRating(c.avg), n: c.n, s: plural(c.n) });
         return '<button type="button" class="hm-cell' + (c.best ? " best" : "") + (extra ? " hm-mini" : "") + '" role="cell" style="--t:' + tint(c.avg) + '%" data-matrix-coffee="' + titleAttr(coffees[i]) +
           '" data-matrix-recipe="' + titleAttr(row.recipe) + '" title="' + titleAttr(tip) + '" aria-label="' + titleAttr(tip) + '"><b>' + fmtRating(c.avg) + "</b><small>" + c.n + "</small></button>";
       }).join("");
-      const subs = variants.length > 1 ? variants.map(v => '<span class="hm-row hm-sub" role="rowheader" title="' + titleAttr(recipe + " · " + variantWords(v.code) + " (" + TETSU.signature(v.water || 225, v.code) + " g)") + '">' +
-        variantBars(v) + "<span>" + escapeHtml(variantWords(v.code)) + "</span></span>" + cells(v.cells, v) + '<span class="hm-gap" aria-hidden="true"></span>').join("") : "";
+      const subs = variants.length > 1 ? variants.map(v => '<span class="hm-row hm-sub" role="rowheader" title="' + titleAttr(recipe + " · " + variantWords(v.code, v.family) + (v.family ? "" : " (" + TETSU.signature(v.water || 225, v.code) + " g)")) + '">' +
+        variantBars(v) + "<span>" + escapeHtml(variantWords(v.code, v.family)) + "</span></span>" + cells(v.cells, v) + '<span class="hm-gap" aria-hidden="true"></span>').join("") : "";
       const t = totals.rows[ri];
       return head + cells(row.cells, null) + total(t, ' data-matrix-recipe="' + titleAttr(row.recipe) + '"', totalTip(recipe, t)) + subs;
     }).join("");

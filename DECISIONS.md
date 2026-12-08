@@ -3224,6 +3224,40 @@ entamé (les vieux sachets d'avant la date d'ouverture) n'est jamais daté
 après coup, son stock repartirait plein. Seul l'ajout d'une tasse ouvre un
 sachet : modifier une tasse ne touche à rien.
 
+### v9.76 : une famille de recettes est une recette à options, à l'affichage
+
+Chris : « pour Costaud, Immersion et Bloom, fais-en deux variations dans la même
+recette (un peu comme les variations Tetsu), et pareil la Chronicler, la
+version Sweet en option. Pour simplifier. »
+
+FUSIONNER À L'AFFICHAGE, PAS DANS LES DONNÉES. Les options de la 4:6 ne
+changent que la répartition de l'eau : une colonne de la tasse suffisait
+(v9.53). Bloom et Immersion, Classique et Sweet changent tout le reste : étapes,
+température, temps, source. Les fondre en un seul enregistrement aurait demandé
+des étapes par option, une migration des tasses et de chaque réglage qui lit
+un nom de recette (températures par torréfaction, sources, matrice
+café-recette du Guide). Le champ `family` existait déjà et le Guide montrait
+déjà une carte par famille avec des pastilles. Chaque recette garde donc sa
+fiche, chaque tasse le nom de celle qu'elle a suivie, et seul l'affichage
+regroupe :
+
+- le menu de la saisie montre une ligne par famille, au nom de la famille
+  (« Le Costaud »), et des pastilles sous le menu pour l'option. Les options
+  cachées restent dans le menu : tout ce qui le règle par le nom (modifier une
+  tasse, refaire, brouillon, « Brasser » du Guide) marche sans changement ;
+- la carte du Guide prend le nom de la famille ;
+- la matrice recette par café de l'accueil compte une famille sur une ligne,
+  avec une sous-ligne par recette brassée, comme la 4:6 par option ; la forme
+  des points suit la famille ;
+- les menus sans pastilles (saisie rapide, recette conseillée d'un café)
+  écrivent « Le Costaud · Bloom ».
+
+Le nom de la famille est le plus court des noms sans leur « (…) » : aucun
+champ à remplir. La Brikka classique et son eau préchauffée sont une famille
+aussi : une seule ligne au menu, mais pas de pastilles, la case « eau
+préchauffée » fait déjà l'aiguillage (v7.95). Le journal et le panneau d'une
+tasse gardent le nom complet : ils disent ce qui a été brassé.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
