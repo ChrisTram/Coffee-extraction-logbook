@@ -3258,6 +3258,36 @@ aussi : une seule ligne au menu, mais pas de pastilles, la case « eau
 préchauffée » fait déjà l'aiguillage (v7.95). Le journal et le panneau d'une
 tasse gardent le nom complet : ils disent ce qui a été brassé.
 
+### v9.77 : deux recettes de compétiteurs, et la molette d'une recette quand sa source le demande
+
+Chris voulait des recettes qui exploitent le Switch, pas des recettes de V60.
+Une recherche des recettes publiées a gardé deux schémas absents du carnet :
+l'immersion d'abord puis la percolation (Emi Fukahori), et
+immersion, percolation, immersion (Ole Kristian Bøen). La double immersion de
+Ryan Wibawa (86 puis 92 °C) est écartée : deux températures, Chris n'en veut pas.
+Les chiffres d'Emi sont ceux de la page d'origine, lue par le navigateur de
+Chris (le site refuse les robots) : 93 °C et un bloom de 50 g, pas les 95 °C et
+45 g d'une note reprise ailleurs.
+
+À 15 G, COMME LES AUTRES. La règle de la v9.39 (chaque recette Switch sourcée à
+15 g sur le ratio de son auteur) s'applique aussi : Emi 215 g, Bøen 220 g.
+Garder les 16,5 g de Bøen aurait été réécrit par l'étape 25 des migrations sur
+un carnet neuf, et les repères de la balance n'auraient plus suivi.
+
+LA MOLETTE DE LA RECETTE. Depuis la v5 toutes les recettes portent 1.5.0 et la
+saisie prend la molette de Paramètres, sauf une recette hors de la plage du
+Switch (la Neo Brew). L'Emi demande environ 750 µm, dans la plage, mais trois
+numéros plus gros que 1.5.0 : la règle devient « une recette dont la molette
+n'est pas 1.5.0 impose la sienne ». Les autres gardent 1.5.0 et suivent donc
+toujours Paramètres.
+
+L'ÂGE D'UN SACHET. Chris : « osef date d'achat, c'est l'ouverture qui compte ».
+L'accueil comptait depuis `since`, qui retombe sur l'achat quand l'ouverture
+manque : le Gesha au placard s'affichait « ouvert il y a 3 j ». `bagStock`
+expose maintenant `opened` (la date d'ouverture seule) et `waiting` (ni date
+d'ouverture ni tasse) ; l'accueil et Mes cafés ne lisent que ces deux-là.
+`since` reste la borne du STOCK, où l'achat garde un sens.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

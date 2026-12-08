@@ -155,6 +155,7 @@
     }
     return {
       opened: it.day,
+      waiting: !!(stock && stock.waiting),
       roast: stock && stock.roastDate ? BAGS.daysBetween(stock.roastDate, t) : null,
       cups: g ? BAGS.cupsLeft(g.grams, g.dose) : null,
       pace: pace,
@@ -171,7 +172,7 @@
   function shelfOpenCard(it, i, stats, jar) {
     const c = it.coffee, f = openFacts(it, stats);
     const when = [
-      f.opened === null ? I18N.t("cf_opened_wait") : f.opened === 0 ? I18N.t("cf_opened_today") : I18N.t("cf_opened", { n: f.opened }),
+      f.waiting ? I18N.t("cf_opened_not_yet") : f.opened === null ? I18N.t("cf_opened_wait") : f.opened === 0 ? I18N.t("cf_opened_today") : I18N.t("cf_opened", { n: f.opened }),
       f.roast !== null && f.roast >= 0 ? I18N.t("cf_roasted", { n: f.roast }) : "",
     ].filter(Boolean).join(" · ");
     const fact = (label, value, cls) => '<div class="cf-fact' + (cls ? " " + cls : "") + '"><dt>' + escapeHtml(I18N.t(label)) + "</dt><dd>" + escapeHtml(value) + "</dd></div>";

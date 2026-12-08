@@ -159,9 +159,10 @@
     const s = c.row, t = c.trend, name = I18N.tr(s.coffee.name);
     const low = s.cups < 3, empty = s.leftover <= 0;
     const since = DATA.bagStock(s.coffee.id, UI.fallbacks.dose);
-    const days = since && since.since ? BAGS.daysBetween(since.since, TOOLS.localDateKey(new Date())) : null;
+    // v9.77: days since the OPENING only, never since the purchase.
+    const days = since && since.opened ? BAGS.daysBetween(since.opened, TOOLS.localDateKey(new Date())) : null;
     const cupsLeft = empty ? I18N.t("stock_chip_empty") : I18N.t("cf_fact_cups", { n: s.cups, s: s.cups > 1 ? "s" : "" });
-    const opened = empty ? "" : days === 0 ? I18N.t("cf_opened_today") : days > 0 ? I18N.t("cf_opened", { n: days }) : "";
+    const opened = empty ? "" : since && since.waiting ? I18N.t("cf_opened_not_yet") : days === 0 ? I18N.t("cf_opened_today") : days > 0 ? I18N.t("cf_opened", { n: days }) : "";
     const aria = I18N.t(empty ? "stock_chip_empty_title" : "stock_chip_title", { c: name, g: Math.round(s.leftover), n: s.cups, s: s.cups > 1 ? "s" : "" }) +
       (t.avg !== null ? " " + I18N.t("ho_avg_aria", { m: fmtRating(t.avg), n: t.n, s: t.n > 1 ? "s" : "" }) : "");
     const facts = [];

@@ -353,8 +353,11 @@
   }
 
   /* A recipe whose grind is ON PURPOSE outside its machine's range (the Neo
-     Brew, extra coarse) carries its setting: entry keeps it and does not warn. */
-  const wantedDial = r => !!r && !!GRIND.parseDial(r.dial) && !GRIND.checkRange(r.method, r.dial).ok;
+     Brew, extra coarse) carries its setting: entry keeps it and does not warn.
+     v9.77: so does one that is not on the single dial, 1.5.0 (the Emi
+     Fukahori, 1.8.0): its source asks for it. The others take the setting of
+     Paramètres. */
+  const wantedDial = r => !!r && !!GRIND.parseDial(r.dial) && (!GRIND.checkRange(r.method, r.dial).ok || r.dial !== UI.FACTORY_DIAL);
   function prefillFromRecipe(recipeName) {
     const r = findRecipe(recipeName);
     if (!r) return;

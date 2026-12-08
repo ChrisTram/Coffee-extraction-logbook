@@ -165,6 +165,11 @@ check("a repurchase starts again from the full size", stock.remaining === 340, S
 check("freshness follows the new bag", stock.roastDate === "2026-08-05", stock.roastDate);
 check("current bag = the last one bought", DATA.currentBag("c1").id === "a2");
 check("two bags counted", stock.bags === 2, String(stock.bags));
+// v9.77: no opening date, no cup from it: the bag waits, its `since` is a purchase.
+check("a bag with no opening date and no cup waits in the cupboard", stock.waiting === true);
+DATA.state.extractions.push({ id: "e4", coffee_id: "c1", date_time: "2026-07-10T09:00", dose_g: 15 });
+check("a first cup from it: it no longer waits", DATA.bagStock("c1", 15).waiting === false);
+DATA.state.extractions.pop();
 
 DATA.state.coffees.push({ id: "c9", name: "Sans format", bag_size_g: "", active: 1 });
 check("no size, no stock badge", DATA.bagStock("c9", 15) === null);
@@ -831,7 +836,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   const neo = DATA.state.recipes.find(r => r.id === "neo-brew");
   check("on a new logbook, the Neo Brew keeps its extra coarse dial", neo && neo.dial === "2.8.0", neo && neo.dial);
   check("and the other recipes stay at 1.5.0",
-    DATA.state.recipes.filter(r => r.id !== "neo-brew").every(r => r.dial === "1.5.0"));
+    DATA.state.recipes.filter(r => r.id !== "neo-brew" && r.id !== "emi-fukahori").every(r => r.dial === "1.5.0"));
+  const emi = DATA.state.recipes.find(r => r.id === "emi-fukahori");
+  check("on a new logbook, the Emi Fukahori keeps its 1.8.0 (v9.77)", emi && emi.dial === "1.8.0", emi && emi.dial);
 
   // No more per-device flags in the data layer.
   const data = SOURCE_DATA;
@@ -1501,7 +1508,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("the prefill reads the grinder setting, not the recipe dial",
     app.includes('$("#f-grind").value = currentCoffeeGround() ? "" : wantedDial(r) ? r.dial : fallbacks.dial;'));
   check("and only a recipe outside its machine's range imposes its dial",
-    app.includes("!GRIND.checkRange(r.method, r.dial).ok"));
+    app.includes("!GRIND.checkRange(r.method, r.dial).ok") && app.includes("r.dial !== UI.FACTORY_DIAL"));
   check("the factory setting is the compromise of both machines",
     app.includes('FACTORY_DIAL = "1.5.0"'));
 }
@@ -1545,10 +1552,13 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
      the Switch range. Every other recipe carries 1.5.0, and the exception must
      really go out of range, otherwise it would have no reason to exist. */
   const exceptions = STARTER_RECIPES.filter(r => r.dial !== "1.5.0");
-  check("all seeded recipes carry 1.5.0, except the Neo Brew",
-    exceptions.map(r => r.id).join() === "neo-brew", exceptions.map(r => r.id + " " + r.dial).join(", "));
+  check("all seeded recipes carry 1.5.0, except the Neo Brew and the Emi Fukahori",
+    exceptions.map(r => r.id).join() === "neo-brew,emi-fukahori", exceptions.map(r => r.id + " " + r.dial).join(", "));
   check("and the Neo Brew really goes out of the Switch range",
-    exceptions.every(r => GRIND.parseDial(r.dial).clicks > GRIND.METHODS.find(m => m.id === "switch").maxC));
+    GRIND.parseDial("2.8.0").clicks > GRIND.METHODS.find(m => m.id === "switch").maxC && STARTER_RECIPES.find(r => r.id === "neo-brew").dial === "2.8.0");
+  // v9.77: the Emi Fukahori asks for about 750 µm, 25 Comandante clicks: 1.8.0 is 749.
+  check("the Emi Fukahori carries the dial of its source, 1.8.0, about 750 µm",
+    Math.round(GRIND.parseDial(STARTER_RECIPES.find(r => r.id === "emi-fukahori").dial).microns) === 749);
 
   // Changing the seed is never enough: STORED recipes must follow.
   const data = SOURCE_DATA;
@@ -1621,7 +1631,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   /* The guide sentence must follow the data. We reread it and compare, instead of
      freezing both sides: otherwise merging two recipes leaves a guide that lies,
      and that is the kind of gap nobody is going to check. */
-  const WORDS = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
+  const WORDS = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize", "Quatorze", "Quinze"];
   const announced = WORDS[brikkaCount] + " recettes Brikka et " + WORDS[switchCount].toLowerCase() + " recettes Switch.";
   check("the guide announces the right number of recipes",
     html.includes(announced), "expected: " + announced);

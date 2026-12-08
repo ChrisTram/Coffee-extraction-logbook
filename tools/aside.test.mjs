@@ -63,7 +63,7 @@ const coffee = roast => ({ id: "c", roast });
   /* A source that differs from the original recipe must be CITED in it: its
      note carries « Sa version : 20 g, 300 g » (or the figures of the source). */
   const cited = ids.filter(id => { const r = seed(id), x = s(id); return x.dose !== r.dose || x.water !== r.water; })
-    .every(id => { const note = seed(id).note; return note.includes(s(id).dose + " g") && note.includes(s(id).water + " g") && /Source|Sa version/.test(note); });
+    .every(id => { const note = seed(id).note; const g = n => String(n).replace(".", ",") + " g"; /* French decimals, 16,5 g (v9.77) */ return note.includes(g(s(id).dose)) && note.includes(g(s(id).water)) && /Source|Sa version/.test(note); });
   check("a source that leaves the original recipe is cited in its note", cited);
   check("a source that matches the original recipe matches it figure for figure",
     ids.filter(id => ["chronicler", "sweet", "hoffmann-1cup", "one-and-done", "sherrycipe"].includes(id))

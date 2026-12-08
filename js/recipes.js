@@ -366,6 +366,69 @@ const STARTER_RECIPES = [
     video: "https://www.youtube.com/watch?v=gC8K40kZ_6E",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
+  /* EMI FUKAHORI (v9.77). The recipe of every MAME shop in Switzerland, by the
+     2018 World Brewers Cup champion, read on its page by Chris's browser
+     (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor): 14 g,
+     200 g at 93 °C, 25 clicks on a Comandante; bloom 50 g valve closed,
+     open after 30 s, then 150 g in one continuous pour to the centre, end of
+     pouring 1:10, 2:20 in all. The order no other recipe here has: immersion
+     FIRST, percolation after. Scaled to 15 g on its ratio: 215 g, bloom 55 g.
+     Its dial, 1.8.0, is the second one not to be 1.5.0: 25 Comandante
+     clicks are about 750 µm, and 1.8.0 is 749 (ui-entry.js, wantedDial). */
+  {
+    id: "emi-fukahori",
+    name: "Emi Fukahori (MAME)",
+    number: "Recette 11",
+    method: "Switch",
+    family: "",
+    variant: "",
+    subtitle: "Bloom en immersion vanne fermée, puis un seul long versement vanne ouverte : l'inverse de la Chronicler",
+    dose: 15, water: 215, temp: 93, tempText: "93 °C",
+    dial: "1.8.0",
+    ratioText: "ratio 1:14,3, environ 185 ml en tasse",
+    totalText: "total environ 2:20",
+    milk: false,
+    steps: [
+      { t: 0,  text: "Bloom : verser 55 g, vanne FERMÉE." },
+      { t: 30, text: "OUVRIR la vanne, puis verser le reste en un seul filet continu, au centre du lit, jusqu'à 215 g vers 1:10." },
+      { t: 70, text: "Laisser s'écouler, fin vers 2:20." },
+    ],
+    bestFor: "La source ne dit pas pour quels cafés : c'est la recette de tous les cafés MAME, simple et tolérante. Le bloom vanne fermée mouille tout le lit d'un coup, sans poche sèche ; la percolation qui suit donne la clarté. Mon idée : les lavés et les mediums, et les clairs que je veux nets sans les forcer.",
+    pairedCoffees: ["Là Việt Balanced", "Ethiopia Gesha Jibabu Gori"],
+    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5 (749 µm), trois numéros plus gros que ma molette habituelle. Plus long que 2:30 : un numéro plus gros ; fini avant 2:00 : un numéro plus fin.",
+    isDefault: false, advanced: false, has_variants: false, active: 1,
+  },
+  /* OLE KRISTIAN BØEN (v9.77). His World Brewers Cup 2021 recipe, published
+     by HARIO Europe (hario-europe.com/blogs/hario-community/
+     ole-kristian-boens-switch-recipe): 16.5 g, 240 g at 96 °C, medium-fine;
+     bloom 50 g closed 40 s, open and pour 100 g in the centre at once, close
+     at 1:30 and pour 90 g in circles, open at 2:10, 3:00 to 3:15 in all.
+     Brought to 15 g on its ratio, as every sourced Switch recipe (v9.39):
+     220 g, bloom 45 g, 135 g at the end of the open pour. */
+  {
+    id: "boen-switch",
+    name: "Ole Kristian Bøen",
+    number: "Recette 12",
+    method: "Switch",
+    family: "",
+    variant: "",
+    subtitle: "Immersion, percolation, puis immersion encore : une recette de concours pour tirer tout d'un café clair",
+    dose: 15, water: 220, temp: 96, tempText: "96 °C",
+    dial: "1.5.0",
+    ratioText: "ratio 1:14,7, environ 190 ml en tasse",
+    totalText: "total 3:00 à 3:15",
+    milk: false,
+    steps: [
+      { t: 0,   text: "Bloom : verser 45 g, vanne FERMÉE. Attendre 40 secondes." },
+      { t: 40,  text: "OUVRIR la vanne et verser tout de suite au centre, jusqu'à 135 g." },
+      { t: 90,  text: "FERMER la vanne, verser en cercles jusqu'à 220 g." },
+      { t: 130, text: "Ouvrir, laisser s'écouler, fin vers 3:00 à 3:15." },
+    ],
+    bestFor: "Les torréfactions claires et les cafés d'exception que je veux exploiter à fond : il l'a brassée au championnat du monde avec un Geisha naturel de la Hacienda La Esmeralda. C'est le début d'une Emi Fukahori suivi de la fin d'une Chronicler : la seconde immersion ajoute du sucre et du corps. 96 °C et une mouture medium-fine extraient beaucoup : sur un medium ou un foncé, gare à l'amertume.",
+    pairedCoffees: ["Ethiopia Gesha Jibabu Gori"],
+    note: "Source : Ole Kristian Bøen, champion de Norvège des Brewers Cup 2020, recette de son Championnat du monde 2021 à Milan, publiée par HARIO Europe (hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe). Sa version : 16,5 g, 240 g à 96 °C, mouture medium-fine, Switch 02 en verre. Mise à 15 g en gardant son ratio : 220 g, bloom 45 g, 135 g à la fin du versement vanne ouverte. La page ne donne pas l'instant exact de l'ouverture : juste après les 40 secondes du bloom. Medium-fine : laissée à 1.5.0 ; plus long que 3:30, un numéro plus gros.",
+    isDefault: false, advanced: false, has_variants: false, active: 1,
+  },
 ];
 
 // Old recipe names: automatic migration of the history.
@@ -562,6 +625,8 @@ function temperatureForCoffee(recipe, coffee) {
    - Neo Brew: Tetsu Kasuya, May 2026, 20 g / 300 g, 95 or 96 °C.
    - Tetsu Devil: Tetsu Kasuya, February 2023, 20 g / 280 g, 90 then 70 °C,
      figures from the summaries, not checked in the video (`unchecked`).
+   - Emi Fukahori: MAME, 14 g / 200 g at 93 °C (v9.77).
+   - Ole Kristian Bøen: HARIO Europe, 16.5 g / 240 g at 96 °C (v9.77).
    Brikka (all three) and Le Costaud (both): Chris's own, no author.
    `temp` is what « Essayer la source » writes in the form (the roast table
    above wins when the coffee's roast is known); `range` is what the source
@@ -576,6 +641,8 @@ const RECIPE_SOURCES = {
   "sherrycipe":    { by: "Shih Yuan Hsu", dose: 15, water: 225, temp: null, grind: "800 à 1000 µm" },
   "neo-brew":      { by: "Tetsu Kasuya", dose: 20, water: 300, temp: 96, range: [95, 96], tempText: "95 à 96 °C", grind: "extra gros" },
   "devil-switch":  { by: "Tetsu Kasuya", dose: 20, water: 280, temp: 90, tempText: "90 puis 70 °C", grind: "gros", unchecked: true },
+  "emi-fukahori":  { by: "Emi Fukahori, MAME", dose: 14, water: 200, temp: 93, tempText: "93 °C", total: "2:20", grind: "environ 750 µm" },
+  "boen-switch":   { by: "Ole Kristian Bøen", dose: 16.5, water: 240, temp: 96, tempText: "96 °C", total: "3:00 à 3:15", grind: "medium fine" },
 };
 
 // The source of a recipe (or of its id), null when none is written.

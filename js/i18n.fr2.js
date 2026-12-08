@@ -560,6 +560,7 @@ Object.assign(I18N_FR, {
     cf_opened: { fr: "ouvert il y a {n} j" },
     cf_opened_today: { fr: "ouvert aujourd'hui" },
     cf_opened_wait: { fr: "date d'ouverture inconnue" },
+    cf_opened_not_yet: { fr: "pas encore ouvert" },
     cf_roasted: { fr: "torréfié il y a {n} j" },
     cf_avg_n: { fr: "sur {n} tasse{s}" },
     cf_avg_none: { fr: "pas encore notée" },

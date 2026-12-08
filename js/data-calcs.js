@@ -76,6 +76,12 @@ const DATA_CALCS = (() => {
         consumed: Math.round(used * 10) / 10,
         remaining: Math.round(remaining * 10) / 10,
         since: since,
+        /* v9.77: the bag waits in the cupboard: no opening date and no cup from
+           it yet. Its `since` is then the PURCHASE, not an opening: nothing
+           may say « ouvert il y a 3 j ». */
+        waiting: !!bag && !bag.opened_date && !manualCount && used === 0,
+        // The opening alone dates a bag on screen; the purchase never does (Chris).
+        opened: bag ? bag.opened_date || "" : "",
         roastDate: bag ? bag.roast_date : (coffee ? coffee.roast_date : ""),
         bags: state.purchases.filter(a => a.coffee_id === coffeeId).length,
         // When the manual count was made, empty if the stock comes from the calculation alone.

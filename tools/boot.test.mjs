@@ -460,8 +460,9 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   // setting: he does not recount clicks every time he switches machines, so
   // a per recipe target described a gesture he never makes.
   // Only intended exception, the Neo Brew (v8.63): its extra coarse grind is the recipe.
-  check("every recipe carries the same grinder setting as the grinder, except the Neo Brew",
-    api.DATA.state.recipes.every(r => r.dial === "1.5.0" || r.id === "neo-brew"),
+  // v9.77: and the Emi Fukahori, whose source asks for about 750 µm (1.8.0).
+  check("every recipe carries the same grinder setting as the grinder, except the Neo Brew and the Emi Fukahori",
+    api.DATA.state.recipes.every(r => r.dial === "1.5.0" || r.id === "neo-brew" || r.id === "emi-fukahori"),
     [...new Set(api.DATA.state.recipes.map(r => r.dial))].join(", "));
   check("1.5.0 stays valid on both machines",
     api.GRIND.checkRange("Brikka", "1.5.0").ok && api.GRIND.checkRange("Switch", "1.5.0").ok);
