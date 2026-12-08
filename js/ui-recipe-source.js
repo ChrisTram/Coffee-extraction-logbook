@@ -72,8 +72,9 @@
   function sourceTempLabel(r, coffee) {
     const s = recipeSource(r);
     if (!s) return "";
-    const table = TEMP_BY_ROAST[r.id];
-    if (coffee && table && table[coffee.roast]) return degrees(table[coffee.roast]);
+    const t = coffee ? roastTemperature(TEMP_BY_ROAST[r.id], coffee.roast) : null;
+    // An in-between roast: the span of its two neighbours, no author gives more.
+    if (t) return t.between ? I18N.t("rs_temp_span", { a: fmtDecimal(t.lo, 1), b: fmtDecimal(t.hi, 1) }) : degrees(t.value);
     if (s.tempText) return I18N.tr(s.tempText);
     return has(s.temp) ? degrees(s.temp) : I18N.t("rs_temp_none");
   }
@@ -87,12 +88,15 @@
     if (!table) return null;
     const keys = Object.keys(table);
     const name = k => I18N.tr(k).toLowerCase();
-    const current = coffee && table[coffee.roast] ? coffee.roast : "";
+    const t = coffee ? roastTemperature(table, coffee.roast) : null;
+    // This coffee's level, or both neighbours of an in-between one.
+    const on = t ? (t.between || [coffee.roast]) : [];
     const list = keys.map(k => name(k) + " " + degrees(table[k])).join(", ");
     return {
       html: '<span class="rs-roasts">' + keys.map(k =>
-        '<span class="rs-roast' + (k === current ? " rs-roast-on" : "") + '">' + esc(name(k)) + " " + esc(fmtDecimal(table[k], 1)) + "</span>").join("") + "</span>",
-      title: current ? I18N.t("rs_temp_roasts_title", { l: list, r: name(current) }) : I18N.t("rs_temp_roasts_title_any", { l: list }),
+        '<span class="rs-roast' + (on.includes(k) ? " rs-roast-on" : "") + '">' + esc(name(k)) + " " + esc(fmtDecimal(table[k], 1)) + "</span>").join("") + "</span>",
+      title: t ? I18N.t(t.between ? "rs_temp_roasts_title_between" : "rs_temp_roasts_title", { l: list, r: name(coffee.roast), v: degrees(t.value) })
+        : I18N.t("rs_temp_roasts_title_any", { l: list }),
     };
   }
   const volume = (r, d, w) => (r.method === "Switch" && has(d) && has(w) ? UI.estimatedVolume(Number(d), Number(w)) : 0);

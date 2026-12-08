@@ -3184,6 +3184,46 @@ café en gras : elle se lit sans voler la vedette au chiffre retenu. Le survol
 (`title` de la case) ajoute la phrase complète. Les chiffres viennent de
 `TEMP_BY_ROAST`, la même table que la saisie : jamais de deuxième source à tenir.
 
+### v9.75 : cinq torréfactions, et la première tasse ouvre le sachet
+
+Chris, à propos du Gesha Jibabu Gori vendu « medium light » : « j'ai dit medium
+light, donc faut ajouter la possibilité d'avoir ce genre de settings ».
+
+CINQ NIVEAUX, PAS UN CHAMP LIBRE. `ROAST_LEVELS` (recipes.js) : Claire, Medium
+claire, Medium, Medium foncée, Foncée, au féminin comme les trois d'avant
+(« torréfaction claire »). Une liste fermée garde la température, les badges et
+le tableau recette par café calculables ; « medium light » et « medium dark »
+sont les deux mots que les torréfacteurs écrivent réellement. Le connecteur
+tient la même liste, un test vérifie qu'elles restent égales.
+
+AUCUN CHIFFRE INVENTÉ. Aucun auteur ne donne de température pour un niveau
+intermédiaire. `roastTemperature` lit les deux voisins : la colonne « Source »
+dit l'écart (« 88 à 93 °C »), sans prétendre à un chiffre d'auteur, et une
+température dans cet écart (à un degré près) n'est pas un écart à la source. La
+tasse doit pourtant partir d'un nombre : le milieu arrondi, dit tel quel au
+survol (« entre deux : il part de 91 °C »).
+
+LE TABLEAU RECETTE PAR CAFÉ n'a que trois colonnes : un medium claire va avec
+les clairs (eau plus chaude, c'est ce que notre recherche prévoyait pour ce
+Gesha : One and Done, 93 à 94 °C), un medium foncé avec les foncés.
+L'avertissement « foncée au Switch » ne vise que le vrai foncé : un medium
+foncé se brasse très bien au Switch.
+
+LES CAFÉS DU CARNET : seul le Gesha change. Aucune autre fiche ni aucune note de
+recherche ne dit « medium light » ou « medium dark » pour un café déjà au
+carnet ; ils restent où ils sont plutôt que d'être déplacés au jugé.
+
+LA PREMIÈRE TASSE OUVRE LE SACHET. Chris : « il sera considéré ouvert auto dès le
+premier café ? ». Non jusqu'ici : un sachet saisi sans date d'ouverture restait
+« pas encore ouvert », et son jour de sachet manquait. `TOOLS.bagsOpenedByCup`,
+lu par l'app (`addExtraction`) et par le connecteur (`add_cup`), date le sachet
+du jour de la tasse quand c'est lui que le stock lit pour ce jour-là. Deux
+garde-fous : un sachet ouvert passe toujours devant, donc un sachet acheté
+d'avance attend que l'ancien soit fini ; et un sachet sans date mais déjà
+entamé (les vieux sachets d'avant la date d'ouverture) n'est jamais daté
+après coup, son stock repartirait plein. Seul l'ajout d'une tasse ouvre un
+sachet : modifier une tasse ne touche à rien.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

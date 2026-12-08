@@ -500,12 +500,32 @@ const TETSU = {
 /* TEMPERATURE BY THE COFFEE'S ROAST LEVEL (v9.00). Only for recipes whose
    source gives a value per roast level; the others keep their single
    figure. Key: the roast level on the coffee sheet (Claire, Medium,
-   Foncée).
+   Foncée); the two in-between levels read their neighbours (roastTemperature).
    - Tetsu 4:6: Philocoffea, Tetsu's cafe, gives 93, 88 and 83 °C.
    - Better 1 Cup: Hoffmann, 95 to 100 depending on the roast, 90 to 92 for a dark one.
    - One and Done: Hedrick, 90 to 93 for a light or a medium, under 90 beyond.
    The table only applies if the recipe's temperature is still the original
    one: a figure edited by hand in "Gérer les recettes" wins. */
+/* THE ROAST LEVELS (v9.75, Chris: « j'ai dit medium light, donc faut ajouter
+   la possibilité d'avoir ce genre de settings »). Five, from the lightest: the
+   three the authors write for, and the two in between that roasters sell
+   (« medium light », « medium dark »). An in-between level reads its two
+   neighbours: no author gives a figure for it, so the source says the span
+   between them, and a cup starts at its middle, rounded. */
+const ROAST_LEVELS = ["Claire", "Medium claire", "Medium", "Medium foncée", "Foncée"];
+const ROAST_BETWEEN = { "Medium claire": ["Claire", "Medium"], "Medium foncée": ["Medium", "Foncée"] };
+
+/* A roast table read for a roast level: { value, lo, hi, between } (between
+   names the two neighbours), or null when the level is not in it. */
+function roastTemperature(table, roast) {
+  if (!table || !roast) return null;
+  if (table[roast] !== undefined) return { value: table[roast], lo: table[roast], hi: table[roast], between: null };
+  const pair = ROAST_BETWEEN[roast];
+  if (!pair || table[pair[0]] === undefined || table[pair[1]] === undefined) return null;
+  const a = table[pair[0]], b = table[pair[1]];
+  return { value: Math.round((a + b) / 2), lo: Math.min(a, b), hi: Math.max(a, b), between: pair };
+}
+
 const TEMP_BY_ROAST = {
   "tetsu-devil":   { "Claire": 93, "Medium": 88, "Foncée": 83 },
   "hoffmann-1cup": { "Claire": 98, "Medium": 95, "Foncée": 91 },
@@ -517,7 +537,8 @@ function temperatureForCoffee(recipe, coffee) {
   const table = TEMP_BY_ROAST[recipe.id];
   const original = STARTER_RECIPES.find(d => d.id === recipe.id);
   if (!table || !original || Number(recipe.temp) !== Number(original.temp)) return recipe.temp;
-  return (coffee && table[coffee.roast]) || recipe.temp;
+  const t = coffee ? roastTemperature(table, coffee.roast) : null;
+  return t ? t.value : recipe.temp;
 }
 
 /* WHAT THE AUTHOR RECOMMENDS (v9.29). The recipe as stored is Chris's: he
@@ -576,7 +597,8 @@ function sourceTemperature(recipe, coffee) {
   if (!s || s.temp === null || s.temp === undefined) return "";
   const id = typeof recipe === "object" ? recipe.id : recipe;
   const table = TEMP_BY_ROAST[id];
-  return (coffee && table && table[coffee.roast]) || s.temp;
+  const t = coffee ? roastTemperature(table, coffee.roast) : null;
+  return t ? t.value : s.temp;
 }
 
 /* WHERE CHRIS'S VALUES LEAVE THE SOURCE. `mine` is {dose, water, temp}: the
@@ -598,7 +620,8 @@ function sourceGaps(recipe, mine, coffee) {
   const st = sourceTemperature(recipe, coffee);
   if (temp !== null && st !== "") {
     const table = TEMP_BY_ROAST[typeof recipe === "object" ? recipe.id : recipe];
-    const [lo, hi] = coffee && table && table[coffee.roast] ? [st - 1, st + 1] : s.range || [st, st];
+    const t = coffee ? roastTemperature(table, coffee.roast) : null;
+    const [lo, hi] = t ? [t.lo - 1, t.hi + 1] : s.range || [st, st];
     out.temp = temp < lo || temp > hi;
   }
   out.any = out.dose || out.water || out.ratio || out.temp;
@@ -968,7 +991,11 @@ function coffeeProfile(coffee) {
     : /natur|tự nhiên/.test(p) ? "natural"
     : /honey|mật ong/.test(p) ? "honey"
     : /lav|wash|ướt/.test(p) ? "lave" : null;
-  const column = /fonc|dark|đậm/.test(t) ? "fonce"
+  /* The in-between levels (v9.75) go to the column a roaster brews them in:
+     a medium light like a light one (hotter water), a medium dark
+     like a dark one. */
+  const column = /medium (claire|light)|medium-light/.test(t) ? "clair"
+    : /fonc|dark|đậm/.test(t) ? "fonce"
     : /medium|vừa/.test(t) ? "medium"
     : /clair|light|sáng/.test(t) ? "clair" : null;
   return { row: row, column: column };
@@ -1035,7 +1062,7 @@ function combinationWarnings(coffee, method, recipeName, recipes) {
       msgs.push(I18N.t("warn_brikka_profile"));
     } else if (coffeeProcess.includes("wet hulled") || coffeeProcess.includes("giling basah")) {
       msgs.push(I18N.t("warn_wet_hulled"));
-    } else if ((coffee.roast || "").toLowerCase().includes("fonc")) {
+    } else if (/fonc/.test((coffee.roast || "").toLowerCase()) && !/medium/.test((coffee.roast || "").toLowerCase())) {
       msgs.push(I18N.t("warn_dark_roast"));
     }
   }

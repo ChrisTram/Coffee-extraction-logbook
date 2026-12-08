@@ -203,7 +203,8 @@
      apart (blend, ground, not all coffee, reference). A pill's tooltip says
      the field as it was typed. `max` keeps the first ones only. */
   const SPECIES_NAMES = { arabica: "Arabica", robusta: "Robusta", liberica: "Liberica", excelsa: "Excelsa" };
-  const ROAST_DOTS = { light: 1, medium: 2, dark: 3 };
+  // Five dots since v9.75, one per roast level, the in-between ones included.
+  const ROAST_DOTS = { light: 1, medium_light: 2, medium: 3, medium_dark: 4, dark: 5 };
   // A badge word is a key built from the badge: cb_process_washed, cb_kind_roast.
   const badgeWord = name => { const key = "cb_" + name; return I18N.t(key); };
   function badgeWords(b) {
@@ -219,7 +220,7 @@
     return '<span class="cb-row">' + list.map(b => {
       const words = badgeWords(b);
       const tip = typed[b.kind] ? badgeWord("kind_" + b.kind) + " : " + String(typed[b.kind]).trim() : words;
-      const dots = b.kind === "roast" && ROAST_DOTS[b.key] ? '<span class="cb-dots" aria-hidden="true">' + [1, 2, 3].map(i => "<i" + (i <= ROAST_DOTS[b.key] ? ' class="on"' : "") + "></i>").join("") + "</span>" : "";
+      const dots = b.kind === "roast" && ROAST_DOTS[b.key] ? '<span class="cb-dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(i => "<i" + (i <= ROAST_DOTS[b.key] ? ' class="on"' : "") + "></i>").join("") + "</span>" : "";
       return '<span class="cb cb-' + b.kind + '" data-badge="' + escapeHtml(b.kind + ":" + b.key) + '" title="' + escapeHtml(tip) + '">' + dots + "<span>" + escapeHtml(words) + "</span></span>";
     }).join("") + "</span>";
   }

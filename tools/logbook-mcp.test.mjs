@@ -185,7 +185,10 @@ const server = makeServer({ db, token: TOKEN });
   const badDate = await call(server, "add_coffee", { name: "Brésil", roast_date: "2026-02-31" });
   check("an impossible date is refused", badDate.isError && badDate.text.includes("Date invalide"));
   const badRoast = await call(server, "add_coffee", { name: "Brésil", roast: "Blonde" });
-  check("an unknown roast is refused", badRoast.isError && badRoast.text.includes("Claire, Medium, Foncée"));
+  check("an unknown roast is refused", badRoast.isError && badRoast.text.includes("Claire, Medium claire, Medium, Medium foncée, Foncée"));
+  const appRoasts = readFileSync(join(ROOT, "js/recipes.js"), "utf8").match(/const ROAST_LEVELS = (\[[^\]]*\])/);
+  const mcpRoasts = readFileSync(join(ROOT, "tools/logbook-mcp.mjs"), "utf8").match(/const ROASTS = (\[[^\]]*\])/);
+  check("the connector takes the app's five roast levels", !!appRoasts && !!mcpRoasts && appRoasts[1] === mcpRoasts[1]);
   check("none of the refusals wrote anything", JSON.stringify(stored(db).tables) === before);
 }
 

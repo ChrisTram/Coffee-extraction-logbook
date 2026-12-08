@@ -167,6 +167,36 @@ const TOOLS = (() => {
     return best ? best.water_name : "";
   }
 
+  /* THE FIRST CUP OPENS THE BAG (v9.75, Chris: « il sera considéré ouvert
+     auto dès le premier café que je fais avec ? »). A bag waiting in the
+     cupboard has no opening date. When a cup draws from a coffee (its own or
+     an added one) whose bag for that day is such a bag, and no cup has drawn
+     from that coffee since the bag was bought, the bag is opened on the cup's
+     day. The bag picked is the one the stock reads (DATA's bagAtDate): an
+     opened bag always comes first, so a bag bought ahead is never opened
+     while the old one runs. The « no cup since » guard keeps old bags
+     recorded without an opening date as they are: opening them now would
+     restart their stock from full. Pure: returns the bags to write, with
+     their new date, and changes nothing. */
+  function bagsOpenedByCup(purchases, extractions, cup) {
+    if (!cup || !cup.coffee_id) return [];
+    const day = String(cup.date_time || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+    const ids = [cup.coffee_id].concat(blendParts(cup).map(p => p.id));
+    const out = [];
+    ids.forEach(id => {
+      const bags = (purchases || []).filter(a => a && a.coffee_id === id && String(a.purchase_date || "").slice(0, 10) <= day &&
+        !(a.opened_date && String(a.opened_date).slice(0, 10) > day));
+      if (!bags.length || bags.some(a => a.opened_date)) return;
+      const bag = bags.slice().sort((a, b) => String(b.purchase_date).localeCompare(String(a.purchase_date)))[0];
+      const since = String(bag.purchase_date || "").slice(0, 10);
+      const drawn = (extractions || []).some(e => e && e !== cup && e.id !== cup.id && drawsFrom(e, id) &&
+        String(e.date_time || "").slice(0, 10) >= since);
+      if (!drawn) out.push({ ...bag, opened_date: day });
+    });
+    return out;
+  }
+
   /* WHAT A COFFEE IS, IN A FEW WORDS (v9.67, Chris: « des badges descriptifs
      pour identifier les lavés, aerobic, 100 % robusta, 100 % arabica, les
      types de grain, sans tout lire »). The catalogue keeps free text
@@ -203,7 +233,7 @@ const TOOLS = (() => {
     return found.sort((a, b) => a.at - b.at).map(f => f.key);
   }
   /* The traits: species (keys), varieties (names), processes (keys), roast
-     ("light", "medium", "dark" or ""), blend (several species, or the bag says
+     ("light", "medium_light", "medium", "medium_dark", "dark" or ""), blend (several species, or the bag says
      « assemblage »), ground, pct (the share of real coffee) and reference. */
   function coffeeTraits(coffee) {
     const c = coffee || {};
@@ -214,7 +244,9 @@ const TOOLS = (() => {
       species: species,
       varieties: namedIn([c.species, c.origin, c.name].filter(Boolean).join(" | "), VARIETIES),
       processes: namedIn(c.process, PROCESSES),
-      roast: /clair|light|blond/.test(roast) ? "light" : /medium|moyen/.test(roast) ? "medium" : /fonc|dark|sombre/.test(roast) ? "dark" : "",
+      roast: /(medium|moyen).*(clair|light)|(clair|light).*(medium|moyen)/.test(roast) ? "medium_light"
+        : /(medium|moyen).*(fonc|dark)|(fonc|dark).*(medium|moyen)/.test(roast) ? "medium_dark"
+        : /clair|light|blond/.test(roast) ? "light" : /medium|moyen/.test(roast) ? "medium" : /fonc|dark|sombre/.test(roast) ? "dark" : "",
       blend: species.length > 1 || /assemblage|blend|melange/.test(plainText([c.species, c.origin].filter(Boolean).join(" "))),
       ground: Number(c.pre_ground) === 1,
       pct: Number.isFinite(pct) && pct > 0 ? pct : 100,
@@ -275,5 +307,5 @@ const TOOLS = (() => {
 
   return { average, localDateKey, versionSite, versionedUrl, escapeHtml, awayParse, awaySerialize, isAway, awayDaysBetween,
     blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration, WATERS, waterChoices, lastWater,
-    coffeeTraits, coffeeBadges };
+    bagsOpenedByCup, coffeeTraits, coffeeBadges };
 })();

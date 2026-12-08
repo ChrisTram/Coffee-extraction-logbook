@@ -667,6 +667,11 @@ const DATA = (() => {
   async function addExtraction(ext) {
     const e = stampRow(normalizeExtraction(ext));
     e.id = newId("e", state.extractions);
+    // A bag still in the cupboard is opened by its first cup (TOOLS.bagsOpenedByCup).
+    TOOLS.bagsOpenedByCup(state.purchases, state.extractions, e).forEach(next => {
+      const bag = state.purchases.find(a => a.id === next.id);
+      if (bag) { bag.opened_date = next.opened_date; stampRow(bag); }
+    });
     state.extractions.push(e);
     await persist();
     return e;

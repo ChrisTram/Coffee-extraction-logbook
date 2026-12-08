@@ -232,5 +232,24 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   check("the next cup does not read a blend", !!next && next.n === 2 && next.base.id !== "m", JSON.stringify(next && { n: next.n, base: next.base.id }));
 }
 
+// ---------- v9.75: the first cup opens a bag waiting in the cupboard ----------
+{
+  const T = new Function(SCRIPTS.map(read).join("\n") + "\nreturn TOOLS;")();
+  const bag = (id, coffee, bought, opened) => ({ id, coffee_id: coffee, purchase_date: bought, opened_date: opened || "" });
+  const cup = (id, coffee, day, more) => ({ id, coffee_id: coffee, date_time: day + "T08:00", dose_g: 15, ...more });
+  const opens = (bags, cups, c) => T.bagsOpenedByCup(bags, cups, c).map(b => b.id + "@" + b.opened_date).join();
+  check("the first cup opens the bag on its day", opens([bag("a", "g", "2026-12-06")], [], cup("e1", "g", "2026-12-11")) === "a@2026-12-11");
+  check("an opened bag stays as it is", opens([bag("a", "g", "2026-12-06", "2026-12-09")], [], cup("e1", "g", "2026-12-11")) === "");
+  check("a bag bought ahead waits while the old one runs",
+    opens([bag("old", "g", "2026-11-01", "2026-11-02"), bag("new", "g", "2026-12-01")], [], cup("e1", "g", "2026-12-11")) === "");
+  check("an old bag never opened but already brewed from keeps no date",
+    opens([bag("a", "g", "2026-11-01")], [cup("e0", "g", "2026-11-03")], cup("e1", "g", "2026-12-11")) === "");
+  check("a cup before the purchase opens nothing", opens([bag("a", "g", "2026-12-06")], [], cup("e1", "g", "2026-12-01")) === "");
+  check("a blend opens the added coffee's bag too",
+    opens([bag("a", "g", "2026-12-06"), bag("b", "h", "2026-12-06")], [], cup("e1", "g", "2026-12-11", { blend_coffee_id: "h", blend_g: 4 })) === "a@2026-12-11,b@2026-12-11");
+  const data = read("js/data.js"), mcp = read("tools/logbook-mcp.mjs");
+  check("the app and the connector both open it", /TOOLS\.bagsOpenedByCup\(state\.purchases/.test(data) && /app\.TOOLS\.bagsOpenedByCup\(snap\.state\.purchases/.test(mcp));
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

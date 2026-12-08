@@ -106,7 +106,8 @@ class ToolError extends Error {}
 const fold = s => String(s === undefined || s === null ? "" : s)
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
-const ROASTS = ["Claire", "Medium", "Foncée"];
+// The app's five levels (ROAST_LEVELS, js/recipes.js; a test keeps them equal).
+const ROASTS = ["Claire", "Medium claire", "Medium", "Medium foncée", "Foncée"];
 const METHODS = ["Brikka", "Switch", "Les deux"];
 // A cup is brewed on one machine.
 const CUP_METHODS = ["Brikka", "Switch"];
@@ -889,13 +890,20 @@ export function createLogbookServer(options = {}) {
         blend2_coffee_id: added[1] ? added[1].coffee.id : "", blend2_g: added[1] ? added[1].g : "",
       }));
       cup.id = S.newId("e", snap.state.extractions);
-      const after = await write(token, { extractions: [cup] });
+      // A bag still in the cupboard is opened by its first cup (v9.75), as in the app.
+      const opened = app.TOOLS.bagsOpenedByCup(snap.state.purchases, snap.state.extractions, cup)
+        .map(bag => withStored(snap, "purchases", S.stampRow(bag)));
+      const after = await write(token, opened.length ? { extractions: [cup], purchases: opened } : { extractions: [cup] });
       const stored = after.state.extractions.find(e => e.id === cup.id) || cup;
       const stocks = [coffee].concat(added.map(p => p.coffee))
         .map(c => (after.state.coffees.find(x => x.id === c.id) || c)).map(c => c.name + ", " + stockText(after, c));
       return "Tasse enregistrée [id " + stored.id + "] :\n" + cupLine(after, stored) +
         (copied.length ? "\nRepris de la tasse du " + String(last.date_time).replace("T", " à ") + " : " + copied.join(", ") + "." : "") +
         (stored.score_10 === "" ? "\nPas de note : elle reste à noter dans l'app." : "") +
+        (opened.length ? "\nSachet ouvert par cette tasse : " + opened.map(bag => {
+          const c = after.state.coffees.find(x => x.id === bag.coffee_id);
+          return (c ? c.name : bag.coffee_id) + ", le " + bag.opened_date;
+        }).join(" ; ") + "." : "") +
         "\nStock : " + stocks.join(" ; ") + ".";
     },
 

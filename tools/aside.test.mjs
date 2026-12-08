@@ -26,7 +26,7 @@ function check(label, condition, detail) {
 
 const I18N = { t: (k, v) => k + (v ? JSON.stringify(v) : ""), tr: t => t, locale: () => "fr-FR" };
 const R = new Function("I18N", read("js/tools.js") + "\n" + read("js/recipes.js") +
-  "\nreturn { TOOLS, STARTER_RECIPES, TEMP_BY_ROAST, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours, temperatureForCoffee, POUR_THRESHOLD_G };")(I18N);
+  "\nreturn { TOOLS, STARTER_RECIPES, TEMP_BY_ROAST, roastTemperature, ROAST_LEVELS, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours, temperatureForCoffee, POUR_THRESHOLD_G };")(I18N);
 const { STARTER_RECIPES, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours } = R;
 const seed = id => JSON.parse(JSON.stringify(STARTER_RECIPES.find(r => r.id === id)));
 const coffee = roast => ({ id: "c", roast });
@@ -45,6 +45,17 @@ const coffee = roast => ({ id: "c", roast });
   check("Tetsu 4:6: Philocoffea, 20 g / 300 g, 93 88 83 °C by roast",
     s("tetsu-devil").dose === 20 && s("tetsu-devil").water === 300 && /Philocoffea/.test(s("tetsu-devil").by) &&
     ["Claire", "Medium", "Foncée"].map(t => sourceTemperature("tetsu-devil", coffee(t))).join() === "93,88,83");
+  // v9.75: the in-between roasts read their two neighbours.
+  check("five roast levels, lightest first", R.ROAST_LEVELS.join() === "Claire,Medium claire,Medium,Medium foncée,Foncée");
+  const ml = R.roastTemperature(R.TEMP_BY_ROAST["tetsu-devil"], "Medium claire"), md = R.roastTemperature(R.TEMP_BY_ROAST["tetsu-devil"], "Medium foncée");
+  check("the 4:6 on a medium light: 88 to 93, starts at 91; on a medium dark: 83 to 88, starts at 86",
+    ml.lo === 88 && ml.hi === 93 && ml.value === 91 && md.lo === 83 && md.hi === 88 && md.value === 86);
+  check("a medium light coffee: its cup, its source and its gaps follow",
+    sourceTemperature("one-and-done", coffee("Medium claire")) === 92 && R.temperatureForCoffee(seed("hoffmann-1cup"), coffee("Medium claire")) === 97 &&
+    !sourceGaps("tetsu-devil", { temp: 89 }, coffee("Medium claire")).temp && sourceGaps("tetsu-devil", { temp: 95 }, coffee("Medium claire")).temp);
+  check("a level the table lacks gives nothing", R.roastTemperature(R.TEMP_BY_ROAST["tetsu-devil"], "Blonde") === null && R.roastTemperature(null, "Medium") === null);
+  check("the badges know the five", ["Claire", "Medium claire", "Medium", "Medium foncée", "Foncée", "medium light", "Medium dark"]
+    .map(r => R.TOOLS.coffeeTraits({ roast: r }).roast).join() === "light,medium_light,medium,medium_dark,dark,medium_light,medium_dark");
   check("the Chronicler and its Sweet: 15 g / 240 g, no temperature, the source gives none", ["chronicler", "sweet"].every(id => s(id).dose === 15 && s(id).water === 240 &&
     s(id).temp === null && ["Claire", "Medium", "Foncée"].every(t => sourceTemperature(id, coffee(t)) === "")));
   check("the Sherrycipe: no temperature, its source gives none", s("sherrycipe").temp === null && sourceTemperature("sherrycipe", coffee("Medium")) === "");
@@ -116,8 +127,8 @@ const UI = {
   estimatedVolume: (d, w) => Math.max(0, Math.round((w - 2.1 * d) / 5) * 5),
 };
 const DATA = { state: { coffees: [], recipes: [] } };
-new Function("UI", "TOOLS", "I18N", "DATA", "document", "STARTER_RECIPES", "TEMP_BY_ROAST", "recipeSource", "ratioOf", "sourceTemperature", "sourceGaps", "pourFactor", "scalePours", "temperatureForCoffee",
-  read("js/ui-recipe-source.js"))(UI, R.TOOLS, I18N, DATA, { addEventListener() {} }, STARTER_RECIPES, R.TEMP_BY_ROAST, recipeSource, ratioOf, sourceTemperature, sourceGaps, pourFactor, scalePours, R.temperatureForCoffee);
+new Function("UI", "TOOLS", "I18N", "DATA", "document", "STARTER_RECIPES", "TEMP_BY_ROAST", "recipeSource", "ratioOf", "sourceTemperature", "sourceGaps", "pourFactor", "scalePours", "temperatureForCoffee", "roastTemperature",
+  read("js/ui-recipe-source.js"))(UI, R.TOOLS, I18N, DATA, { addEventListener() {} }, STARTER_RECIPES, R.TEMP_BY_ROAST, recipeSource, ratioOf, sourceTemperature, sourceGaps, pourFactor, scalePours, R.temperatureForCoffee, R.roastTemperature);
 const M = UI.recipeSourceMath;
 {
   const a = '<td><span data-live="water" class="rs-off">250 g</span></td><b data-live="g" class="step-g">150 g</b>';
