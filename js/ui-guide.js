@@ -196,6 +196,90 @@
     }
   }
 
+  /* THE MAP OF THE RECIPES (v9.78, Chris: « en un coup d'oeil, quelle recette
+     pour quoi »). Three bands by what a recipe aims at, clarity on top,
+     sweetness and body at the bottom; in each row a bar over the roasts it
+     brews (RECIPE_MAP, recipes.js), darker where it shines; before the name,
+     its phases on the Switch in order, a light block for percolation and a
+     full one for immersion; after the bar, the processes it was made for and
+     your average with it. Your open coffees sit over their roast's column,
+     and that column is tinted all the way down. A row opens its recipe. */
+  const ROAST_KEY_INDEX = { light: 0, medium_light: 1, medium: 2, medium_dark: 3, dark: 4 };
+  const MAP_AIMS = ["clarity", "balance", "sweet"];
+  let mapHtml = "";
+  function phasesHtml(phases) {
+    if (!phases) return '<span class="rm-phases rm-moka" title="' + titleAttr(I18N.t("rm_mode_moka")) + '">' + attr(I18N.t("rm_mode_moka")) + "</span>";
+    const title = phases.split("").map(p => I18N.t(p === "p" ? "rm_mode_perc" : "rm_mode_imm")).join(", ");
+    return '<span class="rm-phases" role="img" aria-label="' + titleAttr(title) + '" title="' + titleAttr(title) + '">' +
+      phases.split("").map(p => '<i class="rm-' + p + '"></i>').join("") + "</span>";
+  }
+  function renderRecipeMap() {
+    const zone = $("#recipe-map-card");
+    if (!zone || typeof RECIPE_MAP === "undefined") return;
+    const live = liveRecipes();
+    const rows = live.filter(r => RECIPE_MAP[r.id]);
+    const cups = analyzableExts().filter(e => e.score_10 !== "" && Number.isFinite(Number(e.score_10)));
+    // The classic Brikka speaks for its family (its preheated water too).
+    const namesOf = r => (r.id === "brikka-classique" && UI.familyMembers(r).length ? UI.familyMembers(r) : [r]).map(x => x.name);
+    // The open coffees, by roast column.
+    const open = DATA.state.coffees.filter(c => c.active !== 0).map(c => {
+      const s = DATA.bagStock(c.id, UI.fallbacks.dose);
+      const i = ROAST_KEY_INDEX[TOOLS.coffeeTraits(c).roast];
+      return s && s.remaining > 0 && i !== undefined ? { c, i } : null;
+    }).filter(Boolean);
+    const mine = new Set(open.map(o => o.i));
+    const colClass = i => "rm-col" + (mine.has(i) ? " rm-mine" : "");
+    const head = '<div class="rm-head rm-name-head"></div>' + ROAST_LEVELS.map((l, i) =>
+      '<div class="rm-head ' + colClass(i) + '"><span class="rm-bean b' + i + '" aria-hidden="true"></span>' + attr(I18N.tr(l)) + "</div>").join("") +
+      '<div class="rm-head rm-for-head">' + attr(I18N.t("rm_for")) + "</div>";
+    const yours = open.length ? '<div class="rm-yours-label">' + attr(I18N.t("rm_yours")) + "</div>" + ROAST_LEVELS.map((l, i) =>
+      '<div class="rm-yours ' + colClass(i) + '">' + open.filter(o => o.i === i).map(o =>
+        '<button type="button" class="rm-coffee" data-sheet="' + titleAttr(o.c.id) + '">' + attr(I18N.tr(o.c.name)) + "</button>").join("") + "</div>").join("") +
+      '<div class="rm-yours"></div>' : "";
+    const body = MAP_AIMS.map(aim => {
+      const list = rows.filter(r => RECIPE_MAP[r.id].aim === aim);
+      if (!list.length) return "";
+      return '<div class="rm-band rm-band-' + aim + '">' + attr(I18N.t("rm_aim_" + aim)) + "</div>" + list.map(r => {
+        const m = RECIPE_MAP[r.id];
+        const names = namesOf(r);
+        const scores = cups.filter(e => names.includes(e.recipe)).map(e => Number(e.score_10));
+        const label = r.id === "brikka-classique" ? UI.familyName(r) : UI.recipeChoiceText ? UI.recipeChoiceText(r) : r.name;
+        const roasts = ROAST_LEVELS.slice(m.roast[0], m.roast[1] + 1).map(l => I18N.tr(l)).join(", ");
+        const cells = ROAST_LEVELS.map((l, i) => {
+          const inside = i >= m.roast[0] && i <= m.roast[1];
+          const cls = [colClass(i), "rm-cell", inside ? "in" : "", inside && i >= m.core[0] && i <= m.core[1] ? "core" : "",
+            i === m.roast[0] ? "start" : "", i === m.roast[1] ? "end" : ""].filter(Boolean).join(" ");
+          return '<div class="' + cls + '" aria-hidden="true"></div>';
+        }).join("");
+        const procs = m.process.map(p => '<span class="rm-proc">' + attr(I18N.t("rm_proc_" + p)) + "</span>").join("");
+        const avg = scores.length ? I18N.t("rm_avg", { m: fmtDecimal(average(scores), 1), n: scores.length, s: scores.length > 1 ? "s" : "" }) : I18N.t("rm_never");
+        const tip = label + " · " + roasts + " · " + m.process.map(p => I18N.t("rm_proc_" + p)).join(", ") + " · " + avg;
+        return '<button type="button" class="rm-name" data-map-recipe="' + attr(r.id) + '" title="' + titleAttr(tip) + '">' + phasesHtml(m.phases) +
+          '<span class="rm-label">' + attr(label) + "</span></button>" + cells +
+          '<div class="rm-for">' + procs + '<small class="rm-avg' + (scores.length ? "" : " none") + '">' + attr(avg) + "</small></div>";
+      }).join("");
+    }).join("");
+    const legend = '<p class="rm-legend">' + phasesHtml("p") + attr(I18N.t("rm_legend_perc")) + phasesHtml("i") + attr(I18N.t("rm_legend_imm")) +
+      '<span class="rm-key-bar"><i class="in"></i><i class="in core"></i></span>' + attr(I18N.t("rm_legend_bar")) + "</p>";
+    const html = '<details class="card map-card" id="map-card" open><summary>' + attr(I18N.t("rm_title")) + "</summary>" +
+      '<p class="card-note">' + attr(I18N.t("rm_note")) + "</p>" +
+      '<div class="rm-scroll"><div class="rm-grid">' + head + yours + body + "</div></div>" + legend + "</details>";
+    // Redrawn only when something changed, so that the open state of the card is kept.
+    if (mapHtml === html) return;
+    const wasOpen = zone.querySelector("details") ? zone.querySelector("details").open : true;
+    zone.innerHTML = html;
+    mapHtml = html;
+    zone.querySelector("details").open = wasOpen;
+    if (!zone.dataset.wired) {
+      zone.dataset.wired = "1";
+      zone.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-map-recipe]");
+        // A coffee's name opens its sheet: the document's [data-sheet] delegate does it.
+        if (b) UI.showRecipe(b.dataset.mapRecipe);
+      });
+    }
+  }
+
   function recipeCard(r, group) {
     const badges = (r.isDefault ? '<span class="badge-default">' + I18N.t("badge_default") + "</span>" : "") +
       (r.advanced ? '<span class="badge-advanced">' + I18N.t("badge_advanced") + "</span>" : "");
@@ -367,6 +451,7 @@
   }
 
   function renderRecipes() {
+    renderRecipeMap();
     renderMatrix();
     renderGuideHome();
     guideIndex = null;

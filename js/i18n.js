@@ -149,7 +149,7 @@ const I18N = (() => {
 
   const ZONES_JS = "#grid-recipes,#h-body,#kpis,#latest-list,#recipes-list,#coffees-list," +
     "#conv-result,#table-ranges,#warnings,#aside-recipe,#aside-coffee,#duel-machines," +
-    "#tetsu-block,#wt-steps,#g-heatmap,#ruler,#f-diagnostic,#f-descriptors,#f-recipe,#f-coffee," +
+    "#tetsu-block,#recipe-map-card,#wt-steps,#g-heatmap,#ruler,#f-diagnostic,#f-descriptors,#f-recipe,#f-coffee," +
     "#h-coffee,#h-diagnostic,#q-coffee,#q-recipe,#c-recipe,#db-status,#toast,#wt-params," +
     "#insights,#sync-status,#heatmap-stats,#version-site,#comparison-count,#tuning-list," +
     "#comparison-summary,#comparison-titles,#comparison-body," +

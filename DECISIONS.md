@@ -3288,6 +3288,35 @@ expose maintenant `opened` (la date d'ouverture seule) et `waiting` (ni date
 d'ouverture ni tasse) ; l'accueil et Mes cafés ne lisent que ces deux-là.
 `since` reste la borne du STOCK, où l'achat garde un sens.
 
+### v9.78 : la carte des recettes, et le carnet compte depuis le contact des meules
+
+Chris voulait voir « en un coup d'œil quelle recette pour quoi ». Une matrice
+recette par café existe déjà sur l'accueil, mais elle lit les tasses : une
+recette jamais brassée n'y est pas, et elle ne dit rien d'un café pas encore
+ouvert. La carte du Guide lit les RECETTES : une ligne par recette, l'axe des
+torréfactions en abscisse (les cinq niveaux de la v9.75), une barre qui couvre
+ce qu'elle sait brasser, plus foncée là où elle excelle. Les lignes sont
+groupées par intention (clarté, équilibre, sucre et corps), pas par méthode,
+parce que c'est la question qu'il se pose devant un sachet. Les cafés ouverts
+sont posés sur le même axe en tête, pour lire la colonne d'un café. Les
+données sont une table à part (`RECIPE_MAP`), pas des champs de recette : ce
+sont mes jugements de lecture des sources, pas des chiffres de l'auteur, et
+une recette modifiée par Chris ne doit pas les perdre.
+
+LE NOM DE LA BØEN. Le nom d'un compétiteur ne dit rien de la recette ; « Le
+Sandwich (Bøen) » dit sa forme, une percolation entre deux immersions, et
+garde l'auteur entre parenthèses comme l'Emi. Renommée avant d'avoir été
+poussée, mais un carnet qui l'aurait déjà stockée (l'aperçu, au moins) la
+renomme au chargement : seulement si la recette de départ au même id porte le
+nouveau nom, pour ne jamais toucher une recette perso homonyme.
+
+LE CADRAN. Chris règle son C5 à 1.5.2 au cadran : ses meules se touchent à
+0.0.2, donc 75 crans depuis le contact, exactement le 1.5.0 de la page du
+moulin (624 µm). Le carnet compte donc depuis le contact, et la règle
+« enregistrer ce que le cadran affiche » de l'encadré du zéro est remplacée
+par « au cadran, toujours 2 crans de plus ». Le Guide liste les réglages au
+cadran des recettes qui changent de molette, pour changer vite sans calcul.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

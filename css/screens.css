@@ -1830,6 +1830,8 @@ input[type="range"]::-moz-range-thumb {
 .ref-block { margin-bottom: 16px; }
 .ref-block h3 { margin: 20px 0 8px; font-size: 1rem; }
 .ref-block h3:first-child { margin-top: 0; }
+.dial-cheat { margin: 6px 0 10px; padding-left: 1.2em; line-height: 1.7; }
+.dial-cheat code { font-weight: 600; }
 
 .list-simple { margin: 8px 0; padding-left: 20px; }
 .list-simple li { margin-bottom: 3px; }
@@ -1927,6 +1929,46 @@ svg [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset:
 @media (max-width: 1023px) { .rail-entry { min-height: 44px; } }
 
 .sh-delete-bag { margin-top: 10px; }
+
+/* The map of the recipes (v9.78): one row per recipe, a bar over the roasts
+   it brews, three bands by what it aims at, your coffees over their column. */
+.map-card { margin-bottom: 16px; }
+.map-card > summary { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); cursor: pointer; }
+.map-card .card-note { margin: 8px 0 12px; }
+.rm-scroll { overflow-x: auto; }
+.rm-grid { display: grid; grid-template-columns: minmax(170px, 1.5fr) repeat(5, minmax(52px, 1fr)) minmax(150px, 1.3fr); min-width: 640px; align-items: stretch; }
+.rm-head { font-size: 0.76rem; color: var(--muted); text-align: center; padding: 0 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; line-height: 1.2; }
+.rm-name-head, .rm-for-head { align-items: flex-start; text-align: left; }
+.rm-bean { width: 12px; height: 16px; border-radius: 50%; box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18); }
+.rm-bean.b0 { background: #c99a62; } .rm-bean.b1 { background: #a8743f; } .rm-bean.b2 { background: #84532a; }
+.rm-bean.b3 { background: #5e3a1e; } .rm-bean.b4 { background: #3a2414; }
+.rm-col.rm-mine { background: var(--accent-bg); }
+.rm-yours-label { font-size: 0.76rem; color: var(--accent-strong); font-weight: 600; padding: 4px 0; align-self: center; }
+.rm-yours { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px 8px; }
+.rm-coffee { background: var(--panel-2); border: 1px solid var(--accent); border-radius: 999px; color: var(--ink); font: inherit; font-size: 0.75rem; line-height: 1.2; padding: 2px 7px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-band { grid-column: 1 / -1; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding: 12px 0 4px; border-bottom: 1px solid var(--lines); }
+.rm-name { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 6px 6px 0; font: inherit; font-size: 0.86rem; color: var(--ink); text-align: left; cursor: pointer; min-height: 36px; }
+.rm-name:hover .rm-label { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.rm-cell { position: relative; min-height: 36px; }
+.rm-cell.in::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 10px; margin-top: -5px; background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.rm-cell.in.core::before { background: var(--accent); }
+.rm-cell.start::before { left: 6px; border-radius: 6px 0 0 6px; }
+.rm-cell.end::before { right: 6px; border-radius: 0 6px 6px 0; }
+.rm-cell.start.end::before { border-radius: 6px; }
+.rm-for { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; padding: 6px 0 6px 10px; }
+.rm-proc { font-size: 0.75rem; color: var(--text); border: 1px solid var(--lines); border-radius: 999px; padding: 0 6px; line-height: 1.5; }
+.rm-avg { flex-basis: 100%; font-size: 0.75rem; color: var(--accent-strong); font-weight: 600; }
+.rm-avg.none { color: var(--muted); font-weight: 400; }
+.rm-phases { display: inline-flex; gap: 2px; flex: none; width: 34px; }
+.rm-phases i { width: 9px; height: 14px; border-radius: 2px; border: 1.5px solid var(--accent); box-sizing: border-box; }
+.rm-phases i.rm-i { background: var(--accent); }
+.rm-phases.rm-moka { font-size: 0.75rem; color: var(--muted); font-style: normal; }
+.rm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 0.78rem; color: var(--muted); }
+.rm-legend .rm-phases { width: auto; }
+.rm-key-bar { display: inline-flex; width: 40px; height: 10px; margin-left: 8px; }
+.rm-key-bar i { flex: 1; background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.rm-key-bar i:first-child { border-radius: 6px 0 0 6px; }
+.rm-key-bar i.core { background: var(--accent); border-radius: 0 6px 6px 0; }
 
 /* Which coffee, which recipe (v8.74): a cell, a recipe and what your cups say. */
 .matrix-card > summary { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); cursor: pointer; }

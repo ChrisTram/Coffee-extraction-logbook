@@ -390,12 +390,13 @@ const STARTER_RECIPES = [
     milk: false,
     steps: [
       { t: 0,  text: "Bloom : verser 55 g, vanne FERMÉE." },
-      { t: 30, text: "OUVRIR la vanne, puis verser le reste en un seul filet continu, au centre du lit, jusqu'à 215 g vers 1:10." },
-      { t: 70, text: "Laisser s'écouler, fin vers 2:20." },
+      { t: 30, text: "OUVRIR la vanne, puis verser le reste en un seul filet continu, au centre du lit, jusqu'à 215 g." },
+      { t: 70, text: "Fin du versement vers 1:10, à 215 g. Laisser s'écouler, fin vers 2:20." },
     ],
     bestFor: "La source ne dit pas pour quels cafés : c'est la recette de tous les cafés MAME, simple et tolérante. Le bloom vanne fermée mouille tout le lit d'un coup, sans poche sèche ; la percolation qui suit donne la clarté. Mon idée : les lavés et les mediums, et les clairs que je veux nets sans les forcer.",
     pairedCoffees: ["Là Việt Balanced", "Ethiopia Gesha Jibabu Gori"],
-    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5 (749 µm), trois numéros plus gros que ma molette habituelle. Plus long que 2:30 : un numéro plus gros ; fini avant 2:00 : un numéro plus fin.",
+    video: "https://europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor/",
+    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5 (749 µm), trois numéros plus gros que ma molette habituelle : 1.8.2 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : un numéro plus gros ; fini avant 2:00 : un numéro plus fin.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
   /* OLE KRISTIAN BØEN (v9.77). His World Brewers Cup 2021 recipe, published
@@ -404,10 +405,12 @@ const STARTER_RECIPES = [
      bloom 50 g closed 40 s, open and pour 100 g in the centre at once, close
      at 1:30 and pour 90 g in circles, open at 2:10, 3:00 to 3:15 in all.
      Brought to 15 g on its ratio, as every sourced Switch recipe (v9.39):
-     220 g, bloom 45 g, 135 g at the end of the open pour. */
+     220 g, bloom 45 g, 135 g at the end of the open pour. Named "Le
+     Sandwich" before it ever shipped (v9.78): a percolation between two
+     immersions. */
   {
     id: "boen-switch",
-    name: "Ole Kristian Bøen",
+    name: "Le Sandwich (Bøen)",
     number: "Recette 12",
     method: "Switch",
     family: "",
@@ -426,6 +429,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Les torréfactions claires et les cafés d'exception que je veux exploiter à fond : il l'a brassée au championnat du monde avec un Geisha naturel de la Hacienda La Esmeralda. C'est le début d'une Emi Fukahori suivi de la fin d'une Chronicler : la seconde immersion ajoute du sucre et du corps. 96 °C et une mouture medium-fine extraient beaucoup : sur un medium ou un foncé, gare à l'amertume.",
     pairedCoffees: ["Ethiopia Gesha Jibabu Gori"],
+    video: "https://www.hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe",
     note: "Source : Ole Kristian Bøen, champion de Norvège des Brewers Cup 2020, recette de son Championnat du monde 2021 à Milan, publiée par HARIO Europe (hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe). Sa version : 16,5 g, 240 g à 96 °C, mouture medium-fine, Switch 02 en verre. Mise à 15 g en gardant son ratio : 220 g, bloom 45 g, 135 g à la fin du versement vanne ouverte. La page ne donne pas l'instant exact de l'ouverture : juste après les 40 secondes du bloom. Medium-fine : laissée à 1.5.0 ; plus long que 3:30, un numéro plus gros.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
@@ -443,6 +447,7 @@ const RECIPE_RENAMES = {
   "Le 4:6 de Tetsu": "Tetsu 4:6",
   "The Tetsu Devil": "Tetsu 4:6",
   "The Sweet Variation": "The Coffee Chronicler's Recipe (Sweet)",
+  "Ole Kristian Bøen": "Le Sandwich (Bøen)",
 };
 const OLD_SEED_IDS = ["brikka-ref", "brikka-rangbo", "fruite", "costaud", "adoucisseur", "complet", "tetsu"];
 
@@ -578,6 +583,29 @@ const TETSU = {
    between them, and a cup starts at its middle, rounded. */
 const ROAST_LEVELS = ["Claire", "Medium claire", "Medium", "Medium foncée", "Foncée"];
 const ROAST_BETWEEN = { "Medium claire": ["Claire", "Medium"], "Medium foncée": ["Medium", "Foncée"] };
+
+/* THE MAP OF THE RECIPES (v9.78), drawn in the Guide (ui-guide.js): the roasts
+   a recipe can brew, as indexes of ROAST_LEVELS (`roast`; `core`, where it
+   shines), what it aims at (clarity, balance, sweetness and body), the
+   processes it was made for, and its phases on the Switch in order (p for
+   percolation, valve open; i for immersion, valve closed). Read in each
+   recipe's « Pour quels cafés » and source; the Emi Fukahori's source names
+   no coffee, its row is my reading (its note says so). */
+const RECIPE_MAP = {
+  "hoffmann-1cup":     { roast: [0, 2], core: [0, 1], aim: "clarity", process: ["washed"], phases: "p" },
+  "one-and-done":      { roast: [0, 2], core: [0, 1], aim: "clarity", process: ["washed"], phases: "p" },
+  "emi-fukahori":      { roast: [0, 2], core: [1, 2], aim: "clarity", process: ["washed"], phases: "ip" },
+  "neo-brew":          { roast: [0, 1], core: [0, 0], aim: "balance", process: ["washed", "natural", "fermented"], phases: "p" },
+  "boen-switch":       { roast: [0, 1], core: [0, 0], aim: "balance", process: ["natural", "washed"], phases: "ipi" },
+  "tetsu-devil":       { roast: [0, 4], core: [0, 2], aim: "balance", process: ["washed", "natural", "honey", "fermented"], phases: "p" },
+  "sherrycipe":        { roast: [1, 3], core: [2, 2], aim: "balance", process: ["natural", "fermented"], phases: "pi" },
+  "chronicler":        { roast: [1, 3], core: [2, 2], aim: "sweet", process: ["natural", "honey", "fermented"], phases: "pi" },
+  "sweet":             { roast: [1, 3], core: [2, 2], aim: "sweet", process: ["honey", "natural"], phases: "pi" },
+  "devil-switch":      { roast: [0, 4], core: [1, 3], aim: "sweet", process: ["washed", "natural", "honey", "fermented"], phases: "pi" },
+  "costaud-bloom":     { roast: [0, 1], core: [0, 0], aim: "sweet", process: ["washed"], phases: "i" },
+  "costaud-immersion": { roast: [1, 4], core: [2, 3], aim: "sweet", process: ["washed", "natural", "honey", "fermented"], phases: "i" },
+  "brikka-classique":  { roast: [3, 4], core: [4, 4], aim: "sweet", process: ["robusta"], phases: "" },
+};
 
 /* A roast table read for a roast level: { value, lo, hi, between } (between
    names the two neighbours), or null when the level is not in it. */

@@ -539,6 +539,23 @@ const DATA_MIGRATIONS = (() => {
       state.coffees.forEach(c => {
         if (RECIPE_RENAMES[c.recommended_recipe]) { c.recommended_recipe = RECIPE_RENAMES[c.recommended_recipe]; stampRow(c); }
       });
+      /* The recipe itself (v9.78): a seed recipe renamed after it was
+         stored, such as the Bøen become « Le Sandwich (Bøen) ». Only when
+         the seed with the same id now carries the new name, so a personal
+         recipe that happens to share an old name is left alone. */
+      state.recipes.forEach(r => {
+        const to = RECIPE_RENAMES[r.name];
+        if (!to) return;
+        const seed = STARTER_RECIPES.find(d => d.id === r.id);
+        if (seed && seed.name === to) { r.name = to; stampRow(r); }
+      });
+      /* Their source links (v9.78), added after the two recipes of v9.77
+         were first stored: copied only while the stored one has none. */
+      state.recipes.forEach(r => {
+        if (r.id !== "emi-fukahori" && r.id !== "boen-switch") return;
+        const seed = STARTER_RECIPES.find(d => d.id === r.id);
+        if (seed && seed.video && !r.video) { r.video = seed.video; stampRow(r); }
+      });
       // 2. Removes the original recipes of the old generation, keeps the
       //    personal recipes, and guarantees the new ones are present.
       const hadOldOnes = state.recipes.some(r => OLD_SEED_IDS.includes(r.id));

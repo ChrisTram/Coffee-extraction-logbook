@@ -7,21 +7,21 @@
 <!-- Site version, single source of truth: the footer reads it, and files
      loaded on demand put it in their URL. Set it with
      node tools/bump_version.mjs X, never by hand. -->
-<meta name="app-version" content="9.77">
-<link rel="stylesheet" href="css/base.css?v=9.77">
-<link rel="stylesheet" href="css/screens.css?v=9.77">
-<link rel="stylesheet" href="css/dialogs.css?v=9.77">
-<link rel="stylesheet" href="css/finishing.css?v=9.77">
-<link rel="stylesheet" href="css/stock.css?v=9.77">
-<link rel="stylesheet" href="css/extras.css?v=9.77">
-<link rel="stylesheet" href="css/journal.css?v=9.77">
-<link rel="stylesheet" href="css/home.css?v=9.77">
-<link rel="stylesheet" href="css/gestures.css?v=9.77">
-<link rel="stylesheet" href="css/moments.css?v=9.77">
-<link rel="stylesheet" href="css/panel.css?v=9.77">
-<link rel="stylesheet" href="css/aside.css?v=9.77">
-<link rel="stylesheet" href="css/feel.css?v=9.77">
-<link rel="stylesheet" href="css/morph.css?v=9.77">
+<meta name="app-version" content="9.78">
+<link rel="stylesheet" href="css/base.css?v=9.78">
+<link rel="stylesheet" href="css/screens.css?v=9.78">
+<link rel="stylesheet" href="css/dialogs.css?v=9.78">
+<link rel="stylesheet" href="css/finishing.css?v=9.78">
+<link rel="stylesheet" href="css/stock.css?v=9.78">
+<link rel="stylesheet" href="css/extras.css?v=9.78">
+<link rel="stylesheet" href="css/journal.css?v=9.78">
+<link rel="stylesheet" href="css/home.css?v=9.78">
+<link rel="stylesheet" href="css/gestures.css?v=9.78">
+<link rel="stylesheet" href="css/moments.css?v=9.78">
+<link rel="stylesheet" href="css/panel.css?v=9.78">
+<link rel="stylesheet" href="css/aside.css?v=9.78">
+<link rel="stylesheet" href="css/feel.css?v=9.78">
+<link rel="stylesheet" href="css/morph.css?v=9.78">
 <!-- crossorigin use-credentials: without it the browser fetches the manifest
      WITHOUT cookies, the front door redirects it to /login, and it tries to
      parse HTML as JSON. Result: "Manifest: Syntax error" and a PWA that
@@ -65,7 +65,7 @@
      charts link. -->
 <link rel="preload" href="css/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.77" as="script">
+<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.78" as="script">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -1257,8 +1257,8 @@
     <div class="callout callout-zero">
       <h3>Attention, le zéro de MON moulin n'est pas le zéro imprimé</h3>
       <p>Sur mon C5, les meules se touchent déjà vers <code>0.0.2</code> : à 2 crans du zéro imprimé la manivelle ne tourne plus. Mon vrai point de contact est donc environ <b>2 crans après le 0 du cadran</b>.</p>
-      <p>Toute l'échelle en microns de cette page part du point de contact des meules. Chez moi, tout est donc surestimé de 2 × 8,32 = <b>environ 17 microns</b>, soit 2,7 % à 1.5.0 : 624 affichés pour à peu près 607 réels.</p>
-      <p><b>Ce qui compte quand même plus que ça :</b> enregistrer toujours ce que le cadran affiche. La valeur absolue en microns est indicative, la reproductibilité est ce qui rend mes comparaisons valables. 2,7 % est en dessous de la dispersion normale d'un jeu de meules et de l'imprécision du 8,32 µm par cran, qui est une valeur nominale.</p>
+      <p>Mon réglage habituel est <code>1.5.2</code> au cadran : <b>75 crans depuis le contact</b>, exactement le <code>1.5.0</code> de cette page et ses 624 microns. Toute l'échelle en microns part du point de contact des meules, et le carnet compte de la même façon : <b>au cadran, j'ajoute toujours 2 crans</b> au réglage du carnet : 1.8.0 dans le carnet, c'est 1.8.2 sur le moulin.</p>
+      <p><b>Ce qui compte quand même plus que ça :</b> garder toujours le même décalage. La valeur absolue en microns est indicative, la reproductibilité est ce qui rend mes comparaisons valables. Deux crans, 17 microns, c'est moins que la dispersion normale d'un jeu de meules et que l'imprécision du 8,32 µm par cran, qui est une valeur nominale.</p>
       <p>Et ne jamais forcer la manivelle. Si ça bloque, les meules se touchent : on cherche le zéro à vide, doucement, puis on recule.</p>
     </div>
 
@@ -1344,6 +1344,8 @@
     <button class="btn btn-small" id="btn-manage-recipes">Gérer les recettes</button>
   </div>
   <p class="ref-intro">Trois recettes Brikka et douze recettes Switch. Le principe qui les gouverne toutes : le Switch ne doit pas refaire ce que la Brikka fait mieux. Toutes portent ma molette unique, 1.5.0, sauf la Tetsu Neo Brew, extra grosse, et l'Emi Fukahori, un peu plus grosse, et la plupart gardent dans leur note la mouture que leur source recommandait. Chaque recette est éditable, et les recettes d'origine restent restaurables à tout moment.</p>
+  <!-- The map of the recipes (v9.78): drawn by js/ui-guide.js, renderRecipeMap. -->
+  <div id="recipe-map-card"></div>
   <!-- Which coffee, which recipe (v8.74): the table lives in recipes.js
        (MATRICE_CAFE_RECETTE), ui-guide.js draws it with your averages. -->
   <details class="card matrix-card" id="matrix-card" open>
@@ -1372,7 +1374,14 @@
 
   <div class="card ref-block">
     <h3>Une seule mouture pour tout</h3>
-    <p>Les recettes portent <code>1.5.0</code>, mon réglage unique. Chacune avait la cible de sa source, entre 1.4.0 et 2.0.0, mais je ne recompte pas les crans à chaque changement de machine : une cible par recette décrivait un geste que je ne fais jamais. Seule exception, la Tetsu Neo Brew à <code>2.8.0</code> : sa mouture extra grosse est la recette elle-même, la saisie la reprend.</p>
+    <p>Les recettes portent <code>1.5.0</code>, mon réglage unique. Chacune avait la cible de sa source, entre 1.4.0 et 2.0.0, mais je ne recompte pas les crans à chaque changement de machine : une cible par recette décrivait un geste que je ne fais jamais. Deux exceptions, que la saisie reprend : la Tetsu Neo Brew à <code>2.8.0</code>, dont la mouture extra grosse est la recette elle-même, et l'Emi Fukahori à <code>1.8.0</code>.</p>
+    <p><b>Au cadran, pour changer vite :</b> le réglage du carnet plus 2 crans, à cause de mon zéro décalé.</p>
+    <ul class="dial-cheat">
+      <li>Tous les jours, Sandwich compris : <code>1.5.2</code></li>
+      <li>Emi Fukahori : <code>1.8.2</code>, trois numéros plus gros, 15 crans</li>
+      <li>Tetsu 4:6, plus près de sa source medium coarse : <code>1.7.2</code> à <code>1.8.2</code></li>
+      <li>Tetsu Neo Brew : <code>2.8.2</code></li>
+    </ul>
     <p class="card-note">Les recommandations d'origine restent dans la note de chaque recette, par exemple 600 à 700 microns pour la Chronicler. Pour changer de réglage, le curseur du moulin plus haut, ou l'écran Paramètres.</p>
   </div>
 
@@ -2243,89 +2252,89 @@ Cảm ơn shop.</pre>
 <!-- ALL defer, and definitely not async: defer preserves order, async does not,
      and data.js would blow up looking for SYNC or GRIND. The download now
      runs in parallel with HTML parsing instead of blocking it. -->
-<script defer src="js/legacy-names.js?v=9.77"></script>
-<script defer src="js/tools.js?v=9.77"></script>
-<script defer src="js/i18n.fr.js?v=9.77"></script>
-<script defer src="js/i18n.fr2.js?v=9.77"></script>
-<script defer src="js/i18n.js?v=9.77"></script>
-<script defer src="js/grind.js?v=9.77"></script>
-<script defer src="js/recipes.js?v=9.77"></script>
+<script defer src="js/legacy-names.js?v=9.78"></script>
+<script defer src="js/tools.js?v=9.78"></script>
+<script defer src="js/i18n.fr.js?v=9.78"></script>
+<script defer src="js/i18n.fr2.js?v=9.78"></script>
+<script defer src="js/i18n.js?v=9.78"></script>
+<script defer src="js/grind.js?v=9.78"></script>
+<script defer src="js/recipes.js?v=9.78"></script>
 <!-- sync.js BEFORE data.js: data.js uses it at load time. -->
-<script defer src="js/sync.js?v=9.77"></script>
-<script defer src="js/data-csv.js?v=9.77"></script>
-<script defer src="js/data-schema.js?v=9.77"></script>
-<script defer src="js/data-store.js?v=9.77"></script>
-<script defer src="js/data-calcs.js?v=9.77"></script>
-<script defer src="js/data-migrations.js?v=9.77"></script>
-<script defer src="js/data.js?v=9.77"></script>
-<script defer src="js/tuning.js?v=9.77"></script>
+<script defer src="js/sync.js?v=9.78"></script>
+<script defer src="js/data-csv.js?v=9.78"></script>
+<script defer src="js/data-schema.js?v=9.78"></script>
+<script defer src="js/data-store.js?v=9.78"></script>
+<script defer src="js/data-calcs.js?v=9.78"></script>
+<script defer src="js/data-migrations.js?v=9.78"></script>
+<script defer src="js/data.js?v=9.78"></script>
+<script defer src="js/tuning.js?v=9.78"></script>
 <!-- v9.18: the bags without the DOM (shelf rows, the next cup), read by the screens below. -->
-<script defer src="js/bags.js?v=9.77"></script>
-<script defer src="js/search.js?v=9.77"></script>
-<script defer src="js/compare.js?v=9.77"></script>
-<script defer src="js/milestones.js?v=9.77"></script>
-<script defer src="js/charts.js?v=9.77"></script>
-<script defer src="js/ui-core.js?v=9.77"></script>
-<script defer src="js/ui-accent.js?v=9.77"></script>
-<script defer src="js/ui-feel.js?v=9.77"></script>
-<script defer src="js/ui-morph.js?v=9.77"></script>
-<script defer src="js/ui-sync-bean.js?v=9.77"></script>
-<script defer src="js/ui-nav.js?v=9.77"></script>
-<script defer src="js/ui-scrub.js?v=9.77"></script>
-<script defer src="js/ui-pull.js?v=9.77"></script>
-<script defer src="js/ui-findings.js?v=9.77"></script>
-<script defer src="js/ui-last-cup.js?v=9.77"></script>
-<script defer src="js/ui-dashboard.js?v=9.77"></script>
-<script defer src="js/ui-home.js?v=9.77"></script>
-<script defer src="js/ui-home-open.js?v=9.77"></script>
-<script defer src="js/ui-home-charts.js?v=9.77"></script>
-<script defer src="js/ui-cup.js?v=9.77"></script>
-<script defer src="js/ui-dial.js?v=9.77"></script>
-<script defer src="js/ui-rating-dial.js?v=9.77"></script>
-<script defer src="js/ui-dictate.js?v=9.77"></script>
-<script defer src="js/ui-time-field.js?v=9.77"></script>
-<script defer src="js/ui-entry.js?v=9.77"></script>
-<script defer src="js/ui-blend.js?v=9.77"></script>
-<script defer src="js/ui-entry-aside.js?v=9.77"></script>
-<script defer src="js/ui-recipe-source.js?v=9.77"></script>
-<script defer src="js/ui-pills.js?v=9.77"></script>
-<script defer src="js/ui-chrono.js?v=9.77"></script>
-<script defer src="js/ui-draft.js?v=9.77"></script>
-<script defer src="js/ui-quick.js?v=9.77"></script>
-<script defer src="js/ui-history.js?v=9.77"></script>
-<script defer src="js/ui-journal.js?v=9.77"></script>
-<script defer src="js/ui-table.js?v=9.77"></script>
-<script defer src="js/ui-compare.js?v=9.77"></script>
-<script defer src="js/ui-guide.js?v=9.77"></script>
-<script defer src="js/ui-catalog.js?v=9.77"></script>
-<script defer src="js/ui-coffee-sheet.js?v=9.77"></script>
-<script defer src="js/ui-brew.js?v=9.77"></script>
-<script defer src="js/ui-drawings.js?v=9.77"></script>
-<script defer src="js/ui-bento.js?v=9.77"></script>
-<script defer src="js/ui-analytics.js?v=9.77"></script>
-<script defer src="js/ui-arrange.js?v=9.77"></script>
-<script defer src="js/ui-story.js?v=9.77"></script>
+<script defer src="js/bags.js?v=9.78"></script>
+<script defer src="js/search.js?v=9.78"></script>
+<script defer src="js/compare.js?v=9.78"></script>
+<script defer src="js/milestones.js?v=9.78"></script>
+<script defer src="js/charts.js?v=9.78"></script>
+<script defer src="js/ui-core.js?v=9.78"></script>
+<script defer src="js/ui-accent.js?v=9.78"></script>
+<script defer src="js/ui-feel.js?v=9.78"></script>
+<script defer src="js/ui-morph.js?v=9.78"></script>
+<script defer src="js/ui-sync-bean.js?v=9.78"></script>
+<script defer src="js/ui-nav.js?v=9.78"></script>
+<script defer src="js/ui-scrub.js?v=9.78"></script>
+<script defer src="js/ui-pull.js?v=9.78"></script>
+<script defer src="js/ui-findings.js?v=9.78"></script>
+<script defer src="js/ui-last-cup.js?v=9.78"></script>
+<script defer src="js/ui-dashboard.js?v=9.78"></script>
+<script defer src="js/ui-home.js?v=9.78"></script>
+<script defer src="js/ui-home-open.js?v=9.78"></script>
+<script defer src="js/ui-home-charts.js?v=9.78"></script>
+<script defer src="js/ui-cup.js?v=9.78"></script>
+<script defer src="js/ui-dial.js?v=9.78"></script>
+<script defer src="js/ui-rating-dial.js?v=9.78"></script>
+<script defer src="js/ui-dictate.js?v=9.78"></script>
+<script defer src="js/ui-time-field.js?v=9.78"></script>
+<script defer src="js/ui-entry.js?v=9.78"></script>
+<script defer src="js/ui-blend.js?v=9.78"></script>
+<script defer src="js/ui-entry-aside.js?v=9.78"></script>
+<script defer src="js/ui-recipe-source.js?v=9.78"></script>
+<script defer src="js/ui-pills.js?v=9.78"></script>
+<script defer src="js/ui-chrono.js?v=9.78"></script>
+<script defer src="js/ui-draft.js?v=9.78"></script>
+<script defer src="js/ui-quick.js?v=9.78"></script>
+<script defer src="js/ui-history.js?v=9.78"></script>
+<script defer src="js/ui-journal.js?v=9.78"></script>
+<script defer src="js/ui-table.js?v=9.78"></script>
+<script defer src="js/ui-compare.js?v=9.78"></script>
+<script defer src="js/ui-guide.js?v=9.78"></script>
+<script defer src="js/ui-catalog.js?v=9.78"></script>
+<script defer src="js/ui-coffee-sheet.js?v=9.78"></script>
+<script defer src="js/ui-brew.js?v=9.78"></script>
+<script defer src="js/ui-drawings.js?v=9.78"></script>
+<script defer src="js/ui-bento.js?v=9.78"></script>
+<script defer src="js/ui-analytics.js?v=9.78"></script>
+<script defer src="js/ui-arrange.js?v=9.78"></script>
+<script defer src="js/ui-story.js?v=9.78"></script>
 <!-- v9.13: the jar to the gram, the moments that move, the empty places. -->
-<script defer src="js/ui-jar.js?v=9.77"></script>
-<script defer src="js/ui-moments.js?v=9.77"></script>
-<script defer src="js/ui-celebrate.js?v=9.77"></script>
-<script defer src="js/ui-roll.js?v=9.77"></script>
-<script defer src="js/ui-brewer.js?v=9.77"></script>
-<script defer src="js/ui-arrivals.js?v=9.77"></script>
-<script defer src="js/ui-scenes.js?v=9.77"></script>
-<script defer src="js/ui-empty.js?v=9.77"></script>
+<script defer src="js/ui-jar.js?v=9.78"></script>
+<script defer src="js/ui-moments.js?v=9.78"></script>
+<script defer src="js/ui-celebrate.js?v=9.78"></script>
+<script defer src="js/ui-roll.js?v=9.78"></script>
+<script defer src="js/ui-brewer.js?v=9.78"></script>
+<script defer src="js/ui-arrivals.js?v=9.78"></script>
+<script defer src="js/ui-scenes.js?v=9.78"></script>
+<script defer src="js/ui-empty.js?v=9.78"></script>
 <!-- v9.18: Mes cafés as a page with its shelf and the entry jars (O2), the end of a bag (Q9). -->
-<script defer src="js/ui-coffees.js?v=9.77"></script>
-<script defer src="js/ui-shelf.js?v=9.77"></script>
-<script defer src="js/ui-bag-end.js?v=9.77"></script>
-<script defer src="js/ui-panel.js?v=9.77"></script>
-<script defer src="js/ui-panel-edit.js?v=9.77"></script>
-<script defer src="js/ui-rate-sheet.js?v=9.77"></script>
-<script defer src="js/ui-palette.js?v=9.77"></script>
-<script defer src="js/ui-shortcuts.js?v=9.77"></script>
-<script defer src="js/ui-tuning.js?v=9.77"></script>
-<script defer src="js/ui-share.js?v=9.77"></script>
-<script defer src="js/ui-welcome.js?v=9.77"></script>
-<script defer src="js/app.js?v=9.77"></script>
+<script defer src="js/ui-coffees.js?v=9.78"></script>
+<script defer src="js/ui-shelf.js?v=9.78"></script>
+<script defer src="js/ui-bag-end.js?v=9.78"></script>
+<script defer src="js/ui-panel.js?v=9.78"></script>
+<script defer src="js/ui-panel-edit.js?v=9.78"></script>
+<script defer src="js/ui-rate-sheet.js?v=9.78"></script>
+<script defer src="js/ui-palette.js?v=9.78"></script>
+<script defer src="js/ui-shortcuts.js?v=9.78"></script>
+<script defer src="js/ui-tuning.js?v=9.78"></script>
+<script defer src="js/ui-share.js?v=9.78"></script>
+<script defer src="js/ui-welcome.js?v=9.78"></script>
+<script defer src="js/app.js?v=9.78"></script>
 </body>
 </html>
