@@ -529,6 +529,8 @@ Object.assign(I18N_FR, {
     rs_none: { fr: "Source non précisée" },
     rs_same: { fr: "Ta recette suit la source." },
     rs_temp_none: { fr: "non donnée" },
+    rs_temp_roasts_title: { fr: "Selon la torréfaction : {l}. Ton café : {r}." },
+    rs_temp_roasts_title_any: { fr: "Selon la torréfaction : {l}. Choisis un café pour avoir son chiffre." },
     rs_try: { fr: "Essayer la source" },
     rs_keep: { fr: "Garder pour cette recette" },
     rs_tried: { fr: "Les valeurs de la source sont dans ta tasse." },

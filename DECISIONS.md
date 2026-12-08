@@ -3172,6 +3172,18 @@ recettes dont l'auteur en publie une la portent (Tetsu 4:6, Better 1 Cup, One
 and Done, dans `TEMP_BY_ROAST`). La note de la recette n'est pas touchée, ce
 qui aurait demandé une étape de schéma pour une phrase.
 
+### v9.74 : les trois chiffres sous la température de la source
+
+Chris, devant la Tetsu 4:6 sur un medium : « ces 3 choix apparaissent toujours
+pas ici, fais-les apparaître stp, ou au moins au hover ». La case « Source »
+disait 88 °C, juste mais muet sur les deux autres.
+
+VISIBLES, PAS SEULEMENT AU SURVOL. Le survol n'existe pas au doigt, et c'est
+au téléphone que Chris brasse. La liste est petite et grise, la ligne de ton
+café en gras : elle se lit sans voler la vedette au chiffre retenu. Le survol
+(`title` de la case) ajoute la phrase complète. Les chiffres viennent de
+`TEMP_BY_ROAST`, la même table que la saisie : jamais de deuxième source à tenir.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

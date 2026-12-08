@@ -147,6 +147,19 @@ const M = UI.recipeSourceMath;
   fields["f-water"].value = "225";
   check("all three agree: no action, « suit la source »", /rs_same/.test(UI.compareHtml(seed("one-and-done"))) && !/data-rs=/.test(UI.compareHtml(seed("one-and-done"))));
   fields["f-water"].value = "250";
+  // The three roast figures under the source's temperature (v9.74).
+  DATA.state.coffees = [{ id: "cm", roast: "Medium" }];
+  fields["f-coffee"].value = "cm";
+  const t46 = UI.compareHtml(seed("tetsu-devil"));
+  check("the 4:6 on a medium: 88 °C, then the three roasts, medium in bold, said in the tooltip",
+    /<span>88 °C<\/span><span class="rs-roasts"><span class="rs-roast">claire 93<\/span><span class="rs-roast rs-roast-on">medium 88<\/span><span class="rs-roast">foncée 83<\/span><\/span>/.test(t46) &&
+    /td class="rs-src" title="[^"]+"><span>88 °C/.test(t46), t46.slice(t46.indexOf("rs_row_temp"), t46.indexOf("rs_row_temp") + 600));
+  check("Hoffmann carries his three, One and Done too", /rs-roast-on">medium 95/.test(UI.compareHtml(seed("hoffmann-1cup"))) &&
+    /rs-roast-on">medium 91/.test(UI.compareHtml(seed("one-and-done"))));
+  fields["f-coffee"].value = "";
+  check("no coffee: the three, none in bold", /rs-roasts/.test(UI.compareHtml(seed("tetsu-devil"))) && !/rs-roast-on/.test(UI.compareHtml(seed("tetsu-devil"))));
+  check("a single figure or none: no roast line", !/rs-roasts/.test(UI.compareHtml(seed("chronicler"))) && !/rs-roasts/.test(UI.compareHtml(seed("neo-brew"))));
+  DATA.state.coffees = [];
   const brikka = UI.compareHtml(seed("brikka-classique"));
   check("the Brikka: two columns, no temperature, « source non précisée »", /rs-two/.test(brikka) && !/rs_row_temp/.test(brikka) && /rs_none/.test(brikka) && !/data-rs=/.test(brikka));
   check("the one line summary tints the gap and names the author",

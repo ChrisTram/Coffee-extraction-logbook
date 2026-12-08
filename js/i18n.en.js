@@ -1257,6 +1257,8 @@ const I18N_EN = {
     rs_none: "Source not stated",
     rs_same: "Your recipe follows the source.",
     rs_temp_none: "not given",
+    rs_temp_roasts_title: "By roast level: {l}. Your coffee: {r}.",
+    rs_temp_roasts_title_any: "By roast level: {l}. Pick a coffee to get its figure.",
     rs_try: "Try the source",
     rs_keep: "Keep for this recipe",
     rs_tried: "The source's values are in your cup.",

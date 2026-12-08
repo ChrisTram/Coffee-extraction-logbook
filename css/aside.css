@@ -35,7 +35,7 @@
 .rs-table td.rs-src { color: var(--muted); }
 /* The gap: the source's figure on a small accent wash, nothing louder. */
 .rs-table td.rs-gap { color: var(--accent-strong); }
-.rs-table td.rs-gap > span {
+.rs-table td.rs-gap > span:first-child {
   background: var(--accent-bg);
   border-radius: 6px;
   padding: 1px 5px;
@@ -72,7 +72,7 @@
   to { opacity: 1; transform: none; }
 }
 /* The gap's wash breathes in once when it appears with the card. */
-.rs-in td.rs-gap > span { animation: rs-gap-in 520ms ease-out 220ms both; }
+.rs-in td.rs-gap > span:first-child { animation: rs-gap-in 520ms ease-out 220ms both; }
 @keyframes rs-gap-in {
   from { background: transparent; }
   to { background: var(--accent-bg); }
@@ -84,5 +84,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rs-in tbody tr, .rs-in .rs-meta, .rs-in .rs-actions, .rs-in td.rs-gap > span { animation: none; }
+  .rs-in tbody tr, .rs-in .rs-meta, .rs-in .rs-actions, .rs-in td.rs-gap > span:first-child { animation: none; }
 }
+
+/* THE THREE ROAST FIGURES (v9.74), under the source's temperature when its
+   author gives one per roast: small, muted, this coffee's in bold. Each
+   figure wraps as a whole. */
+.rs-roasts { display: block; margin-top: 3px; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
+.rs-roast { display: inline-block; white-space: nowrap; margin-right: 7px; }
+.rs-roast:last-child { margin-right: 0; }
+.rs-roast-on { color: var(--ink); font-weight: 600; }
+.rs-table td.rs-gap .rs-roast-on { color: var(--accent-strong); }

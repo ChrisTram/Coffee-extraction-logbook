@@ -77,6 +77,24 @@
     if (s.tempText) return I18N.tr(s.tempText);
     return has(s.temp) ? degrees(s.temp) : I18N.t("rs_temp_none");
   }
+  /* THE THREE ROAST FIGURES (v9.74). Chris: « ces 3 choix apparaissent
+     toujours pas ici ». A recipe whose author gives one temperature per roast
+     (TEMP_BY_ROAST) showed only the figure for this coffee. Under it, a small
+     line now lists the three, this coffee's in bold; the cell's tooltip says
+     it in words. Nothing for a recipe with a single figure. */
+  function roastTemps(r, coffee) {
+    const table = TEMP_BY_ROAST[r.id];
+    if (!table) return null;
+    const keys = Object.keys(table);
+    const name = k => I18N.tr(k).toLowerCase();
+    const current = coffee && table[coffee.roast] ? coffee.roast : "";
+    const list = keys.map(k => name(k) + " " + degrees(table[k])).join(", ");
+    return {
+      html: '<span class="rs-roasts">' + keys.map(k =>
+        '<span class="rs-roast' + (k === current ? " rs-roast-on" : "") + '">' + esc(name(k)) + " " + esc(fmtDecimal(table[k], 1)) + "</span>").join("") + "</span>",
+      title: current ? I18N.t("rs_temp_roasts_title", { l: list, r: name(current) }) : I18N.t("rs_temp_roasts_title_any", { l: list }),
+    };
+  }
   const volume = (r, d, w) => (r.method === "Switch" && has(d) && has(w) ? UI.estimatedVolume(Number(d), Number(w)) : 0);
 
   // The line under the table: who, the time window, the grind.
@@ -104,7 +122,7 @@
     ];
     if (r.method === "Switch") {
       rows.push({ k: "temp", label: I18N.t("rs_row_temp"), now: degrees(now.temp), mine: degrees(mine.temp), src: s ? sourceTempLabel(r, coffee) : "",
-        off: off(now.temp, mine.temp), gap: gaps.temp });
+        off: off(now.temp, mine.temp), gap: gaps.temp, extra: s ? roastTemps(r, coffee) : null });
       const v = (d, w) => { const x = volume(r, d, w); return x ? "≈ " + x + " ml" : "·"; };
       rows.push({ k: "cup", label: I18N.t("rs_row_cup"), now: v(now.dose, now.water), mine: v(mine.dose, mine.water), src: s ? v(s.dose, s.water) : "",
         off: volume(r, now.dose, now.water) !== volume(r, mine.dose, mine.water), gap: false });
@@ -117,7 +135,8 @@
     const body = rows.map((x, i) => '<tr style="--i:' + i + '"><th scope="row">' + esc(x.label) + "</th>" +
       '<td class="rs-now"><span data-live="' + x.k + '" class="' + (x.off ? "rs-off" : "") + '">' + esc(x.now) + "</span></td>" +
       "<td>" + esc(x.mine) + "</td>" +
-      (s ? '<td class="rs-src' + (x.gap ? " rs-gap" : "") + '"><span>' + esc(x.src) + "</span></td>" : "") + "</tr>").join("");
+      (s ? '<td class="rs-src' + (x.gap ? " rs-gap" : "") + '"' + (x.extra ? ' title="' + esc(x.extra.title) + '"' : "") + "><span>" + esc(x.src) + "</span>" +
+        (x.extra ? x.extra.html : "") + "</td>" : "") + "</tr>").join("");
     const tryIt = s && sourceGaps(r, now, coffee).any;
     const keep = s && gaps.any;
     const actions = tryIt || keep
