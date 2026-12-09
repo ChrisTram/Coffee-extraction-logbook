@@ -344,7 +344,8 @@ export function createLogbookServer(options = {}) {
     const list = name => (Array.isArray(t[name]) ? t[name] : []);
     const state = {
       coffees: list("coffees").map(r => S.normalizeCoffee(r)),
-      extractions: list("extractions").map(r => S.normalizeExtraction(r)),
+      // v9.81: the estimates from before the thermometer are blanked, as in the app.
+      extractions: S.dropEstimatedTemps(list("extractions").map(r => S.normalizeExtraction(r))),
       recipes: list("recipes").map(r => S.normalizeRecipe(r)),
       cups: list("cups").map(r => S.normalizeCup(r)),
       purchases: list("purchases").map(r => S.normalizePurchase(r)),

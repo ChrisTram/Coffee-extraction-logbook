@@ -162,8 +162,8 @@ const server = makeServer({ db, token: TOKEN });
   check("an unknown name is a clear error", none.isError && none.text.includes("Aucun café"));
 
   const cups = await call(server, "recent_cups", {});
-  check("recent_cups lists the last cups, newest first", cups.text.indexOf("Ethiopia Sidamo") < cups.text.indexOf("Ethiopia Guji") &&
-    cups.text.includes("note 8/10") && cups.text.includes("mouture 1.5.0") && cups.text.includes("92 °C") &&
+  check("recent_cups lists the last cups, newest first, without the estimated temperatures of before 12 Oct (v9.81)", cups.text.indexOf("Ethiopia Sidamo") < cups.text.indexOf("Ethiopia Guji") &&
+    cups.text.includes("note 8/10") && cups.text.includes("mouture 1.5.0") && !cups.text.includes("92 °C") &&
     cups.text.includes("temps 3:10") && cups.text.includes("fruité, sucré") && cups.text.includes("très bon"), cups.text);
   const cupsOne = await call(server, "recent_cups", { coffee: "guji", limit: 5 });
   check("recent_cups for one coffee", cupsOne.text.includes("Ethiopia Guji") && !cupsOne.text.includes("Brikka classique"), cupsOne.text);

@@ -444,7 +444,21 @@ const DATA_SCHEMA = (() => {
     return id;
   }
 
+  /* THE THERMOMETER (v9.36). Until the morning of 12 October 2026 the Switch
+     temperatures were estimates from the kettle's time on the stove, and
+     Chris found them off the mark: he asked to ignore them. They are blanked
+     when the data is READ (local load and sync), never deleted from the
+     stored document: removing this rule brings them back. A cup that is
+     edited afterwards is saved without its estimate. The demo keeps its own.
+     v9.81: here, shared with the catalogue connector (tools/logbook-mcp.mjs),
+     which showed them and could carry one into a new cup. */
+  const THERMOMETER_FROM = "2026-10-12T12:00";
+  function dropEstimatedTemps(list) {
+    return list.map(x => x.temperature_c !== "" && String(x.date_time || "") < THERMOMETER_FROM ? { ...x, temperature_c: "" } : x);
+  }
+
   return {
+    THERMOMETER_FROM, dropEstimatedTemps,
     COFFEE_COLS, EXT_COLS, SETTINGS_ID, SETTINGS_COLS, RECIPE_COLS, CUP_COLS, PURCHASE_COLS,
     HISTORICAL_FIRE_POWER,
     stampRow, carryTimestamps, newId, localDateToday, clockNow, setClockOffset,

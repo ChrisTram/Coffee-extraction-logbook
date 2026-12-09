@@ -21,7 +21,7 @@ const DATA = (() => {
   const { COFFEE_COLS, EXT_COLS, SETTINGS_ID, SETTINGS_COLS, RECIPE_COLS, CUP_COLS, PURCHASE_COLS,
     stampRow, carryTimestamps, newId, localDateToday, clockNow, setClockOffset,
     normalizeCoffee, normalizeExtraction, normalizeSettings, normalizeRecipe, normalizePurchase,
-    normalizeCup, recipeToRow, defaultRecipes, defaultCups } = DATA_SCHEMA;
+    normalizeCup, recipeToRow, defaultRecipes, defaultCups, THERMOMETER_FROM, dropEstimatedTemps } = DATA_SCHEMA;
   const { openDB, kvGet, kvSet, kvSetMany, kvDeleteMany, checkPermission, writeFile, readFile, download } = DATA_STORE;
 
   const state = {
@@ -496,16 +496,8 @@ const DATA = (() => {
     };
   }
 
-  /* THE THERMOMETER (v9.36). Until the morning of 12 October 2026 the Switch
-     temperatures were estimates from the kettle's time on the stove, and
-     Chris found them off the mark: he asked to ignore them. They are blanked
-     when the data is READ (local load and sync), never deleted from the
-     stored document: removing this rule brings them back. A cup that is
-     edited afterwards is saved without its estimate. The demo keeps its own. */
-  const THERMOMETER_FROM = "2026-10-12T12:00";
-  function dropEstimatedTemps(list) {
-    return list.map(x => x.temperature_c !== "" && String(x.date_time || "") < THERMOMETER_FROM ? { ...x, temperature_c: "" } : x);
-  }
+  /* THE THERMOMETER (v9.36): THERMOMETER_FROM and dropEstimatedTemps live in
+     DATA_SCHEMA since v9.81, so the catalogue connector reads the same rule. */
 
   // Adopts merged, normalised tables, with the starter recipes and cups as a fallback.
   function adoptTables(merged) {

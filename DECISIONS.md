@@ -3354,6 +3354,13 @@ UNE BANDE, PAS UNE ZONE. Colorer le fond du graphique par fenêtre aurait
 mélangé les sachets. Une bande fine par sachet, sur les mêmes jours que les
 courbes, se lit seule et ne cache rien des grammes.
 
+### v9.81 : la règle du thermomètre dans le schéma
+
+Chris a redemandé d'ignorer les températures d'avant son thermomètre ; c'était
+fait depuis la v9.36 dans l'app, mais à la lecture seulement, dans data.js,
+que le connecteur MCP ne charge pas. La règle passe dans DATA_SCHEMA, chargé
+par les deux, plutôt que d'être recopiée : une seule date à changer.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
