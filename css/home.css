@@ -465,7 +465,10 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .hk-lanes { position: relative; display: grid; gap: 4px; margin: 8px 0 0 22px; padding-top: 16px; }
 .hk-lanes-key { position: absolute; top: 0; left: 0; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
 .hk-lane { position: relative; height: 8px; margin: 5px 0; border-radius: 4px; background: var(--lines-soft, var(--lines)); }
-.hk-lane .roast-at { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-style: normal; font-weight: 600; color: var(--c); white-space: nowrap; line-height: 1; }
+.hk-lane.has-roast { margin-bottom: 20px; }
+.hk-lane .roast-at { position: absolute; top: calc(100% + 5px); transform: translateX(-50%); font-size: 0.75rem; font-style: normal; font-weight: 600; color: var(--c); white-space: nowrap; line-height: 1; }
+.hk-lane .roast-at.at-start { transform: translateX(-6px); }
+.hk-lane .roast-at.at-end { transform: translateX(calc(-100% + 6px)); }
 .hk-lane i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
 .hk-lane .rest { background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px 5px); opacity: 0.55; }
 .hk-lane .best { background: var(--c); }

@@ -589,13 +589,15 @@
        on the same days as the drawing. Grey while it rests, its colour
        when it is at its best, paler while still good; a dot on the roast. */
     const span = (a, z, cls) => { const l = x(relKey(a)), r = x(relKey(z)); return r > l ? '<i class="' + cls + '" style="left:' + pc(l) + ";width:" + pc(r - l) + '"></i>' : ""; };
-    // The roast's date beside its dot, on its left, or its right near the start.
-    const roastLabel = (l, text) => '<em class="roast-at" style="' + (l < 0.18 ? "left:calc(" + pc(l) + " + 8px)" : "right:calc(" + pc(1 - l) + " + 8px)") + '">' + escapeHtml(text) + "</em>";
+    /* The roast's date UNDER its dot, like a tick on an axis (v9.86): beside
+       it, it sat on the hatched rest and could not be read. Centred on the
+       dot, flush with the side near either end. */
+    const roastLabel = (l, text) => '<em class="roast-at' + (l < 0.04 ? " at-start" : l > 0.96 ? " at-end" : "") + '" style="left:' + pc(l) + '">' + escapeHtml(text) + "</em>";
     const lanes = bags.filter(b => b.win).map(b => {
       const w = b.win, inRange = relKey(w.roast) >= from;
       const tip = I18N.t("hc_win_tip", { c: coffeeName(b.id), r: dayMonth(new Date(w.roast + "T12:00")), a: dayMonth(new Date(w.from + "T12:00")),
         z: dayMonth(new Date(w.to + "T12:00")), u: dayMonth(new Date(w.until + "T12:00")) });
-      return '<div class="hk-lane c' + codes.colour(b.id) + '" title="' + titleAttr(tip) + '">' + span(w.roast, w.from, "rest") + span(w.from, w.to, "best") + span(w.to, w.until, "fade") +
+      return '<div class="hk-lane c' + codes.colour(b.id) + (inRange ? " has-roast" : "") + '" title="' + titleAttr(tip.replace(/\.\.$/, ".")) + '">' + span(w.roast, w.from, "rest") + span(w.from, w.to, "best") + span(w.to, w.until, "fade") +
         (inRange ? '<b class="roast" style="left:' + pc(x(relKey(w.roast))) + '"></b>' + roastLabel(x(relKey(w.roast)), dayMonth(new Date(w.roast + "T12:00"))) : "") + "</div>";
     }).join("");
     const lanesHtml = lanes ? '<div class="hk-lanes" aria-hidden="true"><span class="hk-lanes-key">' + escapeHtml(I18N.t("hc_win_key")) + "</span>" + lanes +
