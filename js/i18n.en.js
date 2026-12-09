@@ -1280,6 +1280,10 @@ const I18N_EN = {
     rm_legend_bar: "what it can brew, where it shines",
     rm_avg: "{m} at home, {n} cup{s}",
     rm_never: "never brewed",
+    // window (v9.80)
+    hc_win_key: "Rest, best window, still good, from the roast (dot)",
+    hc_win_line: "roasted {r} · best {a} to {z}",
+    hc_win_tip: "{c}: roasted {r}, resting until {a}, best from {a} to {z}, still good until {u}.",
     // grinder (v9.79)
     grind_face: "dial {f}",
     grind_move_from_cup: "Your grinder has stayed at {d} (dial {f}) since your last cup.",

@@ -724,6 +724,10 @@ Object.assign(I18N_FR, {
     rm_legend_bar: { fr: "ce qu'elle sait brasser, là où elle brille" },
     rm_avg: { fr: "{m} chez toi, {n} tasse{s}" },
     rm_never: { fr: "jamais brassée" },
+    // window (v9.80)
+    hc_win_key: { fr: "Repos, meilleure fenêtre, encore bon, depuis la torréfaction (point)" },
+    hc_win_line: { fr: "torréfié le {r} · au mieux du {a} au {z}" },
+    hc_win_tip: { fr: "{c} : torréfié le {r}, au repos jusqu'au {a}, au mieux du {a} au {z}, encore bon jusqu'au {u}." },
     // grinder (v9.79)
     grind_face: { fr: "cadran {f}" },
     grind_move_from_cup: { fr: "Ton moulin est resté à {d} (cadran {f}) depuis ta dernière tasse." },

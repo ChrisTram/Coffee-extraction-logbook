@@ -547,15 +547,19 @@
       const cups = o.exts.filter(e => TOOLS.drawsFrom(e, id) && (stock.corrected ? String(e.date_time) > String(stock.corrected) : dayOf(e.date_time) >= since))
         .map(e => ({ date_time: e.date_time, grams: TOOLS.gramsFrom(e, id, UI.fallbacks.dose) }));
       const pace = BAGS.pace(cups, since, todayKey, undefined, UI.awayPeriods());
-      return { id: id, since: since, pace: pace, line: bagLine(s.leftover, cups, since, o.now, pace ? pace.perDay : 0) };
+      // v9.80: the roast's window, when the bag says its roast date.
+      const win = BAGS.roastWindow(stock.roastDate, s.coffee.roast);
+      return { id: id, since: since, pace: pace, win: win, line: bagLine(s.leftover, cups, since, o.now, pace ? pace.perDay : 0) };
     }).filter(Boolean);
     if (!bags.length) return "";
     // One clock for all the bags: days from today (negative before).
     const t0 = b => new Date(b.since + "T00:00").getTime();
     const day0 = new Date(o.now).getTime();
     const rel = (b, t) => (t0(b) + t * DAY_MS - day0) / DAY_MS;
-    const from = Math.max(-STOCK_BACK, Math.min(...bags.map(b => rel(b, 0)), -1));
-    const to = Math.min(STOCK_AHEAD, Math.max(...bags.map(b => (b.line.end === null ? 3 : rel(b, b.line.end))), 3) + 1);
+    const relKey = k => (new Date(k + "T00:00").getTime() - day0) / DAY_MS;
+    // The roast and the end of the window widen the days too (v9.80), within the same bounds.
+    const from = Math.max(-STOCK_BACK, Math.min(...bags.map(b => rel(b, 0)), ...bags.filter(b => b.win).map(b => relKey(b.win.roast)), -1));
+    const to = Math.min(STOCK_AHEAD, Math.max(...bags.map(b => (b.line.end === null ? 3 : rel(b, b.line.end))), ...bags.filter(b => b.win).map(b => relKey(b.win.until)), 3) + 1);
     const top = Math.max(...bags.map(b => b.line.start), 1);
     const x = d => Math.max(0, Math.min(1, (d - from) / (to - from)));
     const y = g => 0.06 + (1 - g / top) * 0.88;
@@ -581,17 +585,35 @@
     const date = d => { const t = new Date(o.now); t.setDate(t.getDate() + Math.round(d)); return t; };
     const axis = '<div class="hc-taxis" aria-hidden="true"><span class="start" style="left:0">' + escapeHtml(dayMonth(date(from))) + '</span><span class="now" style="left:' + pc(x(0)) + '">' +
       escapeHtml(I18N.t("date_today").toLowerCase()) + '</span><span class="end" style="left:100%">' + escapeHtml(dayMonth(date(to))) + "</span></div>";
+    /* THE WINDOWS (v9.80): one thin lane per bag whose roast date is known,
+       on the same days as the drawing. Grey while it rests, its colour
+       when it is at its best, paler while still good; a dot on the roast. */
+    const span = (a, z, cls) => { const l = x(relKey(a)), r = x(relKey(z)); return r > l ? '<i class="' + cls + '" style="left:' + pc(l) + ";width:" + pc(r - l) + '"></i>' : ""; };
+    // The roast's date beside its dot, on its left, or its right near the start.
+    const roastLabel = (l, text) => '<em class="roast-at" style="' + (l < 0.18 ? "left:calc(" + pc(l) + " + 8px)" : "right:calc(" + pc(1 - l) + " + 8px)") + '">' + escapeHtml(text) + "</em>";
+    const lanes = bags.filter(b => b.win).map(b => {
+      const w = b.win, inRange = relKey(w.roast) >= from;
+      const tip = I18N.t("hc_win_tip", { c: coffeeName(b.id), r: dayMonth(new Date(w.roast + "T12:00")), a: dayMonth(new Date(w.from + "T12:00")),
+        z: dayMonth(new Date(w.to + "T12:00")), u: dayMonth(new Date(w.until + "T12:00")) });
+      return '<div class="hk-lane c' + codes.colour(b.id) + '" title="' + titleAttr(tip) + '">' + span(w.roast, w.from, "rest") + span(w.from, w.to, "best") + span(w.to, w.until, "fade") +
+        (inRange ? '<b class="roast" style="left:' + pc(x(relKey(w.roast))) + '"></b>' + roastLabel(x(relKey(w.roast)), dayMonth(new Date(w.roast + "T12:00"))) : "") + "</div>";
+    }).join("");
+    const lanesHtml = lanes ? '<div class="hk-lanes" aria-hidden="true"><span class="hk-lanes-key">' + escapeHtml(I18N.t("hc_win_key")) + "</span>" + lanes +
+      '<i class="hk-lanes-now" style="left:' + pc(x(0)) + '"></i></div>' : "";
     const list = '<ul class="hk-list">' + bags.map(b => {
       const end = b.line.end === null ? null : date(rel(b, b.line.end));
+      const w = b.win, dm = k => dayMonth(new Date(k + "T12:00"));
+      const winText = w ? I18N.t("hc_win_line", { r: dm(w.roast), a: dm(w.from), z: dm(w.to) }) : "";
       return '<li><button type="button" class="hk-bag" data-sheet="' + titleAttr(b.id) + '"><i class="hc-dot c' + codes.colour(b.id) + '" aria-hidden="true"></i>' +
         '<span class="hk-name">' + escapeHtml(coffeeName(b.id)) + "</span><b>" + Math.round(b.line.left) + " g</b>" +
         '<span class="hk-pace">' + escapeHtml(b.pace ? I18N.t("cf_fact_pace_v", { g: fmtDecimal(b.pace.perDay, 1) }) : I18N.t("hc_stock_no_pace")) + "</span>" +
-        '<span class="hk-until">' + escapeHtml(end ? I18N.t("hc_stock_until", { d: dayMonth(end) }) : "") + "</span></button></li>";
+        '<span class="hk-until">' + escapeHtml(end ? I18N.t("hc_stock_until", { d: dayMonth(end) }) : "") + "</span>" +
+        (winText ? '<span class="hk-win">' + escapeHtml(winText) + "</span>" : "") + "</button></li>";
     }).join("") + "</ul>";
     // Two parts: the drawing, and the figures of each bag (side by side on a wide card).
     return '<div class="card-head"><h3>' + escapeHtml(I18N.t("hc_stock_title")) + '</h3></div><p class="hc-sub">' + escapeHtml(I18N.t("hc_stock_sub")) + "</p>" +
       '<div class="hk-parts"><div class="hk-draw"><div class="hc-plot hc-plot-small"><div class="hc-yaxis" aria-hidden="true">' + labels + '</div><svg class="hc-svg" role="img" aria-label="' +
-      titleAttr(I18N.t("hc_stock_aria", { n: bags.length, s: plural(bags.length) })) + '" width="100%" height="100%">' + svg + "</svg></div>" + axis + "</div>" + list + "</div>";
+      titleAttr(I18N.t("hc_stock_aria", { n: bags.length, s: plural(bags.length) })) + '" width="100%" height="100%">' + svg + "</svg></div>" + axis + lanesHtml + "</div>" + list + "</div>";
   }
 
   // ---------- Render and wiring ----------

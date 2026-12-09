@@ -273,6 +273,31 @@ const BAGS = (() => {
     return known.length ? known.reduce((a, c) => a + num(c.price) / num(c.size) * num(c.grams), 0) / known.length : null;
   }
 
+  /* THE ROAST'S WINDOW (v9.80). Chris: « je dois le boire d'ici quand ? C'est
+     quoi sa bonne fenêtre ? ». Days counted from the ROAST, for filter: a
+     bean rests while it degasses (a light, dense one longer), is at its best
+     for a few weeks, then still good but fading. The usual guidance of
+     specialty roasters for pour-over, by roast level (ROAST_LEVELS index):
+       claire, medium claire: rest 7 d, best 10 to 30 d, fine until 45 d;
+       medium: rest 5 d, best 7 to 28 d, until 40 d;
+       medium foncée, foncée: rest 3 d, best 4 to 21 d, until 30 d.
+     An unknown level reads as medium. Null without a readable roast date.
+     Pure: returns day keys. */
+  const ROAST_WINDOWS = [
+    { rest: 7, from: 10, to: 30, until: 45 },
+    { rest: 7, from: 10, to: 30, until: 45 },
+    { rest: 5, from: 7, to: 28, until: 40 },
+    { rest: 3, from: 4, to: 21, until: 30 },
+    { rest: 3, from: 4, to: 21, until: 30 },
+  ];
+  function roastWindow(roastDate, roastLevel) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(roastDate || ""))) return null;
+    const i = typeof ROAST_LEVELS !== "undefined" ? ROAST_LEVELS.indexOf(roastLevel) : -1;
+    const w = ROAST_WINDOWS[i < 0 ? 2 : i];
+    const at = n => { const d = new Date(roastDate + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    return { roast: roastDate, rest: at(w.rest), from: at(w.from), to: at(w.to), until: at(w.until), days: w };
+  }
+
   return { isSpent, shelfOf, shelves, entryJars, entryChoices, resumeCup, bagCups, lockKey, nextCup, nextCupSettings, dialFrames,
-    daysBetween, cupsLeft, pace, finishDay, stockTotals, monthSpend, cupCost };
+    daysBetween, cupsLeft, pace, finishDay, stockTotals, monthSpend, cupCost, roastWindow };
 })();

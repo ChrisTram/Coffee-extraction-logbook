@@ -3339,6 +3339,21 @@ LA ZONE DORÉE. Elle est calculée sur toutes les tasses du café ; une recette
 qui impose sa molette s'en écarte exprès. Sa phrase se tait alors, l'arc
 reste sur le dessin.
 
+### v9.80 : une fenêtre de dégustation comptée depuis la torréfaction
+
+La fraîcheur du carnet compte depuis l'OUVERTURE (v8.46) parce que les
+sachets de Chris n'avaient presque jamais de date de torréfaction, et la
+fenêtre de la fiche café s'apprend de ses notes. Le Gesha en porte une, et
+Chris demande quand le boire : c'est une question d'avant la première tasse,
+que ses notes ne peuvent pas encore dire. La fenêtre vient donc d'une règle
+fixe par torréfaction (BAGS.roastWindow), celle que donnent couramment les
+torréfacteurs de spécialité pour le filtre, et seulement quand la date est
+connue : sans date, rien n'est inventé.
+
+UNE BANDE, PAS UNE ZONE. Colorer le fond du graphique par fenêtre aurait
+mélangé les sachets. Une bande fine par sachet, sur les mêmes jours que les
+courbes, se lit seule et ne cache rien des grammes.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

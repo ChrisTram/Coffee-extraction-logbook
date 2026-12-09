@@ -85,6 +85,15 @@ const { BAGS } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { BAGS };
   const cost = BAGS.cupCost([{ grams: 15, price: 125000, size: 250 }, { grams: 20, price: 87000, size: 250 }, { grams: 15, price: "", size: 250 }, { grams: 15, price: 1000, size: 0 }]);
   check("the price of a cup: each at its bag's price per gram, the unknown ones left out", Math.abs(cost - (7500 + 6960) / 2) < 1e-9, String(cost));
   check("no price anywhere, no figure (never a free cup)", BAGS.cupCost([{ grams: 15, price: "", size: 250 }]) === null && BAGS.cupCost([]) === null);
+
+  // v9.80: the roast's window, by roast level.
+  const gesha = BAGS.roastWindow("2026-12-03", "Medium claire");
+  check("a medium-light roasted on 3 Dec rests until the 13th, best to 2 Jan, good until 17 Jan",
+    gesha && gesha.from === "2026-12-13" && gesha.to === "2027-01-02" && gesha.until === "2027-01-17" && gesha.rest === "2026-12-10", JSON.stringify(gesha));
+  const dark = BAGS.roastWindow("2026-12-03", "Foncée");
+  check("a dark one is ready sooner and fades sooner", dark.from === "2026-12-07" && dark.until === "2027-01-02", JSON.stringify(dark));
+  check("an unknown level reads as medium, no date gives nothing",
+    BAGS.roastWindow("2026-12-03", "").to === "2026-12-31" && BAGS.roastWindow("", "Claire") === null && BAGS.roastWindow("3 déc.", "Claire") === null);
 }
 
 // ---------- The page ----------

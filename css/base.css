@@ -878,3 +878,12 @@ button { font-family: inherit; }
 .btn-icon:hover { border-color: var(--accent); }
 
 .btn-icon::after { content: ""; position: absolute; inset: -6px -2px; }
+
+/* v9.80: the 4:6 option chip (« sucré, corps plein », its bars) is wider than
+   a cell of the hover sheet: nowrap, it ran over the cup's cost next to it.
+   Its item takes the whole row, and the chip may wrap. */
+.detail-item:has(.vchip) { grid-column: 1 / -1; }
+.detail-item .vchip { white-space: normal; align-self: flex-start; }
+/* Its words are not the item's small capital label: « sucré · corps plein ». */
+.detail-item .vchip { font-size: 0.76rem; color: var(--text); text-transform: none; letter-spacing: 0; }
+.detail-item .vchip span { font-size: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
