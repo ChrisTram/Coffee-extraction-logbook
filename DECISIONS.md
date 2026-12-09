@@ -3393,6 +3393,13 @@ réglage qu'on vise sans compter. Les graines successives de l'Emi sont
 gardées (EMI_OLD_SEEDS) pour que la recette stockée suive depuis n'importe
 laquelle, toujours à la condition que molette ET note soient celles d'origine.
 
+### v9.85 : un numéro sous l'essai, pas un calcul
+
+Chris : « je veux juste baisser de 1 par rapport à mon essai ». Un seul
+paramètre change d'une tasse à l'autre, d'un pas qu'il peut refaire de tête :
+1.8.0 devient 1.7.0, 1.7.2 au cadran. Les moitiés et les tiers des v9.83 et
+v9.84 répondaient à une question qu'il ne posait pas.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

@@ -376,7 +376,8 @@ const STARTER_RECIPES = [
      Its dial is the second one not to be 1.5.0: 25 Comandante clicks are
      about 750 µm, 1.8.0 on the C5, but the C5 drains faster at the same gap
      (Chris's first Emi at 1.8.0: 1:35 for 2:20): 1.6.0 in v9.83, then
-     1.6.3 since v9.84, halfway, 1.7.0 on the printed dial
+     1.6.3 in v9.84, then 1.7.0 since v9.85: one number finer than the
+     cup Chris brewed, as he asked
      (ui-entry.js, wantedDial). */
   {
     id: "emi-fukahori",
@@ -387,7 +388,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Bloom en immersion vanne fermée, puis un seul long versement vanne ouverte : l'inverse de la Chronicler",
     dose: 15, water: 215, temp: 93, tempText: "93 °C",
-    dial: "1.6.3",
+    dial: "1.7.0",
     ratioText: "ratio 1:14,3, environ 185 ml en tasse",
     totalText: "total environ 2:20",
     milk: false,
@@ -399,7 +400,7 @@ const STARTER_RECIPES = [
     bestFor: "La source ne dit pas pour quels cafés : c'est la recette de tous les cafés MAME, simple et tolérante. Le bloom vanne fermée mouille tout le lit d'un coup, sans poche sèche ; la percolation qui suit donne la clarté. Mon idée : les lavés et les mediums, et les clairs que je veux nets sans les forcer.",
     pairedCoffees: ["Là Việt Balanced", "Ethiopia Gesha Jibabu Gori"],
     video: "https://europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor/",
-    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite : à 1.8.0, ma première Emi a fini en 1:35. Je la brasse donc à 1.6.3, à mi-chemin entre ma molette habituelle et 1.8.0 : 1.7.0 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : deux crans plus gros ; fini avant 2:00 : deux crans plus fin.",
+    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite : à 1.8.0 (1.8.2 au cadran), ma première Emi a fini en 1:35. Je la brasse donc un numéro plus fin, à 1.7.0 : 1.7.2 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : deux crans plus gros ; fini avant 2:00 : deux crans plus fin.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
   /* OLE KRISTIAN BØEN (v9.77). His World Brewers Cup 2021 recipe, published
@@ -439,12 +440,13 @@ const STARTER_RECIPES = [
 ];
 
 // Old recipe names: automatic migration of the history.
-/* The Emi's earlier seeds (v9.77 at 1.8.0, v9.83 at 1.6.0): a stored
+/* The Emi's earlier seeds (v9.77 at 1.8.0, v9.83 at 1.6.0, v9.84 at 1.6.3): a stored
    recipe still on one of them, dial and note, moves to the current seed
    (data-migrations.js); one Chris edited keeps his own. */
 const EMI_OLD_SEEDS = [
   { dial: "1.8.0", note: "25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5 (749 µm), trois numéros plus gros que ma molette habituelle : 1.8.2 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : un numéro plus gros ; fini avant 2:00 : un numéro plus fin." },
   { dial: "1.6.0", note: "25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite : à 1.8.0, ma première Emi a fini en 1:35. Je la brasse donc à 1.6.0, un numéro plus gros que ma molette habituelle : 1.6.2 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : deux crans plus gros ; fini avant 2:00 : deux crans plus fin." },
+  { dial: "1.6.3", note: "25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite : à 1.8.0, ma première Emi a fini en 1:35. Je la brasse donc à 1.6.3, à mi-chemin entre ma molette habituelle et 1.8.0 : 1.7.0 au cadran, puisque mon 1.5.0 est à 1.5.2. Plus long que 2:30 : deux crans plus gros ; fini avant 2:00 : deux crans plus fin." },
 ];
 
 const RECIPE_RENAMES = {
