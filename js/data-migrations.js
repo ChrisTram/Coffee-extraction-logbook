@@ -556,12 +556,13 @@ const DATA_MIGRATIONS = (() => {
         const seed = STARTER_RECIPES.find(d => d.id === r.id);
         if (seed && seed.video && !r.video) { r.video = seed.video; stampRow(r); }
       });
-      /* The Emi at 1.6.0 (v9.83): 1.8.0, the Comandante's 750 µm, drained
-         in 1:35 on Chris's C5. Only the stored recipe still on 1.8.0 with
-         the seed's old note moves, so a dial he set himself stays. */
+      /* The Emi's dial (v9.83, v9.84): 1.8.0, the Comandante's 750 µm,
+         drained in 1:35 on Chris's C5; 1.6.0, then 1.6.3, halfway. Only a
+         stored recipe still on an earlier seed, dial AND note, moves, so a
+         dial he set himself stays. */
       state.recipes.forEach(r => {
-        if (r.id !== "emi-fukahori" || r.dial !== "1.8.0" || typeof EMI_NOTE_BEFORE_V983 !== "string" ||
-            !String(r.note || "").includes(EMI_NOTE_BEFORE_V983)) return;
+        if (r.id !== "emi-fukahori" || typeof EMI_OLD_SEEDS === "undefined" ||
+            !EMI_OLD_SEEDS.some(o => r.dial === o.dial && String(r.note || "").includes(o.note))) return;
         const seed = STARTER_RECIPES.find(d => d.id === r.id);
         r.dial = seed.dial;
         r.note = seed.note;

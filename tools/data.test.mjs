@@ -48,9 +48,9 @@ const loader = new Function(
   "location",
   "indexedDB",
   "console",
-  source + "\nreturn { DATA, SYNC, GRIND, STARTER_RECIPES, EMI_NOTE_BEFORE_V983, DIAGNOSTICS, DIAGNOSTIC_GROUPS, DIAGNOSTIC_CORRECTIONS, DIAGNOSTIC_WHEN, DIAGNOSTIC_LEVERS, TUNING, scalePours, POUR_THRESHOLD_G, temperatureFromHeating, heatTimeForTemperature, COFFEE_RECIPE_MATRIX, coffeeProfile, DESCRIPTOR_GROUPS, temperatureForCoffee, TETSU };"
+  source + "\nreturn { DATA, SYNC, GRIND, STARTER_RECIPES, EMI_OLD_SEEDS, DIAGNOSTICS, DIAGNOSTIC_GROUPS, DIAGNOSTIC_CORRECTIONS, DIAGNOSTIC_WHEN, DIAGNOSTIC_LEVERS, TUNING, scalePours, POUR_THRESHOLD_G, temperatureFromHeating, heatTimeForTemperature, COFFEE_RECIPE_MATRIX, coffeeProfile, DESCRIPTOR_GROUPS, temperatureForCoffee, TETSU };"
 );
-const { DATA, SYNC, GRIND, STARTER_RECIPES, EMI_NOTE_BEFORE_V983, DIAGNOSTICS, DIAGNOSTIC_GROUPS, DIAGNOSTIC_CORRECTIONS, DIAGNOSTIC_WHEN, DIAGNOSTIC_LEVERS, TUNING,
+const { DATA, SYNC, GRIND, STARTER_RECIPES, EMI_OLD_SEEDS, DIAGNOSTICS, DIAGNOSTIC_GROUPS, DIAGNOSTIC_CORRECTIONS, DIAGNOSTIC_WHEN, DIAGNOSTIC_LEVERS, TUNING,
   scalePours, POUR_THRESHOLD_G, temperatureFromHeating, heatTimeForTemperature, COFFEE_RECIPE_MATRIX, coffeeProfile, DESCRIPTOR_GROUPS, temperatureForCoffee, TETSU } =
   loader(undefined, { protocol: "file:" }, undefined, console);
 
@@ -838,7 +838,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("and the other recipes stay at 1.5.0",
     DATA.state.recipes.filter(r => r.id !== "neo-brew" && r.id !== "emi-fukahori").every(r => r.dial === "1.5.0"));
   const emi = DATA.state.recipes.find(r => r.id === "emi-fukahori");
-  check("on a new logbook, the Emi Fukahori keeps its 1.6.0 (v9.83)", emi && emi.dial === "1.6.0", emi && emi.dial);
+  check("on a new logbook, the Emi Fukahori keeps its 1.6.3 (v9.84)", emi && emi.dial === "1.6.3", emi && emi.dial);
 
   // No more per-device flags in the data layer.
   const data = SOURCE_DATA;
@@ -1558,17 +1558,21 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("and the Neo Brew really goes out of the Switch range",
     GRIND.parseDial("2.8.0").clicks > GRIND.METHODS.find(m => m.id === "switch").maxC && STARTER_RECIPES.find(r => r.id === "neo-brew").dial === "2.8.0");
   // v9.77: the source's 25 Comandante clicks are 1.8.0 on paper; v9.83: 1.8.0 drained in 1:35 on the C5, so 1.6.0.
-  check("the Emi Fukahori is brewed at 1.6.0, one number coarser than the single dial",
-    STARTER_RECIPES.find(r => r.id === "emi-fukahori").dial === "1.6.0");
+  // v9.84: 1.6.3, halfway between 1.5.0 and 1.8.0 (82.5 clicks), 1.7.0 on the printed dial.
+  check("the Emi Fukahori is brewed at 1.6.3, 1.7.0 on the printed dial",
+    STARTER_RECIPES.find(r => r.id === "emi-fukahori").dial === "1.6.3" && GRIND.faceDial("1.6.3") === "1.7.0");
   {
     // A stored Emi still on the old seed (1.8.0 and its note) moves; one Chris set himself stays.
     const seed = STARTER_RECIPES.find(r => r.id === "emi-fukahori");
-    const old = { ...seed, steps: seed.steps.map(e => ({ ...e })), pairedCoffees: [...seed.pairedCoffees], dial: "1.8.0", note: "Source : ... " + EMI_NOTE_BEFORE_V983 };
-    DATA.state.recipes = DATA.state.recipes.filter(r => r.id !== "emi-fukahori").concat([old]);
-    DATA.migrateData();
+    for (const o of EMI_OLD_SEEDS) {
+      const old = { ...seed, steps: seed.steps.map(e => ({ ...e })), pairedCoffees: [...seed.pairedCoffees], dial: o.dial, note: "Source : ... " + o.note };
+      DATA.state.recipes = DATA.state.recipes.filter(r => r.id !== "emi-fukahori").concat([old]);
+      DATA.migrateData();
+      const moved = DATA.state.recipes.find(r => r.id === "emi-fukahori");
+      check("v9.84: a stored Emi on the seed at " + o.dial + " moves to 1.6.3 with the new note",
+        moved.dial === "1.6.3" && moved.note === seed.note, moved.dial);
+    }
     const moved = DATA.state.recipes.find(r => r.id === "emi-fukahori");
-    check("v9.83: a stored Emi on the old seed moves to 1.6.0 with the new note",
-      moved.dial === "1.6.0" && moved.note === seed.note, moved.dial);
     moved.dial = "1.8.0";
     DATA.migrateData();
     check("v9.83: once moved, a 1.8.0 set by hand stays", DATA.state.recipes.find(r => r.id === "emi-fukahori").dial === "1.8.0");

@@ -3385,6 +3385,14 @@ comme la source le veut. La recette stockée ne bouge que si elle porte encore
 1.8.0 ET l'ancienne note de la graine : un réglage posé à la main reste, et
 pas de nouveau numéro de schéma pour un seul champ.
 
+### v9.84 : 1.6.3, la moitié qui tombe sur un chiffre rond du cadran
+
+Chris a choisi la moitié plutôt que le tiers. 82,5 crans se lisent 1.6.2 ou
+1.6.3 ; 1.6.3 donne 1.7.0 au cadran avec le décalage de deux crans, un
+réglage qu'on vise sans compter. Les graines successives de l'Emi sont
+gardées (EMI_OLD_SEEDS) pour que la recette stockée suive depuis n'importe
+laquelle, toujours à la condition que molette ET note soient celles d'origine.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
