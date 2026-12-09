@@ -145,14 +145,56 @@
     return { k, coarser: b.clicks > a.clicks, numbers: Math.floor(k / 5), rest: k % 5, face: GRIND.faceDial(b.dial || toDial) };
   }
 
-  function grindMoveText(m, now, recipe) {
+  /* v9.82: WHAT THE CUP ASKS FOR. Chris: « par défaut laisse le dernier
+     paramètre utilisé, et si je change dans la saisie ça veut dire que j'ai
+     changé ». The field holds where the grinder stands; the target is the
+     remade cup's setting, else the recipe's own (Neo Brew, Emi), else the
+     everyday one of Settings. */
+  function grindTarget(recipe, copied) {
+    if (copied && GRIND.parseDial(String(copied))) return { dial: String(copied), kind: "cup" };
+    if (recipe && UI.wantedDial && UI.wantedDial(recipe)) return { dial: recipe.dial, kind: "recipe", name: recipe.name };
+    return { dial: fallbacks.dial, kind: "usual" };
+  }
+
+  // from: { dial, fromCup } where the grinder stands; target: grindTarget's.
+  function grindMoveText(m, from, target) {
     const parts = [m.numbers ? I18N.t("grind_move_numbers", { n: m.numbers, s: m.numbers > 1 ? "s" : "" }) : "",
       m.rest ? I18N.t("grind_move_clicks", { n: m.rest, s: m.rest > 1 ? "s" : "" }) : ""].filter(Boolean);
     const turn = I18N.t(m.coarser ? "grind_move_coarser" : "grind_move_finer", {
       k: m.k, s: m.k > 1 ? "s" : "", how: parts.join(I18N.t("grind_move_and")), f: m.face });
-    return I18N.t(now.fromCup ? "grind_move_from_cup" : "grind_move_from_settings", { d: now.dial, f: GRIND.faceDial(now.dial) }) + " " +
-      (recipe ? I18N.t("grind_move_recipe", { r: I18N.tr(recipe.name), d: recipe.dial }) + " " + turn
-        : turn.charAt(0).toUpperCase() + turn.slice(1));
+    const wants = target.kind === "recipe" ? I18N.t("grind_move_recipe", { r: I18N.tr(target.name), d: target.dial })
+      : I18N.t(target.kind === "cup" ? "grind_move_cup" : "grind_move_usual", { d: target.dial });
+    return I18N.t(from.fromCup ? "grind_move_from_cup" : "grind_move_now", { d: from.dial, f: GRIND.faceDial(from.dial) }) +
+      " " + wants + " " + turn;
+  }
+
+  /* The warning under the entry's dial, with a button for once it is turned.
+     p: the field's parsed setting (null: nothing to say); touched: Chris
+     changed the field in this entry, so it is no longer « since your last cup ». */
+  function paintGrindMove(zone, p, target, touched) {
+    if (!zone) return;
+    const dial = p ? GRIND.dialFromClicks(p.clicks) : "";
+    const m = p ? grindMove(dial, target.dial) : null;
+    zone.hidden = !m;
+    if (!m) { if (zone._html) { zone.textContent = ""; zone._html = ""; } return; }
+    const now = grinderNow(UI.entry && UI.entry.editId);
+    const from = { dial, fromCup: !touched && now.fromCup && GRIND.parseDial(now.dial).clicks === p.clicks };
+    const esc = TOOLS.escapeHtml;
+    const html = esc(grindMoveText(m, from, target)) + ' <button type="button" class="gd-move-done" data-grind-to="' +
+      esc(target.dial) + '">' + esc(I18N.t("grind_move_done", { d: target.dial })) + "</button>";
+    if (zone._html !== html) { zone.innerHTML = html; zone._html = html; }
+    if (!zone.dataset.wired) {
+      zone.dataset.wired = "1";
+      zone.addEventListener("click", ev => {
+        const b = ev.target.closest && ev.target.closest("[data-grind-to]");
+        const input = $("#f-grind");
+        if (!b || !input) return;
+        const before = input.value;
+        input.value = b.dataset.grindTo;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        turnGrindDial(before);
+      });
+    }
   }
 
   // ---------- Painting ----------
@@ -439,6 +481,6 @@
 
   Object.assign(UI, {
     wireGrindDials, paintGrindDials, stepDial, zoneStatus, grindGoldenZone: goldenZone, turnGrindDial,
-    grinderNow, grindMove, grindMoveText,
+    grinderNow, grindMove, grindMoveText, grindTarget, paintGrindMove,
   });
 })();

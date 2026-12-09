@@ -731,7 +731,10 @@ Object.assign(I18N_FR, {
     // grinder (v9.79)
     grind_face: { fr: "cadran {f}" },
     grind_move_from_cup: { fr: "Ton moulin est resté à {d} (cadran {f}) depuis ta dernière tasse." },
-    grind_move_from_settings: { fr: "Ton moulin est à {d} (cadran {f}), ton réglage de Paramètres." },
+    grind_move_now: { fr: "Ton moulin est à {d} (cadran {f})." },
+    grind_move_cup: { fr: "La tasse que tu refais était à {d} :" },
+    grind_move_usual: { fr: "Ton réglage de tous les jours est {d} :" },
+    grind_move_done: { fr: "C'est tourné, mettre {d}" },
     grind_move_recipe: { fr: "{r} se moud à {d} :" },
     grind_move_coarser: { fr: "tourne de {k} cran{s} vers le GROS ({how}), jusqu'à {f} au cadran." },
     grind_move_finer: { fr: "tourne de {k} cran{s} vers le FIN ({how}), jusqu'à {f} au cadran." },

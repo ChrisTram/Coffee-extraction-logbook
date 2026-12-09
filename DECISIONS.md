@@ -3361,6 +3361,19 @@ fait depuis la v9.36 dans l'app, mais à la lecture seulement, dans data.js,
 que le connecteur MCP ne charge pas. La règle passe dans DATA_SCHEMA, chargé
 par les deux, plutôt que d'être recopiée : une seule date à changer.
 
+### v9.82 : la case de la molette dit où est le moulin, la recette dit où aller
+
+La v9.79 préremplissait la case avec le réglage de la recette et disait de
+combien tourner depuis la dernière tasse. Chris : « tu peux pas savoir si j'ai
+changé ou pas ». Une case préremplie avec la cible enregistrait la cible même
+s'il n'avait pas tourné. Les rôles s'inversent : la case part du réglage de
+la dernière tasse moulue, et tout changement de sa part veut dire qu'il a
+tourné (entry.grindTouched, qui fige aussi la case au changement de recette).
+La cible est, dans l'ordre : le réglage de la tasse refaite, celui que la
+recette impose (wantedDial, Neo Brew, Emi), sinon celui de Paramètres.
+L'encadré dit le geste et porte un bouton qui écrit la cible une fois tournée.
+Si Chris ne touche à rien, c'est bien le réglage réel qui est noté.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

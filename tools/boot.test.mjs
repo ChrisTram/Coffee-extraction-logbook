@@ -1248,9 +1248,18 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const back = UIx.grindMove("1.8.0", "1.4.4");
   check("v9.79: and back finer, numbers and clicks", back && !back.coarser && back.k === 16 && back.numbers === 3 && back.rest === 1, JSON.stringify(back));
   check("v9.79: nothing to turn when it is already there", UIx.grindMove("1.5.0", "1.5.0") === null);
-  const said = UIx.grindMoveText(mv, { dial: "1.5.0", fromCup: true }, { name: "Emi Fukahori (MAME)", dial: "1.8.0" });
+  const said = UIx.grindMoveText(mv, { dial: "1.5.0", fromCup: true }, { kind: "recipe", name: "Emi Fukahori (MAME)", dial: "1.8.0" });
   check("v9.79: the sentence says where it is, what the recipe wants and how to turn",
     /resté à 1\.5\.0 \(cadran 1\.5\.2\)/.test(said) && /Emi Fukahori \(MAME\) se moud à 1\.8\.0 : tourne de 15 crans vers le GROS \(3 numéros\), jusqu'à 1\.8\.2 au cadran/.test(said), said);
+  // v9.82: the field is the grinder; the target comes from the remade cup, the recipe's own setting, or Settings.
+  const emi = { name: "Emi", method: "Switch", dial: "1.8.0" }, plain = { name: "Tetsu", method: "Switch", dial: "1.5.0" };
+  const tCup = UIx.grindTarget(emi, "1.4.3"), tEmi = UIx.grindTarget(emi, ""), tPlain = UIx.grindTarget(plain, "");
+  check("v9.82: target = remade cup, else the recipe's own dial, else the everyday one",
+    tCup.kind === "cup" && tCup.dial === "1.4.3" && tEmi.kind === "recipe" && tEmi.dial === "1.8.0" &&
+    tPlain.kind === "usual" && tPlain.dial === api.UI.fallbacks.dial, JSON.stringify([tCup, tEmi, tPlain]));
+  const home = UIx.grindMoveText(back, { dial: "1.8.0", fromCup: false }, { kind: "usual", dial: "1.4.4" });
+  check("v9.82: back to the everyday setting, said from where the grinder is",
+    /^Ton moulin est à 1\.8\.0 \(cadran 1\.8\.2\)\. Ton réglage de tous les jours est 1\.4\.4 : tourne de 16 crans vers le FIN/.test(home), home);
 
   // Q2: what the card says about a cup just saved.
   const fresh = cup("x6", "1.5.0", 9, { yield_ml: 200, cup: "Classic Mug" });

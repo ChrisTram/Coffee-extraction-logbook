@@ -1505,8 +1505,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   const app = SOURCE_UI;
   /* Except the recipe whose grind goes OUT of its machine's range ON PURPOSE
      (the Neo Brew, v8.63): its extra coarse grind is the recipe itself. */
-  check("the prefill reads the grinder setting, not the recipe dial",
-    app.includes('$("#f-grind").value = currentCoffeeGround() ? "" : wantedDial(r) ? r.dial : fallbacks.dial;'));
+  // v9.82: where the grinder stands (the last cup's setting), never the recipe's; the recipe's is the target.
+  check("the prefill reads where the grinder stands, not the recipe dial",
+    app.includes('$("#f-grind").value = currentCoffeeGround() ? "" : kept ? $("#f-grind").value : UI.grinderNow(entry.editId).dial;'));
   check("and only a recipe outside its machine's range imposes its dial",
     app.includes("!GRIND.checkRange(r.method, r.dial).ok") && app.includes("r.dial !== UI.FACTORY_DIAL"));
   check("the factory setting is the compromise of both machines",

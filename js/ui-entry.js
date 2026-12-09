@@ -58,6 +58,12 @@
        until then a cup left by the cup before (a Nutty Tasting Cup carried by
        « Refaire ») stayed on a Switch entry, which makes no sense. */
     cupTouched: false,
+    /* v9.82: the grind field IS the grinder. True once Chris changed it in
+       this entry (typed, stepped, slid, or the warning's button), or for the
+       saved cup being edited: a change of recipe then leaves it alone. */
+    grindTouched: false,
+    // What a remade cup asked for (« Refaire », a winning setting): the target, not the field.
+    grindTarget: "",
   };
 
   /* v9.25: the active coffees, those whose bag is spent (less than one dose
@@ -374,7 +380,12 @@
     const targetTemp = temperatureForCoffee(r, DATA.state.coffees.find(c => c.id === $("#f-coffee").value));
     $("#f-temp").value = targetTemp === "" || targetTemp === undefined ? "" : targetTemp;
     // The grinder SETTING, not the recipe's target: see FACTORY_DIAL.
-    $("#f-grind").value = currentCoffeeGround() ? "" : wantedDial(r) ? r.dial : fallbacks.dial;
+    /* v9.82: where the grinder stands, never the recipe's setting. Chris:
+       « tu peux pas savoir si j'ai changé ou pas ». What the recipe asks for
+       is said in #grind-move, with how to turn (UI.grindTarget). */
+    const kept = (entry.grindTouched || entry.editId) && GRIND.parseDial($("#f-grind").value.trim().replace(/,/g, "."));
+    entry.grindTarget = "";
+    $("#f-grind").value = currentCoffeeGround() ? "" : kept ? $("#f-grind").value : UI.grinderNow(entry.editId).dial;
     if (r.method === "Brikka") $("#f-power").value = r.heat_level || fallbacks.fire;
     updateAgitationFromRecipe();
     updatePreheatField();
@@ -486,7 +497,8 @@
     const warnings = combinationWarnings(coffee, entry.method, $("#f-recipe").value, DATA.state.recipes);
     const msgs = warnings.msgs.slice();
     const dial = $("#f-grind").value.trim();
-    if (dial && !currentCoffeeGround() && !wantedDial(findRecipe($("#f-recipe").value))) {
+    // v9.82: an untouched field is only where the grinder stands; #grind-move says where to go.
+    if (dial && !currentCoffeeGround() && !wantedDial(findRecipe($("#f-recipe").value)) && (entry.grindTouched || entry.editId)) {
       const v = GRIND.checkRange(entry.method, dial);
       if (!v.ok) msgs.push(v.message);
     }
@@ -546,6 +558,8 @@
     const grindField = $f("#f-grind");
     grindField.disabled = preground;
     if (preground && grindField.value) grindField.value = "";
+    // v9.82: back on beans from a pre-ground coffee, the field finds the grinder again.
+    if (!preground && !grindField.value && !entry.editId && !entry.grindTouched) grindField.value = UI.grinderNow().dial;
     grindField.placeholder = preground ? I18N.t("bag_default") : "1.5.0";
 
     const dial = grindField.value.trim();
@@ -571,14 +585,9 @@
     // On the printed dial too (v9.79): what Chris turns the grinder to.
     if (!preground && p) setText(grindDetail, grindDetail.textContent + " · " + I18N.t("grind_face", { f: GRIND.faceDial(dial) }));
     // How far to turn from where the grinder stands (v9.79).
-    const moveZone = $f("#grind-move");
-    if (moveZone) {
-      const now = UI.grinderNow(entry.editId);
-      const m = !preground && !entry.editId && p ? UI.grindMove(now.dial, dial) : null;
-      const r = findRecipe($f("#f-recipe").value);
-      moveZone.hidden = !m;
-      setText(moveZone, m ? UI.grindMoveText(m, now, wantedDial(r) && r.dial === GRIND.dialFromClicks(p.clicks) ? r : null) : "");
-    }
+    // v9.82: from the field (the grinder) to what the recipe or the remade cup asks for.
+    UI.paintGrindMove($f("#grind-move"), preground || entry.editId ? null : p,
+      UI.grindTarget(findRecipe($f("#f-recipe").value), entry.grindTarget), entry.grindTouched);
     /* The dials (v9.13) after the field's state: value, pre-ground, coffee and
        machine; the recipe form's and Settings' follow a language switch here too. */
     UI.paintGrindDials();
@@ -843,6 +852,7 @@
     // And the water of the latest cup (v9.63).
     entry.waterTouched = false;
     fillWaterSelect();
+    entry.grindTouched = false;
     prefillFromRecipe($("#f-recipe").value);
   }
 
@@ -868,7 +878,11 @@
     $("#f-temp").value = ext.temperature_c;
     // An old cup keeps its kettle time on save; a copy (Refaire) starts without.
     entry.keptHeating = isDuplicate || ext.heating_s === undefined ? "" : ext.heating_s;
-    $("#f-grind").value = ext.grind_dial;
+    /* v9.82: a copy opens on where the grinder stands; the copied cup's
+       setting becomes the target the warning shows how to reach. */
+    entry.grindTouched = !isDuplicate;
+    entry.grindTarget = isDuplicate && GRIND.parseDial(String(ext.grind_dial || "")) ? String(ext.grind_dial) : "";
+    $("#f-grind").value = entry.grindTarget ? UI.grinderNow().dial : ext.grind_dial;
     $("#f-volume").value = ext.yield_ml;
     $("#f-add-water-yes").checked = ext.added_water_ml !== "" && ext.added_water_ml !== undefined;
     $("#f-water-added").hidden = !$("#f-add-water-yes").checked;
@@ -1055,6 +1069,8 @@
     ["f-temp", "f-power"].forEach(id => $("#" + id).addEventListener("input", UI.updateTwins));
     ["f-grind", "f-temp", "f-power", "f-water", "f-dose"].forEach(id =>
       $("#" + id).addEventListener("input", updateDiagnosticCorrection));
+    // v9.82: a change in the field means the grinder was turned.
+    $("#f-grind").addEventListener("input", () => { entry.grindTouched = true; });
     ["f-dose", "f-water", "f-grind", "f-volume"].forEach(id =>
       $("#" + id).addEventListener("input", () => { updateLive(); updateWarnings(); }));
     // updateWarnings redraws the side panel, the timer needs an explicit

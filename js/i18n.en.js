@@ -1287,7 +1287,10 @@ const I18N_EN = {
     // grinder (v9.79)
     grind_face: "dial {f}",
     grind_move_from_cup: "Your grinder has stayed at {d} (dial {f}) since your last cup.",
-    grind_move_from_settings: "Your grinder is at {d} (dial {f}), your Settings value.",
+    grind_move_now: "Your grinder is at {d} (dial {f}).",
+    grind_move_cup: "The cup you are remaking was at {d}:",
+    grind_move_usual: "Your everyday setting is {d}:",
+    grind_move_done: "Turned, set {d}",
     grind_move_recipe: "{r} is ground at {d}:",
     grind_move_coarser: "turn {k} click{s} COARSER ({how}), to {f} on the dial.",
     grind_move_finer: "turn {k} click{s} FINER ({how}), to {f} on the dial.",
