@@ -1168,6 +1168,9 @@ html[data-theme="light"] .skeleton { --sk-shine: var(--panel); }
 .gd-row .gd-detail { margin: 0 0 0 4px; }
 .gd-zone { margin: 0; font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
 .gd-zone.gd-zone-in { color: var(--accent-strong); font-weight: 600; }
+/* v9.79: how far to turn from where the grinder stands. A warning, not a hint. */
+.gd-move { margin: 6px 0 0; padding: 6px 10px; font-size: 0.82rem; line-height: 1.45;
+  background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius-small); }
 .gd-bezel { fill: var(--panel-2); stroke: var(--lines); stroke-width: 2; }
 .gd-major { stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 .gd-minor { stroke: var(--muted); stroke-width: 1.4; }

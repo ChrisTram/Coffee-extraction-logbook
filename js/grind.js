@@ -10,6 +10,11 @@ const GRIND = (() => {
   const MICRONS_PER_CLICK = 8.32;
   const MAX_CLICKS = 150; // hard stop at 3.0.0
   const MICRONS_AT_STOP = Math.round(MAX_CLICKS * MICRONS_PER_CLICK); // 1248
+  /* THE ZERO OF CHRIS'S C5 (v9.79). The burrs touch at 0.0.2 on the printed
+     dial. Every setting of the logbook counts from that contact (1.5.0 is
+     75 clicks, 624 µm), so the printed dial reads 2 clicks more: 1.5.0 here
+     is 1.5.2 on the grinder. The drawn dials show the PRINTED face. */
+  const ZERO_OFFSET = 2;
 
   function dialFromClicks(clicks) {
     const c = Math.max(0, Math.min(MAX_CLICKS, Math.round(clicks)));
@@ -110,8 +115,17 @@ const GRIND = (() => {
     return { ok: true, message: "" };
   }
 
+  /* The printed dial for a logbook setting: "1.5.0" gives "1.5.2". Not
+     capped at the 3.0.0 stop, which is a logbook count too. "" if unreadable. */
+  function faceDial(dial) {
+    const p = parseDial(String(dial || "").trim().replace(/,/g, "."));
+    if (!p) return "";
+    const c = p.clicks + ZERO_OFFSET;
+    return Math.floor(c / 50) + "." + Math.floor((c % 50) / 5) + "." + (c % 5);
+  }
+
   return {
-    MICRONS_PER_CLICK, MAX_CLICKS, MICRONS_AT_STOP, METHODS, GRIND_BANDS, REFERENCES,
-    parseDial, dialFromClicks, bandOf, compatibleMethods, checkRange,
+    MICRONS_PER_CLICK, MAX_CLICKS, MICRONS_AT_STOP, METHODS, GRIND_BANDS, REFERENCES, ZERO_OFFSET,
+    parseDial, dialFromClicks, bandOf, compatibleMethods, checkRange, faceDial,
   };
 })();

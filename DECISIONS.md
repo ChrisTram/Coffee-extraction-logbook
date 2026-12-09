@@ -3317,6 +3317,28 @@ moulin (624 µm). Le carnet compte donc depuis le contact, et la règle
 par « au cadran, toujours 2 crans de plus ». Le Guide liste les réglages au
 cadran des recettes qui changent de molette, pour changer vite sans calcul.
 
+### v9.79 : le dessin montre le cadran imprimé, le carnet garde son compte
+
+Chris a vu l'aiguille dessinée sur le 5 alors que son moulin est sur le 5
+plus 2 crans, et une phrase « 13 crans plus gros que ta zone dorée » qu'il ne
+comprenait pas. Deux corrections, sans toucher aux données.
+
+LE DESSIN. Réécrire toutes les molettes au cadran (1.5.2) aurait migré
+l historique, les recettes et les microns, qui partent tous du contact des
+meules. Le carnet garde donc son compte, et seul le DESSIN ajoute le
+décalage (GRIND.ZERO_OFFSET, 2 crans) : l'aiguille est là où Chris regarde,
+et le détail du champ dit « cadran 1.5.2 ». Le champ reste la vérité.
+
+OÙ EST LE MOULIN. Pas de nouveau réglage à tenir à jour : le moulin reste
+là où la dernière tasse moulue l'a laissé, les deux machines confondues (un
+seul moulin). C'est ce que Chris fait vraiment. L encadré n apparaît que
+s'il y a un geste à faire, et donne le geste en numéros et en crans, avec
+l arrivée au cadran.
+
+LA ZONE DORÉE. Elle est calculée sur toutes les tasses du café ; une recette
+qui impose sa molette s'en écarte exprès. Sa phrase se tait alors, l'arc
+reste sur le dessin.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

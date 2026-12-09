@@ -724,4 +724,14 @@ Object.assign(I18N_FR, {
     rm_legend_bar: { fr: "ce qu'elle sait brasser, là où elle brille" },
     rm_avg: { fr: "{m} chez toi, {n} tasse{s}" },
     rm_never: { fr: "jamais brassée" },
+    // grinder (v9.79)
+    grind_face: { fr: "cadran {f}" },
+    grind_move_from_cup: { fr: "Ton moulin est resté à {d} (cadran {f}) depuis ta dernière tasse." },
+    grind_move_from_settings: { fr: "Ton moulin est à {d} (cadran {f}), ton réglage de Paramètres." },
+    grind_move_recipe: { fr: "{r} se moud à {d} :" },
+    grind_move_coarser: { fr: "tourne de {k} cran{s} vers le GROS ({how}), jusqu'à {f} au cadran." },
+    grind_move_finer: { fr: "tourne de {k} cran{s} vers le FIN ({how}), jusqu'à {f} au cadran." },
+    grind_move_numbers: { fr: "{n} numéro{s}" },
+    grind_move_clicks: { fr: "{n} cran{s}" },
+    grind_move_and: { fr: " et " },
 });

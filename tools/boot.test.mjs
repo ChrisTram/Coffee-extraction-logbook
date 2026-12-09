@@ -1235,6 +1235,23 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const g = UIx.grindGoldenZone("z1", "Switch");
   check("M2: the coffee's golden zone, the grinder map's three clicks", g && g.from === 75 && g.to === 77 && g.n === 3, JSON.stringify(g));
 
+  // v9.79: the printed dial is 2 clicks past the logbook, and the grinder stays where the last cup left it.
+  check("v9.79: 1.5.0 in the logbook is 1.5.2 on the printed dial, 1.4.4 is 1.5.1",
+    api.GRIND.faceDial("1.5.0") === "1.5.2" && api.GRIND.faceDial("1.4.4") === "1.5.1" && api.GRIND.faceDial("x") === "",
+    api.GRIND.faceDial("1.5.0") + " " + api.GRIND.faceDial("1.4.4"));
+  const now = UIx.grinderNow();
+  check("v9.79: the grinder stands at the newest cup's dial", now.fromCup && now.dial === "1.2.0", JSON.stringify(now));
+  check("v9.79: editing that cup reads the one before", UIx.grinderNow("x5").dial === "1.2.0" && UIx.grinderNow("x5").fromCup);
+  const mv = UIx.grindMove("1.5.0", "1.8.0");
+  check("v9.79: from 1.5.0 to the Emi's 1.8.0, 15 clicks coarser, 3 numbers, 1.8.2 on the dial",
+    mv && mv.coarser && mv.k === 15 && mv.numbers === 3 && mv.rest === 0 && mv.face === "1.8.2", JSON.stringify(mv));
+  const back = UIx.grindMove("1.8.0", "1.4.4");
+  check("v9.79: and back finer, numbers and clicks", back && !back.coarser && back.k === 16 && back.numbers === 3 && back.rest === 1, JSON.stringify(back));
+  check("v9.79: nothing to turn when it is already there", UIx.grindMove("1.5.0", "1.5.0") === null);
+  const said = UIx.grindMoveText(mv, { dial: "1.5.0", fromCup: true }, { name: "Emi Fukahori (MAME)", dial: "1.8.0" });
+  check("v9.79: the sentence says where it is, what the recipe wants and how to turn",
+    /resté à 1\.5\.0 \(cadran 1\.5\.2\)/.test(said) && /Emi Fukahori \(MAME\) se moud à 1\.8\.0 : tourne de 15 crans vers le GROS \(3 numéros\), jusqu'à 1\.8\.2 au cadran/.test(said), said);
+
   // Q2: what the card says about a cup just saved.
   const fresh = cup("x6", "1.5.0", 9, { yield_ml: 200, cup: "Classic Mug" });
   api.DATA.state.extractions.push(fresh);

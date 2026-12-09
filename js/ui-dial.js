@@ -31,6 +31,9 @@
   const { $, fallbacks, fmtDecimal } = UI;
 
   const DEG = 360 / 50;
+  /* The drawing is the PRINTED face (v9.79): the needle stands where Chris
+     sees it, 2 clicks past the logbook's count (GRIND.ZERO_OFFSET). */
+  const face = clicks => clicks + (GRIND.ZERO_OFFSET || 0);
   const instances = [];
   let zoneCache = { key: "", rows: [] };
 
@@ -116,6 +119,42 @@
     return I18N.t(st.side === "in" ? "grind_zone_in" : st.side === "finer" ? "grind_zone_finer" : "grind_zone_coarser", vars);
   }
 
+  // ---------- Where the grinder stands (v9.79) ----------
+
+  /* WHERE THE GRINDER STANDS (v9.79). Chris: « faut retenir sur quel setting
+     est ma molette, et warning pour dire d'adapter (et comment) selon la
+     recette ». The grinder stays where the last cup left it: the dial of the
+     newest cup with a readable one, either machine (one grinder), the cup
+     being edited aside. No cup yet: Settings' setting. */
+  function grinderNow(exceptId) {
+    let best = null;
+    DATA.state.extractions.forEach(e => {
+      if (e.id === exceptId || !GRIND.parseDial(String(e.grind_dial || ""))) return;
+      if (!best || String(e.date_time) > String(best.date_time)) best = e;
+    });
+    return best ? { dial: String(best.grind_dial), fromCup: true } : { dial: fallbacks.dial, fromCup: false };
+  }
+
+  /* How to get from where the grinder stands to the field's setting, in
+     clicks and on the printed dial. Pure, so it is tested. null when there is
+     nothing to turn. */
+  function grindMove(fromDial, toDial) {
+    const a = GRIND.parseDial(String(fromDial || "")), b = GRIND.parseDial(String(toDial || "").trim().replace(/,/g, "."));
+    if (!a || !b || a.clicks === b.clicks) return null;
+    const k = Math.abs(b.clicks - a.clicks);
+    return { k, coarser: b.clicks > a.clicks, numbers: Math.floor(k / 5), rest: k % 5, face: GRIND.faceDial(b.dial || toDial) };
+  }
+
+  function grindMoveText(m, now, recipe) {
+    const parts = [m.numbers ? I18N.t("grind_move_numbers", { n: m.numbers, s: m.numbers > 1 ? "s" : "" }) : "",
+      m.rest ? I18N.t("grind_move_clicks", { n: m.rest, s: m.rest > 1 ? "s" : "" }) : ""].filter(Boolean);
+    const turn = I18N.t(m.coarser ? "grind_move_coarser" : "grind_move_finer", {
+      k: m.k, s: m.k > 1 ? "s" : "", how: parts.join(I18N.t("grind_move_and")), f: m.face });
+    return I18N.t(now.fromCup ? "grind_move_from_cup" : "grind_move_from_settings", { d: now.dial, f: GRIND.faceDial(now.dial) }) + " " +
+      (recipe ? I18N.t("grind_move_recipe", { r: I18N.tr(recipe.name), d: recipe.dial }) + " " + turn
+        : turn.charAt(0).toUpperCase() + turn.slice(1));
+  }
+
   // ---------- Painting ----------
 
   function paint(inst) {
@@ -125,7 +164,7 @@
     if (p) {
       if (inst.clicks === null) {
         // First position: no spin from zero to 1.5.0 when the page opens.
-        inst.angle = p.clicks * DEG;
+        inst.angle = face(p.clicks) * DEG;
         inst.box.classList.add("gd-instant");
         nextFrame(() => nextFrame(() => inst.box.classList.remove("gd-instant")));
       } else {
@@ -135,7 +174,7 @@
       // While a prefill turns the dial (turnGrindDial), the needle and the pips are its own.
       if (!inst.turn) {
         needleAt(inst, inst.angle);
-        inst.pips.forEach((c, k) => c.classList.toggle("on", k < p.rotation));
+        inst.pips.forEach((c, k) => c.classList.toggle("on", k < Math.floor(face(p.clicks) / 50)));
       }
     }
     if (inst.minus) inst.minus.disabled = !!inst.input.disabled || (!!p && p.clicks <= 0);
@@ -145,12 +184,16 @@
     const method = inst.opts.method ? inst.opts.method() : "";
     const zone = !inst.input.disabled && inst.opts.coffee ? goldenZone(inst.opts.coffee(), method) : null;
     // The arc only when the zone is on the turn the dial shows: on another turn it would point to the wrong click.
-    const sameTurn = zone && p && Math.floor(zone.from / 50) <= p.rotation && Math.floor(zone.to / 50) >= p.rotation;
+    const turnOf = p ? Math.floor(face(p.clicks) / 50) : 0;
+    const sameTurn = zone && p && Math.floor(face(zone.from) / 50) <= turnOf && Math.floor(face(zone.to) / 50) >= turnOf;
     if (inst.gold) {
       inst.gold.setAttribute("d", sameTurn
-        ? band(81, 96, (zone.from - p.rotation * 50 - 0.5) * DEG, (zone.to - p.rotation * 50 + 0.5) * DEG) : "");
+        ? band(81, 96, (face(zone.from) - turnOf * 50 - 0.5) * DEG, (face(zone.to) - turnOf * 50 + 0.5) * DEG) : "");
     }
-    const st = zoneStatus(p ? p.clicks : null, zone);
+    /* v9.79: not when the recipe asks for its own dial (the Emi, 1.8.0): the
+       zone comes from the coffee's OTHER recipes, so « 13 clicks coarser than
+       your golden zone » read as an error. The arc stays on the face. */
+    const st = inst.opts.zoneOff && inst.opts.zoneOff() ? null : zoneStatus(p ? p.clicks : null, zone);
     if (inst.zone) {
       inst.zone.hidden = !st;
       inst.zone.textContent = st ? zoneSentence(st, zone) : "";
@@ -309,7 +352,7 @@
     frames.forEach((c, k) => t.timers.push(setTimeout(() => {
       if (inst.turn !== t) return;
       needleAt(inst, t.start + (c - t.from) * DEG);
-      inst.pips.forEach((pip, n) => pip.classList.toggle("on", n < Math.floor(c / 50)));
+      inst.pips.forEach((pip, n) => pip.classList.toggle("on", n < Math.floor(face(c) / 50)));
       if (k === frames.length - 1) t.timers.push(setTimeout(() => endTurn(inst), 180));
     }, k * every)));
   }
@@ -328,7 +371,7 @@
     const to = readDial(inst.input);
     if (!from || !to || from.clicks === to.clicks || inst.input.disabled || calm() || pageHidden()) return;
     // The angle keeps accumulating, so the needle turns the short way it is used to.
-    const target = inst.clicks === null ? to.clicks * DEG : inst.angle + (to.clicks - inst.clicks) * DEG;
+    const target = inst.clicks === null ? face(to.clicks) * DEG : inst.angle + (to.clicks - inst.clicks) * DEG;
     const t = { from: from.clicks, to: to.clicks, start: target - (to.clicks - from.clicks) * DEG,
       fromText: typed ? String(fromDial).trim() : "", timers: [], running: false, giveUp: null };
     inst.turn = t;
@@ -337,7 +380,7 @@
     // Back on the old setting at once, without the spring.
     inst.box.classList.add("gd-instant");
     needleAt(inst, t.start);
-    inst.pips.forEach((pip, n) => pip.classList.toggle("on", n < from.rotation));
+    inst.pips.forEach((pip, n) => pip.classList.toggle("on", n < Math.floor(face(from.clicks) / 50)));
     nextFrame(() => nextFrame(() => inst.box.classList.remove("gd-instant")));
     t.giveUp = setTimeout(() => { if (inst.turn === t && !t.running) endTurn(inst); }, TURN_WAIT_MS);
     if (typeof IntersectionObserver !== "function") { t.timers.push(setTimeout(() => runTurn(inst, t), 200)); return; }
@@ -381,6 +424,7 @@
       makeInstance(input, box, {
         slider: $("#f-grind-slider"), zone: $("#grind-zone"),
         method: () => UI.entry.method,
+        zoneOff: () => !!(UI.wantedDial && UI.wantedDial(UI.findRecipe(($("#f-recipe") || {}).value))),
         coffee: () => (UI.currentCoffeeGround && UI.currentCoffeeGround() ? "" : ($("#f-coffee") || {}).value),
       });
     }
@@ -395,5 +439,6 @@
 
   Object.assign(UI, {
     wireGrindDials, paintGrindDials, stepDial, zoneStatus, grindGoldenZone: goldenZone, turnGrindDial,
+    grinderNow, grindMove, grindMoveText,
   });
 })();

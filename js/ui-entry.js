@@ -568,6 +568,17 @@
       setText(grindDetail, dial ? I18N.t("live_invalid") : "");
       grindDetail.classList.toggle("hint-alert", !!dial);
     }
+    // On the printed dial too (v9.79): what Chris turns the grinder to.
+    if (!preground && p) setText(grindDetail, grindDetail.textContent + " · " + I18N.t("grind_face", { f: GRIND.faceDial(dial) }));
+    // How far to turn from where the grinder stands (v9.79).
+    const moveZone = $f("#grind-move");
+    if (moveZone) {
+      const now = UI.grinderNow(entry.editId);
+      const m = !preground && !entry.editId && p ? UI.grindMove(now.dial, dial) : null;
+      const r = findRecipe($f("#f-recipe").value);
+      moveZone.hidden = !m;
+      setText(moveZone, m ? UI.grindMoveText(m, now, wantedDial(r) && r.dial === GRIND.dialFromClicks(p.clicks) ? r : null) : "");
+    }
     /* The dials (v9.13) after the field's state: value, pre-ground, coffee and
        machine; the recipe form's and Settings' follow a language switch here too. */
     UI.paintGrindDials();
@@ -1144,6 +1155,7 @@
 
   // Made available to the other screens.
   Object.assign(UI, {
+    wantedDial,
     wireSliders, wireEntry, currentCoffeeGround,
     selectableCoffees, loadExtractionIntoEntry, chooseMethod, UNEVEN_DIAG, UNDER_EXTRACTED_DIAGS, OVER_EXTRACTED_DIAGS, writeDuration, saveEntry,
     readDuration, updateRatingDisplay, redoLast, redoCup, updateBagAge, updateAgitationFromRecipe,
