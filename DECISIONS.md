@@ -3380,7 +3380,7 @@ Le 1.8.0 traduisait 25 clics de Comandante en microns d'écart, puis en crans
 de C5. Les microns d'écart ne disent pas la mouture obtenue : deux jeux de
 meules au même écart ne moulent pas pareil. La première Emi de Chris à 1.8.0 a
 fini en 1:35 au lieu de 2:20, sur un medium lavé qui fait 3:15 en Better 1 Cup
-à 1.5.0. 1.6.0, à mi-chemin, reste un peu plus gros que le réglage unique,
+à 1.5.0. 1.6.0 (80 crans, un tiers du chemin depuis 1.5.0 ; la moitié serait 82,5) reste un peu plus gros que le réglage unique,
 comme la source le veut. La recette stockée ne bouge que si elle porte encore
 1.8.0 ET l'ancienne note de la graine : un réglage posé à la main reste, et
 pas de nouveau numéro de schéma pour un seul champ.
