@@ -26,7 +26,7 @@ function check(label, condition, detail) {
 
 const I18N = { t: (k, v) => k + (v ? JSON.stringify(v) : ""), tr: t => t, locale: () => "fr-FR" };
 const R = new Function("I18N", read("js/tools.js") + "\n" + read("js/grind.js") + "\n" + read("js/recipes.js") +
-  "\nreturn { sourceGrindDials, TOOLS, STARTER_RECIPES, TEMP_BY_ROAST, roastTemperature, ROAST_LEVELS, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours, temperatureForCoffee, POUR_THRESHOLD_G };")(I18N);
+  "\nreturn { sourceGrindDials, GRIND, TOOLS, STARTER_RECIPES, TEMP_BY_ROAST, roastTemperature, ROAST_LEVELS, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours, temperatureForCoffee, POUR_THRESHOLD_G };")(I18N);
 const { STARTER_RECIPES, RECIPE_SOURCES, recipeSource, ratioOf, sourceTemperature, sourceGaps, stepsWater, pourFactor, scalePours } = R;
 const seed = id => JSON.parse(JSON.stringify(STARTER_RECIPES.find(r => r.id === id)));
 const coffee = roast => ({ id: "c", roast });
@@ -119,7 +119,7 @@ const coffee = roast => ({ id: "c", roast });
 }
 
 /* ---------- js/ui-recipe-source.js with a stub core ---------- */
-const fields = { "f-dose": { value: "15" }, "f-water": { value: "250" }, "f-temp": { value: "92" }, "f-coffee": { value: "" }, "f-grind": { value: "1.5.0" } };
+const fields = { "f-dose": { value: "15" }, "f-water": { value: "250" }, "f-temp": { value: "92" }, "f-coffee": { value: "" }, "f-grind": { value: "1.5.2" } };
 const UI = {
   $: sel => fields[String(sel).replace("#", "")] || null,
   fmtDecimal: (n, d) => Number(n.toFixed(d)).toLocaleString("fr-FR", { maximumFractionDigits: d }),
@@ -209,22 +209,26 @@ const M = UI.recipeSourceMath;
 /* ---------- v9.90: the grind row ---------- */
 {
   const d = R.sourceGrindDials;
-  check("microns read on the C5: 600 to 700 µm is 1.4.2 to 1.6.4, printed 1.4.4 to 1.7.1",
-    JSON.stringify(d(RECIPE_SOURCES.chronicler)) === JSON.stringify({ lo: "1.4.2", hi: "1.6.4", faceLo: "1.4.4", faceHi: "1.7.1" }), JSON.stringify(d(RECIPE_SOURCES.chronicler)));
-  check("the Emi's 750 µm is 1.8.0, the Sherrycipe's 800 to 1000 µm 1.9.1 to 2.4.0",
-    d(RECIPE_SOURCES["emi-fukahori"]).lo === "1.8.0" && d(RECIPE_SOURCES["emi-fukahori"]).hi === "1.8.0" && d(RECIPE_SOURCES.sherrycipe).lo === "1.9.1" && d(RECIPE_SOURCES.sherrycipe).hi === "2.4.0");
+  // v9.91: on the printed dial; Chris's burrs touch at 0.0.2.
+  R.GRIND.setZero(2);
+  check("microns read on the C5 whose burrs touch at 0.0.2: 600 to 700 µm is 1.4.4 to 1.7.1",
+    JSON.stringify(d(RECIPE_SOURCES.chronicler)) === JSON.stringify({ lo: "1.4.4", hi: "1.7.1" }), JSON.stringify(d(RECIPE_SOURCES.chronicler)));
+  check("the Emi's 750 µm is 1.8.2, the Sherrycipe's 800 to 1000 µm 1.9.3 to 2.4.2",
+    d(RECIPE_SOURCES["emi-fukahori"]).lo === "1.8.2" && d(RECIPE_SOURCES["emi-fukahori"]).hi === "1.8.2" && d(RECIPE_SOURCES.sherrycipe).lo === "1.9.3" && d(RECIPE_SOURCES.sherrycipe).hi === "2.4.2");
+  R.GRIND.setZero(0);
+  check("burrs touching at the printed zero: 600 µm is 1.4.2", d(RECIPE_SOURCES.chronicler).lo === "1.4.2");
   check("a word stays a word, no grind gives nothing", d(RECIPE_SOURCES["boen-switch"]) === null && d(RECIPE_SOURCES["one-and-done"]) === null && d({ by: "x" }) === null && d(null) === null);
   const boen = UI.compareHtml(seed("boen-switch"));
   const row = boen.slice(boen.indexOf("rs_row_grind"), boen.indexOf("</tr>", boen.indexOf("rs_row_grind")));
   check("the Bøen: a grind row, this cup, its recipe and « medium fine »",
-    /data-live="grind"[^>]*>1\.5\.0</.test(row) && /<td>1\.5\.0<\/td>/.test(row) && /<span>medium fine<\/span>/.test(row) && !/rs-grind-c5/.test(row), row);
+    /data-live="grind"[^>]*>1\.5\.2</.test(row) && /<td>1\.5\.2<\/td>/.test(row) && /<span>medium fine<\/span>/.test(row) && !/rs-grind-c5/.test(row), row);
   const chron = UI.compareHtml(seed("chronicler"));
   check("the Chronicler: its microns and where they fall on the C5", /<span>600 à 700 µm<\/span><span class="rs-grind-c5">rs_grind_c5/.test(chron));
   check("One and Done: « plus gros que d'habitude », his word (Chris, v9.90)", /rs_row_grind[\s\S]*?<span>plus gros que d&#39;habitude<\/span>/.test(UI.compareHtml(seed("one-and-done"))));
   check("the grind is no longer repeated under the table", !/rs_grind\{/.test(boen));
   fields["f-grind"].value = "1.7.0";
   check("a cup off its recipe's grind is marked", /data-live="grind" class="rs-off">1\.7\.0</.test(UI.compareHtml(seed("boen-switch"))));
-  fields["f-grind"].value = "1.5.0";
+  fields["f-grind"].value = "1.5.2";
   UI.currentCoffeeGround = () => true;
   check("a pre-ground coffee: « moulu », never a mark", /data-live="grind" class="">rs_grind_ground</.test(UI.compareHtml(seed("boen-switch"))));
   delete UI.currentCoffeeGround;

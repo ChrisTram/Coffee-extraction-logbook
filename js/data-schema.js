@@ -25,7 +25,7 @@ const DATA_SCHEMA = (() => {
   const SETTINGS_ID = "moi";
 
   const SETTINGS_COLS = ["id", "dose_g", "heat_level", "grind_dial", "schema_version", "boil_s",
-    "step_clicks", "step_degrees", "step_heat", "step_water_g", "step_dose_g", "drawings", "bubbles_s", "jar_tare_g", "away"];
+    "step_clicks", "step_degrees", "step_heat", "step_water_g", "step_dose_g", "drawings", "bubbles_s", "jar_tare_g", "away", "grinder", "grinder_zero"];
 
   const RECIPE_COLS = ["id", "name", "number", "method", "family", "variant", "subtitle", "dose_g", "water_g",
     "temperature_c", "temp_text", "grind_dial", "ratio_text", "total_text", "milk",
@@ -241,7 +241,7 @@ const DATA_SCHEMA = (() => {
          logbook do not announce the same heat. */
       heat_level: num(r && r.heat_level, 1, 10, 3),
       grind_dial: typeof (r && r.grind_dial) === "string" && GRIND.parseDial(r.grind_dial)
-        ? r.grind_dial : "1.5.0",
+        ? r.grind_dial : "1.5.2",
       // Schema version of the document, see SCHEMA_STEPS. Stored here because
       // this row is the only synced place that is not coffee data: the
       // version must travel with the data it describes.
@@ -288,6 +288,13 @@ const DATA_SCHEMA = (() => {
       /* AWAY (v9.37): the trips, "from/to;from/to", cleaned on read
          (TOOLS.awayParse). Empty by default. */
       away: TOOLS.awaySerialize(TOOLS.awayParse(r && r.away)),
+      /* THE GRINDER (v9.91): its model, and where its burrs touch, in
+         printed clicks (0 to 10). Every setting is what the dial reads; the
+         contact point only says where the microns start (GRIND.setZero).
+         0 on a new logbook; Chris's, 2 (0.0.2), comes with the migration
+         that moved his settings to the printed dial. */
+      grinder: GRIND.GRINDERS.some(g => g.id === (r && r.grinder)) ? r.grinder : GRIND.GRINDERS[0].id,
+      grinder_zero: Math.round(num(r && r.grinder_zero, 0, 10, 0)),
     };
   }
 

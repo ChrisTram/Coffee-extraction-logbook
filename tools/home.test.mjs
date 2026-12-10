@@ -650,10 +650,10 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     !dashSrc.includes('class="d-day"') && !dashSrc.includes("lastComment") && /const LATEST_SHOWN = 6;/.test(read("js/ui-last-cup.js")) &&
     read("css/home.css").includes('grid-template-areas: "when coffee grind score"'));
   /* v9.87: Chris wants the grind in plain sight: a column of its own, the
-     logbook setting and the printed dial under it, "moulu" for a pre-ground
+     setting (one figure since v9.91, the printed dial), "moulu" for a pre-ground
      bag; and the figures, the tastes and the comment back on each cup. */
   check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e) +") && dashSrc.includes("latestNotes(e) +") &&
-    dashSrc.includes("latestFigures(e) +") && dashSrc.includes('I18N.t("grind_face", { f: face })') && dashSrc.includes('I18N.t("latest_ground")') &&
+    dashSrc.includes("latestFigures(e) +") && !dashSrc.includes("grind_face") && dashSrc.includes('I18N.t("latest_ground")') &&
     /\.home \.table-latest tr\.last-clickable td\.d-grind \{/.test(read("css/home.css")));
   check("the streak sits beside the date", read("js/ui-celebrate.js").includes('const host = $("#dashboard-highlight");') && read("css/moments.css").includes(".highlight .hw-streak"));
   check("the sentence « À retenir » and the wheel of the month left the home", !home.includes('id="home-finding"') && !html.includes("ui-home-widgets.js") &&

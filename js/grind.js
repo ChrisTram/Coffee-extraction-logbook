@@ -1,20 +1,23 @@
 // Grind engine for the Timemore C5 ESP, S2C 38 mm burrs.
 // The dial reads in three parts: rotation.number.click
 // 5 clicks per number, 10 numbers per rotation, 50 clicks per rotation.
-// Basis: official Timemore chart, 8.32 microns per click,
-// hard stop at 3 rotations (150 clicks), i.e. 1248 microns.
+// Basis: official Timemore chart, 8.32 microns per click from the contact
+// of the burrs, hard stop at 3 rotations on the printed dial (3.0.0).
 "use strict";
 
 const GRIND = (() => {
 
+  /* ONE UNIT, THE PRINTED DIAL (v9.91). Chris: « pourquoi on utilise pas la
+     mouture cadran partout ? ». Every setting the logbook stores, shows and
+     asks for is what the grinder's dial reads. Until v9.90 the logbook
+     counted from the contact of the burrs and the drawings added 2 clicks:
+     two numbers for one gesture. The contact point is now a SETTING of the
+     grinder (Settings, « Mon moulin »): it moves nothing on the screens, it
+     only says where the microns start. `clicks` is always a printed count. */
   const MICRONS_PER_CLICK = 8.32;
-  const MAX_CLICKS = 150; // hard stop at 3.0.0
-  const MICRONS_AT_STOP = Math.round(MAX_CLICKS * MICRONS_PER_CLICK); // 1248
-  /* THE ZERO OF CHRIS'S C5 (v9.79). The burrs touch at 0.0.2 on the printed
-     dial. Every setting of the logbook counts from that contact (1.5.0 is
-     75 clicks, 624 µm), so the printed dial reads 2 clicks more: 1.5.0 here
-     is 1.5.2 on the grinder. The drawn dials show the PRINTED face. */
-  const ZERO_OFFSET = 2;
+  const MAX_CLICKS = 150; // hard stop at 3.0.0 on the printed dial
+  const GRINDERS = [{ id: "timemore-c5-esp", name: "Timemore C5 ESP" }];
+  let zero = 0; // printed clicks at which the burrs touch (Chris's: 2, 0.0.2)
 
   function dialFromClicks(clicks) {
     const c = Math.max(0, Math.min(MAX_CLICKS, Math.round(clicks)));
@@ -23,14 +26,16 @@ const GRIND = (() => {
     const click = c % 5;
     return rotation + "." + number + "." + click;
   }
+  // Microns of a printed setting: the gap from the contact of the burrs.
+  const micronsOf = clicks => Math.max(0, clicks - zero) * MICRONS_PER_CLICK;
+  // The printed setting for a size in microns (a source, a chart).
+  const clicksOfMicrons = microns => Math.round(microns / MICRONS_PER_CLICK) + zero;
 
-  // Ranges per method, official Timemore C5 ESP chart.
-  // The dial notation is computed from the clicks, capped at the 3.0.0 stop.
-  function m(id, label, minU, maxU, minC, maxC) {
-    return {
-      id, name: label, minU, maxU, minC, maxC,
-      dialText: dialFromClicks(Math.min(minC, MAX_CLICKS)) + " à " + dialFromClicks(Math.min(maxC, MAX_CLICKS)),
-    };
+  // Ranges per method, official Timemore C5 ESP chart, in clicks from the
+  // contact (`gapMin`, `gapMax`); `minC`, `maxC` and `dialText` are their
+  // printed reading, recomputed when the contact point changes (setZero).
+  function m(id, label, minU, maxU, gapMin, gapMax) {
+    return { id, name: label, minU, maxU, gapMin, gapMax, minC: 0, maxC: 0, dialText: "" };
   }
 
   const METHODS = [
@@ -61,13 +66,13 @@ const GRIND = (() => {
     { name: "Extra Coarse",  min: 1200, max: Infinity },
   ];
 
-  // Chris's reference settings. Chart colours:
+  // Chris's reference settings, on his printed dial. Chart colours:
   // Brikka #2a78d6, shared #cc79a7, Switch #eb6834.
   const REFERENCES = [
-    { dial: "1.2.0", clicks: 60,  usage: "Brikka", color: "#2a78d6" },
-    { dial: "1.5.0", clicks: 75,  usage: "Réglage commun aux deux machines", color: "#cc79a7" },
-    { dial: "1.6.0", clicks: 80,  usage: "Switch, percolation puis immersion", color: "#eb6834" },
-    { dial: "2.0.0", clicks: 100, usage: "Switch, Tetsu 4:6 et Sherrycipe", color: "#eb6834" },
+    { dial: "1.2.2", clicks: 62,  usage: "Brikka", color: "#2a78d6" },
+    { dial: "1.5.2", clicks: 77,  usage: "Réglage commun aux deux machines", color: "#cc79a7" },
+    { dial: "1.6.2", clicks: 82,  usage: "Switch, percolation puis immersion", color: "#eb6834" },
+    { dial: "2.0.2", clicks: 102, usage: "Switch, Tetsu 4:6 et Sherrycipe", color: "#eb6834" },
   ];
 
   // Range used by the tracker to validate an extraction for the chosen method.
@@ -76,7 +81,21 @@ const GRIND = (() => {
     "Switch": METHODS.find(x => x.id === "switch"),
   };
 
-  // Parses an entry in rotation.number.click format, for example 1.5.0
+  /* Where the burrs touch, in printed clicks (0 to 10). Called by DATA with
+     the synced setting; the method ranges follow. */
+  function setZero(clicks) {
+    const n = Math.round(Number(clicks));
+    zero = Number.isFinite(n) && n >= 0 && n <= 10 ? n : 0;
+    METHODS.forEach(x => {
+      x.minC = Math.min(x.gapMin + zero, MAX_CLICKS);
+      x.maxC = Math.min(x.gapMax + zero, MAX_CLICKS);
+      x.dialText = dialFromClicks(x.minC) + " à " + dialFromClicks(x.maxC);
+    });
+    return zero;
+  }
+  setZero(0);
+
+  // Parses an entry in rotation.number.click format, for example 1.5.2
   // Returns null if invalid.
   function parseDial(text) {
     if (typeof text !== "string") return null;
@@ -88,7 +107,7 @@ const GRIND = (() => {
     const click = parseInt(res[3], 10);
     const clicks = rotation * 50 + number * 5 + click;
     if (clicks > MAX_CLICKS) return null; // beyond the 3.0.0 stop
-    return { rotation, number: number, click, clicks, microns: clicks * MICRONS_PER_CLICK };
+    return { rotation, number: number, click, clicks, microns: micronsOf(clicks) };
   }
 
   function bandOf(microns) {
@@ -115,31 +134,31 @@ const GRIND = (() => {
     return { ok: true, message: "" };
   }
 
-  /* The printed dial for a logbook setting: "1.5.0" gives "1.5.2". Not
-     capped at the 3.0.0 stop, which is a logbook count too. "" if unreadable. */
-  function faceDial(dial) {
+  /* A setting moved by `n` clicks, "" if unreadable. Used once, by the
+     migration of v9.91 that moved every stored setting to the printed dial. */
+  function shiftDial(dial, n) {
     const p = parseDial(String(dial || "").trim().replace(/,/g, "."));
-    if (!p) return "";
-    const c = p.clicks + ZERO_OFFSET;
-    return Math.floor(c / 50) + "." + Math.floor((c % 50) / 5) + "." + (c % 5);
+    return p ? dialFromClicks(p.clicks + n) : "";
   }
 
   return {
-    MICRONS_PER_CLICK, MAX_CLICKS, MICRONS_AT_STOP, METHODS, GRIND_BANDS, REFERENCES, ZERO_OFFSET,
-    parseDial, dialFromClicks, bandOf, compatibleMethods, checkRange, faceDial,
+    MICRONS_PER_CLICK, MAX_CLICKS, METHODS, GRIND_BANDS, REFERENCES, GRINDERS,
+    parseDial, dialFromClicks, bandOf, compatibleMethods, checkRange, micronsOf, clicksOfMicrons, setZero, shiftDial,
+    get zero() { return zero; },
+    get MICRONS_AT_STOP() { return Math.round(micronsOf(MAX_CLICKS)); },
   };
 })();
 
-/* THE SOURCE'S GRIND ON CHRIS'S C5 (v9.90). A source written in microns
-   reads as logbook settings, { lo, hi }, and their printed dial (2 clicks
-   more). A source written in words (« medium fine ») stays in words: no
-   chart maps a word to a click. null when there is nothing to convert. Only
-   a landmark: at an equal gap his burrs drain faster (the Emi, v9.85). Read by
+/* THE SOURCE'S GRIND ON CHRIS'S C5 (v9.90, printed dial since v9.91). A
+   source written in microns reads as settings of his dial, { lo, hi }. A
+   source written in words (« medium fine ») stays in words: no chart maps a
+   word to a click. null when there is nothing to convert. Only a landmark:
+   at an equal gap his burrs drain faster (the Emi, v9.85). Read by
    js/ui-recipe-source.js for a recipe's source (RECIPE_SOURCES, recipes.js). */
 function sourceGrindDials(source) {
   const m = String((source && source.grind) || "").match(/(\d+)(?:\s*à\s*(\d+))?\s*µm/);
   if (!m || typeof GRIND === "undefined") return null;
-  const at = u => GRIND.dialFromClicks(Number(u) / GRIND.MICRONS_PER_CLICK);
+  const at = u => GRIND.dialFromClicks(GRIND.clicksOfMicrons(Number(u)));
   const lo = at(m[1]), hi = m[2] ? at(m[2]) : lo;
-  return { lo, hi, faceLo: GRIND.faceDial(lo), faceHi: GRIND.faceDial(hi) };
+  return { lo, hi };
 }

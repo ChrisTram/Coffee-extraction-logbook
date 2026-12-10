@@ -3419,6 +3419,39 @@ LE ONE AND DONE. Sa source ne donnait pas de mouture dans le fichier. Chris
 précise que Lance Hedrick la veut « plus grosse que d'habitude », comme Emi :
 c'est écrit tel quel, sans chiffre.
 
+### v9.91 : une seule unité, le cadran
+
+Chris : « pourquoi on utilise pas la mouture cadran partout ? On devrait pas
+juste avoir dans les réglages le choix du moulin, et une seule unité unifiée
+partout ? ». Depuis la v9.78 le carnet comptait depuis le contact des meules
+(0.0.2 sur son cadran) et les dessins ajoutaient 2 crans : deux chiffres pour
+un même geste, et la v9.89 avait dû écrire « 1.7.0 au cadran, soit 1.6.3 dans
+le carnet ». Il ne lit que le cadran.
+
+L'UNITÉ. Tout réglage stocké, affiché ou saisi est celui du cadran imprimé.
+Le contact des meules devient un réglage du moulin (`grinder_zero`, en crans
+du cadran, synchronisé comme le reste du matériel), à côté du modèle
+(`grinder`, un seul choix aujourd'hui). Il ne sert qu'aux microns : un
+réglage est à (crans du cadran moins contact) fois 8,32 µm, et les plages du
+tableau Timemore, écrites depuis le contact, se lisent sur le cadran en
+ajoutant le contact. Changer ce point ne déplace aucun réglage.
+
+LA MIGRATION (schéma 30). Un document d'avant compte depuis le contact :
+toutes ses tasses, ses recettes et le réglage du moulin prennent 2 crans,
+estampillés pour que les autres appareils suivent, et le contact vaut 2.
+Seulement si le document avait déjà une version (plus que 0) : un carnet neuf
+et la démonstration naissent au cadran (graines et CSV de démo réécrits), un
+second décalage serait faux. Les textes des recettes qui citaient un réglage
+(neuf notes, une ligne « pour qui ») prennent le texte au cadran seulement
+s'ils sont encore mot pour mot ceux de la v9.90, reconnus par une empreinte :
+un texte que Chris a réécrit reste le sien. La migration de l'Emi qui tourne
+à chaque chargement attend le schéma 30, pour ne pas poser un 1.7.0 au cadran
+qu'un pas 30 décalerait ensuite.
+
+À SAVOIR. Le serveur MCP du carnet écrit ce qu'on lui donne : une tasse
+ajoutée par lui AVANT que l'app ait migré le document serait décalée une
+seconde fois. Ouvrir l'app une fois après la mise à jour règle la question.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

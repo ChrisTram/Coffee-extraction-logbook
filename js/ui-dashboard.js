@@ -543,16 +543,14 @@
   }
 
   /* THE GRIND OF A LATEST CUP (v9.87), in its own column, clearly: the
-     logbook setting large, the printed dial under it. Chris asked to see it
-     at a glance, it is what he turns between two cups. A pre-ground bag says
-     so; no setting, nothing. */
+     setting large, as the grinder's dial reads it (v9.91: one unit). Chris
+     asked to see it at a glance, it is what he turns between two cups. A
+     pre-ground bag says so; no setting, nothing. */
   function latestGrind(e) {
     const dial = String(e.grind_dial || "").trim();
-    const face = dial ? GRIND.faceDial(dial) : "";
-    const body = dial
-      ? "<b>" + titleAttr(dial) + "</b>" + (face ? "<small>" + I18N.t("grind_face", { f: face }) + "</small>" : "")
+    const body = dial ? "<b>" + titleAttr(dial) + "</b>"
       : e._c && e._c.ground ? '<b class="is-ground">' + I18N.t("latest_ground") + "</b>" : '<b class="is-none">·</b>';
-    const tip = dial ? I18N.t("dial") + " " + dial + (face ? ", " + I18N.t("grind_face", { f: face }) : "") + (e._c && e._c.microns ? ", " + e._c.microns + " µm" : "") : "";
+    const tip = dial ? I18N.t("dial") + " " + dial + (e._c && e._c.microns ? ", " + e._c.microns + " µm" : "") : "";
     return '<td class="d-grind"' + (tip ? ' title="' + titleAttr(tip) + '"' : "") + '><span class="d-grind-key">' + I18N.t("latest_grind") + "</span>" + body + "</td>";
   }
 

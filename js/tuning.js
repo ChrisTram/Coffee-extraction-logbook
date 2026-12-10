@@ -207,7 +207,7 @@ function quantifiedCorrection(ext, steps, ground) {
       c = clamp(c, 0, GRIND.MAX_CLICKS);
       if (c !== d.clicks) {
         levers.push({ lever: "grind", field: "grind_dial", from: ext.grind_dial, to: GRIND.dialFromClicks(c),
-          gap: c - d.clicks, microns: [Math.round(d.microns), Math.round(c * GRIND.MICRONS_PER_CLICK)] });
+          gap: c - d.clicks, microns: [Math.round(d.microns), Math.round(GRIND.micronsOf(c))] });
       }
     }
   }

@@ -560,7 +560,7 @@ const UI = (() => {
      him record a grind he had not used.
      The target stays visible in the side panel, and the range warning keeps
      reporting a real gap. */
-  const FACTORY_DIAL = "1.5.0";
+  const FACTORY_DIAL = "1.5.2";
 
   /* Read VIEW on the `settings` table, which syncs. These three values
      describe Chris's EQUIPMENT: his grinder dial is the same seen from the
@@ -590,6 +590,10 @@ const UI = (() => {
     fallbacks.dose = r.dose_g;
     fallbacks.fire = r.heat_level;
     fallbacks.dial = r.grind_dial;
+    // Where the burrs touch (v9.91): the microns of every setting start there,
+    // and the Guide's table of ranges reads on the dial, so it follows.
+    const zeroBefore = GRIND.zero;
+    if (GRIND.setZero(r.grinder_zero) !== zeroBefore && typeof UI.renderRangeTable === "function") UI.renderRangeTable();
     fallbacks.boil = r.boil_s;
     fallbacks.bubbles = r.bubbles_s;
     // The steps of the numeric correction (v8.48), as is: the row's columns.

@@ -37,7 +37,7 @@ const DATA_MIGRATIONS = (() => {
 
        Each step touches ONLY the previously seeded value. A step that
        overwrote a deliberately chosen setting would be a bug, not a migration. */
-    const CURRENT_SCHEMA = 29;
+    const CURRENT_SCHEMA = 30;
 
     /* THE ENGLISH NAMES (v9.06). Every row is translated on its way in
        (normalize*, see js/legacy-names.js), so a state that went through the
@@ -504,7 +504,68 @@ const DATA_MIGRATIONS = (() => {
        old one is refused by the sync instead of erasing the column. The cups
        from before get their water in migrateData (6 quinquies). */
     { v: 29, name: "the water of the cup", apply: () => false },
+    /* ONE UNIT, THE PRINTED DIAL (v9.91). Chris: « pourquoi on utilise pas
+       la mouture cadran partout ? ». Until now the logbook counted from the
+       contact of his burrs, which touch at 0.0.2 on the printed dial: every
+       setting he turned was 2 clicks past what the logbook said. Every
+       stored setting moves by those 2 clicks, cups, recipes and the
+       grinder's setting, and the contact point becomes a setting of the
+       grinder (2), that only says where the microns start.
+       `from` is the document's version before the steps: 0 is a new
+       logbook or a device's demonstration, whose seeds and cups are already
+       written on the printed dial. The recipe texts that named settings
+       follow, each only while it is still the seed's text of v9.90
+       (DIAL_TEXTS, a hash of it): a text Chris rewrote is his. Stamped, so
+       the other devices take the moved rows. */
+    { v: 30, name: "settings read on the printed dial", apply: from => {
+      if (!(from > 0)) return false;
+      const ZERO = 2;
+      const move = d => GRIND.shiftDial(d, ZERO) || d;
+      state.extractions.forEach(e => {
+        if (!e.grind_dial) return;
+        const to = move(e.grind_dial);
+        if (to !== e.grind_dial) { e.grind_dial = to; stampRow(e); }
+      });
+      state.recipes.forEach(r => {
+        let moved = false;
+        if (r.dial) { const to = move(r.dial); if (to !== r.dial) { r.dial = to; moved = true; } }
+        const seed = STARTER_RECIPES.find(d => d.id === r.id);
+        if (seed) {
+          ["note", "bestFor", "subtitle", "ratioText", "tempText", "totalText"].forEach(f => {
+            if (DIAL_TEXTS[r.id + "|" + f] === textHash(r[f])) { r[f] = seed[f]; moved = true; }
+          });
+          if (DIAL_TEXTS[r.id + "|steps"] === textHash(JSON.stringify((r.steps || []).map(e => e.text)))) {
+            r.steps = seed.steps.map(e => ({ ...e }));
+            moved = true;
+          }
+        }
+        if (moved) stampRow(r);
+      });
+      const s = currentSettings();
+      state.settings = [stampRow(normalizeSettings({ ...s, grind_dial: move(s.grind_dial), grinder_zero: ZERO }))];
+      return true;
+    } },
     ];
+
+    /* The seed texts of v9.90 that named a setting counted from the contact
+       (step 30): "id|field" to a hash of the text, FNV-1a 32 bits. */
+    const DIAL_TEXTS = {
+      "brikka-classique-bouillante|note": "cd9e500e",
+      "chronicler|note": "1ffe4686",
+      "hoffmann-1cup|note": "2f42729e",
+      "costaud-bloom|bestFor": "7786f72",
+      "tetsu-devil|note": "52c99299",
+      "sherrycipe|note": "93e2fac",
+      "neo-brew|note": "145661a1",
+      "devil-switch|note": "ba90fc73",
+      "emi-fukahori|note": "a1764e41",
+      "boen-switch|note": "78ef95b3",
+    };
+    function textHash(t) {
+      let h = 0x811c9dc5;
+      for (const ch of String(t === undefined || t === null ? "" : t)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+      return h.toString(16);
+    }
 
     /* Chris, on 4 December 2026 at 11:10: « toutes celles jusqu'à maintenant,
        mets Aquafina, car j'avais que ça ». The date is the promise: a cup
@@ -516,7 +577,7 @@ const DATA_MIGRATIONS = (() => {
     function applySchema() {
       const version = Number(currentSettings().schema_version) || 0;
       if (version >= CURRENT_SCHEMA) return false;
-      SCHEMA_STEPS.filter(p => p.v > version).forEach(p => p.apply());
+      SCHEMA_STEPS.filter(p => p.v > version).forEach(p => p.apply(version));
       state.settings = [stampRow(normalizeSettings({
         ...currentSettings(),
         schema_version: CURRENT_SCHEMA,
@@ -560,8 +621,10 @@ const DATA_MIGRATIONS = (() => {
          drained in 1:35 on Chris's C5; 1.6.0, then 1.6.3, halfway. Only a
          stored recipe still on an earlier seed, dial AND note, moves, so a
          dial he set himself stays. */
+      // A document still counting from the contact (before v9.91, step 30) moves first.
+      const printed = (Number(currentSettings().schema_version) || 0) >= 30;
       state.recipes.forEach(r => {
-        if (r.id !== "emi-fukahori" || typeof EMI_OLD_SEEDS === "undefined" ||
+        if (!printed || r.id !== "emi-fukahori" || typeof EMI_OLD_SEEDS === "undefined" ||
             !EMI_OLD_SEEDS.some(o => r.dial === o.dial && String(r.note || "").includes(o.note))) return;
         const seed = STARTER_RECIPES.find(d => d.id === r.id);
         r.dial = seed.dial;

@@ -229,7 +229,7 @@
       }
       s += '<text x="' + x(300) + '" y="' + (y - 15) + '" class="dw-strong">' + escapeHtml(I18N.machine(r.m)) + "</text>";
       if (r.golden) {
-        const a = x(r.golden.from * GRIND.MICRONS_PER_CLICK) - 5, b = x(r.golden.a * GRIND.MICRONS_PER_CLICK) + 5;
+        const a = x(GRIND.micronsOf(r.golden.from)) - 5, b = x(GRIND.micronsOf(r.golden.a)) + 5;
         s += '<rect x="' + a.toFixed(1) + '" y="' + (y - 13) + '" width="' + (b - a).toFixed(1) + '" height="26" rx="7" class="dw-golden"></rect>';
       }
       r.cups.forEach((t, k) => {

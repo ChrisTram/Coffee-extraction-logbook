@@ -268,7 +268,7 @@ const { TOOLS, TUNING, I18N, UI, STARTER_RECIPES } = api;
   check("an unrated cup says no score", !/\/10/.test(brikka));
   const recipe = UI.recipeShareText(chronicler);
   check("a recipe: its name and its machine, its settings, its steps, who it is for",
-    recipe.startsWith("The Coffee Chronicler's Recipe · Switch\n15 g / 240 g · 92 °C · molette 1.5.0 · total 2:45 à 3:15\nÉtapes :\n0:00 ") &&
+    recipe.startsWith("The Coffee Chronicler's Recipe · Switch\n15 g / 240 g · 92 °C · molette 1.5.2 · total 2:45 à 3:15\nÉtapes :\n0:00 ") &&
     recipe.includes("Pour qui : ") && recipe.endsWith("Carnet d'extraction"), recipe.split("\n").slice(0, 3).join(" | "));
   const share = read("js/ui-share.js");
   check("the image goes with the text when the browser can send a file, the text alone otherwise, the clipboard last",

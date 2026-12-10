@@ -31,9 +31,9 @@
   const { $, fallbacks, fmtDecimal } = UI;
 
   const DEG = 360 / 50;
-  /* The drawing is the PRINTED face (v9.79): the needle stands where Chris
-     sees it, 2 clicks past the logbook's count (GRIND.ZERO_OFFSET). */
-  const face = clicks => clicks + (GRIND.ZERO_OFFSET || 0);
+  /* The drawing is the printed face: since v9.91 the logbook counts on it
+     too (GRIND), so the needle stands at the setting itself. */
+  const face = clicks => clicks;
   const instances = [];
   let zoneCache = { key: "", rows: [] };
 
@@ -55,7 +55,7 @@
      hard stop. */
   function stepDial(dial, d, fallback) {
     const p = GRIND.parseDial(String(dial || "").trim().replace(/,/g, ".")) ||
-      GRIND.parseDial(String(fallback || "")) || GRIND.parseDial("1.5.0");
+      GRIND.parseDial(String(fallback || "")) || GRIND.parseDial(UI.FACTORY_DIAL);
     return GRIND.dialFromClicks(Math.max(0, Math.min(GRIND.MAX_CLICKS, p.clicks + d)));
   }
 
@@ -142,7 +142,7 @@
     const a = GRIND.parseDial(String(fromDial || "")), b = GRIND.parseDial(String(toDial || "").trim().replace(/,/g, "."));
     if (!a || !b || a.clicks === b.clicks) return null;
     const k = Math.abs(b.clicks - a.clicks);
-    return { k, coarser: b.clicks > a.clicks, numbers: Math.floor(k / 5), rest: k % 5, face: GRIND.faceDial(b.dial || toDial) };
+    return { k, coarser: b.clicks > a.clicks, numbers: Math.floor(k / 5), rest: k % 5, to: GRIND.dialFromClicks(b.clicks) };
   }
 
   /* v9.82: WHAT THE CUP ASKS FOR. Chris: « par défaut laisse le dernier
@@ -161,10 +161,10 @@
     const parts = [m.numbers ? I18N.t("grind_move_numbers", { n: m.numbers, s: m.numbers > 1 ? "s" : "" }) : "",
       m.rest ? I18N.t("grind_move_clicks", { n: m.rest, s: m.rest > 1 ? "s" : "" }) : ""].filter(Boolean);
     const turn = I18N.t(m.coarser ? "grind_move_coarser" : "grind_move_finer", {
-      k: m.k, s: m.k > 1 ? "s" : "", how: parts.join(I18N.t("grind_move_and")), f: m.face });
+      k: m.k, s: m.k > 1 ? "s" : "", how: parts.join(I18N.t("grind_move_and")), f: m.to });
     const wants = target.kind === "recipe" ? I18N.t("grind_move_recipe", { r: I18N.tr(target.name), d: target.dial })
       : I18N.t(target.kind === "cup" ? "grind_move_cup" : "grind_move_usual", { d: target.dial });
-    return I18N.t(from.fromCup ? "grind_move_from_cup" : "grind_move_now", { d: from.dial, f: GRIND.faceDial(from.dial) }) +
+    return I18N.t(from.fromCup ? "grind_move_from_cup" : "grind_move_now", { d: from.dial }) +
       " " + wants + " " + turn;
   }
 

@@ -7,21 +7,21 @@
 <!-- Site version, single source of truth: the footer reads it, and files
      loaded on demand put it in their URL. Set it with
      node tools/bump_version.mjs X, never by hand. -->
-<meta name="app-version" content="9.90">
-<link rel="stylesheet" href="css/base.css?v=9.90">
-<link rel="stylesheet" href="css/screens.css?v=9.90">
-<link rel="stylesheet" href="css/dialogs.css?v=9.90">
-<link rel="stylesheet" href="css/finishing.css?v=9.90">
-<link rel="stylesheet" href="css/stock.css?v=9.90">
-<link rel="stylesheet" href="css/extras.css?v=9.90">
-<link rel="stylesheet" href="css/journal.css?v=9.90">
-<link rel="stylesheet" href="css/home.css?v=9.90">
-<link rel="stylesheet" href="css/gestures.css?v=9.90">
-<link rel="stylesheet" href="css/moments.css?v=9.90">
-<link rel="stylesheet" href="css/panel.css?v=9.90">
-<link rel="stylesheet" href="css/aside.css?v=9.90">
-<link rel="stylesheet" href="css/feel.css?v=9.90">
-<link rel="stylesheet" href="css/morph.css?v=9.90">
+<meta name="app-version" content="9.91">
+<link rel="stylesheet" href="css/base.css?v=9.91">
+<link rel="stylesheet" href="css/screens.css?v=9.91">
+<link rel="stylesheet" href="css/dialogs.css?v=9.91">
+<link rel="stylesheet" href="css/finishing.css?v=9.91">
+<link rel="stylesheet" href="css/stock.css?v=9.91">
+<link rel="stylesheet" href="css/extras.css?v=9.91">
+<link rel="stylesheet" href="css/journal.css?v=9.91">
+<link rel="stylesheet" href="css/home.css?v=9.91">
+<link rel="stylesheet" href="css/gestures.css?v=9.91">
+<link rel="stylesheet" href="css/moments.css?v=9.91">
+<link rel="stylesheet" href="css/panel.css?v=9.91">
+<link rel="stylesheet" href="css/aside.css?v=9.91">
+<link rel="stylesheet" href="css/feel.css?v=9.91">
+<link rel="stylesheet" href="css/morph.css?v=9.91">
 <!-- crossorigin use-credentials: without it the browser fetches the manifest
      WITHOUT cookies, the front door redirects it to /login, and it tries to
      parse HTML as JSON. Result: "Manifest: Syntax error" and a PWA that
@@ -65,7 +65,7 @@
      charts link. -->
 <link rel="preload" href="css/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.90" as="script">
+<link rel="prefetch" href="js/vendor/chart.umd.js?v=9.91" as="script">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -1239,7 +1239,7 @@
       <div class="conv-row">
         <div class="field">
           <label for="conv-dial">Réglage de molette</label>
-          <input type="text" id="conv-dial" enterkeyhint="done" value="1.5.0" inputmode="decimal">
+          <input type="text" id="conv-dial" enterkeyhint="done" value="1.5.2" inputmode="decimal">
         </div>
         <button type="button" class="btn btn-small" id="conv-apply">Utiliser comme réglage par défaut</button>
       </div>
@@ -1256,14 +1256,14 @@
     <p class="card-note">Le diagramme officiel du C5 ESP : rotations en haut, microns en bas, une boîte par méthode, les repères de référence marqués en couleur, la zone hachurée est hors de portée du moulin. Le trait noir suit le curseur, le trait vert épais marque ton réglage par défaut. Survole ou touche une boîte pour le détail.</p>
 
     <div class="callout callout-zero">
-      <h3>Attention, le zéro de MON moulin n'est pas le zéro imprimé</h3>
+      <h3>Le zéro de mon moulin n'est pas le zéro imprimé</h3>
       <p>Sur mon C5, les meules se touchent déjà vers <code>0.0.2</code> : à 2 crans du zéro imprimé la manivelle ne tourne plus. Mon vrai point de contact est donc environ <b>2 crans après le 0 du cadran</b>.</p>
-      <p>Mon réglage habituel est <code>1.5.2</code> au cadran : <b>75 crans depuis le contact</b>, exactement le <code>1.5.0</code> de cette page et ses 624 microns. Toute l'échelle en microns part du point de contact des meules, et le carnet compte de la même façon : <b>au cadran, j'ajoute toujours 2 crans</b> au réglage du carnet : 1.8.0 dans le carnet, c'est 1.8.2 sur le moulin.</p>
+      <p>Le carnet note ce que je lis sur le cadran, rien d'autre : mon réglage habituel est <code>1.5.2</code>. Le point de contact se règle dans Paramètres, <b>Mon moulin</b>, et ne sert qu'aux microns : <code>1.5.2</code>, c'est 75 crans depuis le contact, les 624 microns du <code>1.5.0</code> de la page Timemore.</p>
       <p><b>Ce qui compte quand même plus que ça :</b> garder toujours le même décalage. La valeur absolue en microns est indicative, la reproductibilité est ce qui rend mes comparaisons valables. Deux crans, 17 microns, c'est moins que la dispersion normale d'un jeu de meules et que l'imprécision du 8,32 µm par cran, qui est une valeur nominale.</p>
       <p>Et ne jamais forcer la manivelle. Si ça bloque, les meules se touchent : on cherche le zéro à vide, doucement, puis on recule.</p>
     </div>
 
-    <h3>Plages par méthode, en crans depuis le point de contact des meules</h3>
+    <h3>Plages par méthode, au cadran de mon moulin</h3>
     <div class="table-container">
       <table class="table-ref">
         <thead><tr><th>Méthode</th><th>Microns</th><th>Crans</th><th>Molette</th></tr></thead>
@@ -1276,10 +1276,10 @@
       <table class="table-ref">
         <thead><tr><th>Usage</th><th>Molette</th><th>Crans</th><th>Microns</th></tr></thead>
         <tbody>
-          <tr><td>Optimum moka pot, Brikka seule</td><td><code>1.2.0</code></td><td>60</td><td>environ 500</td></tr>
-          <tr><td><b>Mon réglage unique, marche sur les deux</b></td><td><code>1.5.0</code></td><td>75</td><td>environ 624</td></tr>
-          <tr><td>Optimum Switch, percolation puis immersion</td><td><code>1.6.0</code></td><td>80</td><td>environ 666</td></tr>
-          <tr><td>Tetsu 4:6 et Sherrycipe, selon leur source</td><td><code>2.0.0</code></td><td>100</td><td>environ 832</td></tr>
+          <tr><td>Optimum moka pot, Brikka seule</td><td><code>1.2.2</code></td><td>62</td><td>environ 500</td></tr>
+          <tr><td><b>Mon réglage unique, marche sur les deux</b></td><td><code>1.5.2</code></td><td>77</td><td>environ 624</td></tr>
+          <tr><td>Optimum Switch, percolation puis immersion</td><td><code>1.6.2</code></td><td>82</td><td>environ 666</td></tr>
+          <tr><td>Tetsu 4:6 et Sherrycipe, selon leur source</td><td><code>2.0.2</code></td><td>102</td><td>environ 832</td></tr>
         </tbody>
       </table>
     </div>
@@ -1344,7 +1344,7 @@
     <h2 id="ref-recipes" class="ref-title">Recettes</h2>
     <button class="btn btn-small" id="btn-manage-recipes">Gérer les recettes</button>
   </div>
-  <p class="ref-intro">Trois recettes Brikka et douze recettes Switch. Le principe qui les gouverne toutes : le Switch ne doit pas refaire ce que la Brikka fait mieux. Toutes portent ma molette unique, 1.5.0, sauf la Tetsu Neo Brew, extra grosse, et l'Emi Fukahori, un peu plus grosse, et la plupart gardent dans leur note la mouture que leur source recommandait. Chaque recette est éditable, et les recettes d'origine restent restaurables à tout moment.</p>
+  <p class="ref-intro">Trois recettes Brikka et douze recettes Switch. Le principe qui les gouverne toutes : le Switch ne doit pas refaire ce que la Brikka fait mieux. Toutes portent ma molette unique, 1.5.2, sauf la Tetsu Neo Brew, extra grosse, et l'Emi Fukahori, un peu plus grosse, et la plupart gardent dans leur note la mouture que leur source recommandait. Chaque recette est éditable, et les recettes d'origine restent restaurables à tout moment.</p>
   <!-- The map of the recipes (v9.78): drawn by js/ui-guide.js, renderRecipeMap. -->
   <div id="recipe-map-card"></div>
   <!-- Which coffee, which recipe (v8.74): the table lives in recipes.js
@@ -1375,8 +1375,8 @@
 
   <div class="card ref-block">
     <h3>Une seule mouture pour tout</h3>
-    <p>Les recettes portent <code>1.5.0</code>, mon réglage unique. Chacune avait la cible de sa source, entre 1.4.0 et 2.0.0, mais je ne recompte pas les crans à chaque changement de machine : une cible par recette décrivait un geste que je ne fais jamais. Deux exceptions, que la saisie reprend : la Tetsu Neo Brew à <code>2.8.0</code>, dont la mouture extra grosse est la recette elle-même, et l'Emi Fukahori à <code>1.6.3</code>.</p>
-    <p><b>Au cadran, pour changer vite :</b> le réglage du carnet plus 2 crans, à cause de mon zéro décalé.</p>
+    <p>Les recettes portent <code>1.5.2</code>, mon réglage unique. Chacune avait la cible de sa source, entre 1.4.2 et 2.0.2, mais je ne recompte pas les crans à chaque changement de machine : une cible par recette décrivait un geste que je ne fais jamais. Deux exceptions, que la saisie reprend : la Tetsu Neo Brew à <code>2.8.2</code>, dont la mouture extra grosse est la recette elle-même, et l'Emi Fukahori à <code>1.7.0</code>.</p>
+    <p><b>Pour changer vite :</b></p>
     <ul class="dial-cheat">
       <li>Tous les jours, Sandwich compris : <code>1.5.2</code></li>
       <li>Emi Fukahori : <code>1.7.0</code>, 8 crans plus gros que tous les jours</li>
@@ -1797,13 +1797,29 @@ Cảm ơn shop.</pre>
     </div>
   </article>
 
+  <!-- The grinder (v9.91): the model, and where its burrs touch. Every
+       setting of the site is what its dial reads; the contact point only
+       says where the microns start. Synced with the equipment. -->
   <article class="card param-section" id="ps-dial">
-    <h3>Où est réglée la molette de mon broyeur</h3>
-    <p class="param-help">C'est ce réglage qui prérempli la saisie, pas la cible de la recette. Ton C5 reste posé sur un seul réglage, la recette dit juste ce qu'elle viserait. La fiche continue d'afficher sa cible, et le site t'avertit si l'écart sort de la plage de la machine.</p>
+    <h3>Mon moulin</h3>
+    <p class="param-help">Tous les réglages du site sont ceux que tu lis sur le cadran du moulin. Le point de contact des meules ne change aucun réglage : il dit seulement d'où partent les microns.</p>
+    <div class="grid-numbers">
+      <div class="field">
+        <label for="param-grinder">Modèle</label>
+        <select id="param-grinder"><option value="timemore-c5-esp">Timemore C5 ESP</option></select>
+      </div>
+      <div class="field">
+        <label for="param-zero">Les meules se touchent à</label>
+        <input type="text" id="param-zero" enterkeyhint="next" pattern="0[.,][0-2][.,][0-4]" inputmode="decimal" placeholder="0.0.0">
+        <span class="field-hint">Referme doucement à vide jusqu'au contact, sans forcer, et lis le cadran.</span>
+      </div>
+    </div>
+    <h4 class="param-sub">Où il reste réglé</h4>
+    <p class="param-help">C'est ce réglage qui préremplit la saisie, pas la cible de la recette. Ton C5 reste posé sur un seul réglage, la recette dit juste ce qu'elle viserait. La fiche continue d'afficher sa cible, et le site t'avertit si l'écart sort de la plage de la machine.</p>
     <div class="grid-numbers">
       <div class="field">
         <label for="param-dial">Molette (rotation.numéro.cran)</label>
-        <input type="text" id="param-dial" enterkeyhint="done" pattern="[0-3][.,][0-9][.,][0-4]" inputmode="decimal" placeholder="1.5.0">
+        <input type="text" id="param-dial" enterkeyhint="done" pattern="[0-3][.,][0-9][.,][0-4]" inputmode="decimal" placeholder="1.5.2">
         <span class="field-hint" id="param-dial-detail"></span>
       </div>
     </div>
@@ -1998,7 +2014,7 @@ Cảm ơn shop.</pre>
       <div class="field"><label for="r-temp">Température (°C)</label><input type="number" id="r-temp" enterkeyhint="next" step="1" min="60" max="100"></div>
       <div class="field"><label for="r-fire">Puissance du feu (Brikka)</label><input type="number" id="r-fire" enterkeyhint="next" step="1" min="1" max="10" placeholder="4"></div>
       <div class="field"><label for="r-temp-text">Température affichée</label><input type="text" id="r-temp-text" placeholder="92 à 94 °C"></div>
-      <div class="field"><label for="r-dial">Mouture (molette)</label><input type="text" id="r-dial" enterkeyhint="next" placeholder="1.5.0"></div>
+      <div class="field"><label for="r-dial">Mouture (molette)</label><input type="text" id="r-dial" enterkeyhint="next" placeholder="1.5.2"></div>
       <div class="field"><label for="r-ratio-text">Ratio affiché</label><input type="text" id="r-ratio-text" placeholder="ratio 1:15"></div>
       <div class="field"><label for="r-total-text">Durée affichée</label><input type="text" id="r-total-text" placeholder="total environ 2:45"></div>
     </div>
@@ -2253,89 +2269,89 @@ Cảm ơn shop.</pre>
 <!-- ALL defer, and definitely not async: defer preserves order, async does not,
      and data.js would blow up looking for SYNC or GRIND. The download now
      runs in parallel with HTML parsing instead of blocking it. -->
-<script defer src="js/legacy-names.js?v=9.90"></script>
-<script defer src="js/tools.js?v=9.90"></script>
-<script defer src="js/i18n.fr.js?v=9.90"></script>
-<script defer src="js/i18n.fr2.js?v=9.90"></script>
-<script defer src="js/i18n.js?v=9.90"></script>
-<script defer src="js/grind.js?v=9.90"></script>
-<script defer src="js/recipes.js?v=9.90"></script>
+<script defer src="js/legacy-names.js?v=9.91"></script>
+<script defer src="js/tools.js?v=9.91"></script>
+<script defer src="js/i18n.fr.js?v=9.91"></script>
+<script defer src="js/i18n.fr2.js?v=9.91"></script>
+<script defer src="js/i18n.js?v=9.91"></script>
+<script defer src="js/grind.js?v=9.91"></script>
+<script defer src="js/recipes.js?v=9.91"></script>
 <!-- sync.js BEFORE data.js: data.js uses it at load time. -->
-<script defer src="js/sync.js?v=9.90"></script>
-<script defer src="js/data-csv.js?v=9.90"></script>
-<script defer src="js/data-schema.js?v=9.90"></script>
-<script defer src="js/data-store.js?v=9.90"></script>
-<script defer src="js/data-calcs.js?v=9.90"></script>
-<script defer src="js/data-migrations.js?v=9.90"></script>
-<script defer src="js/data.js?v=9.90"></script>
-<script defer src="js/tuning.js?v=9.90"></script>
+<script defer src="js/sync.js?v=9.91"></script>
+<script defer src="js/data-csv.js?v=9.91"></script>
+<script defer src="js/data-schema.js?v=9.91"></script>
+<script defer src="js/data-store.js?v=9.91"></script>
+<script defer src="js/data-calcs.js?v=9.91"></script>
+<script defer src="js/data-migrations.js?v=9.91"></script>
+<script defer src="js/data.js?v=9.91"></script>
+<script defer src="js/tuning.js?v=9.91"></script>
 <!-- v9.18: the bags without the DOM (shelf rows, the next cup), read by the screens below. -->
-<script defer src="js/bags.js?v=9.90"></script>
-<script defer src="js/search.js?v=9.90"></script>
-<script defer src="js/compare.js?v=9.90"></script>
-<script defer src="js/milestones.js?v=9.90"></script>
-<script defer src="js/charts.js?v=9.90"></script>
-<script defer src="js/ui-core.js?v=9.90"></script>
-<script defer src="js/ui-accent.js?v=9.90"></script>
-<script defer src="js/ui-feel.js?v=9.90"></script>
-<script defer src="js/ui-morph.js?v=9.90"></script>
-<script defer src="js/ui-sync-bean.js?v=9.90"></script>
-<script defer src="js/ui-nav.js?v=9.90"></script>
-<script defer src="js/ui-scrub.js?v=9.90"></script>
-<script defer src="js/ui-pull.js?v=9.90"></script>
-<script defer src="js/ui-findings.js?v=9.90"></script>
-<script defer src="js/ui-last-cup.js?v=9.90"></script>
-<script defer src="js/ui-dashboard.js?v=9.90"></script>
-<script defer src="js/ui-home.js?v=9.90"></script>
-<script defer src="js/ui-home-open.js?v=9.90"></script>
-<script defer src="js/ui-home-charts.js?v=9.90"></script>
-<script defer src="js/ui-cup.js?v=9.90"></script>
-<script defer src="js/ui-dial.js?v=9.90"></script>
-<script defer src="js/ui-rating-dial.js?v=9.90"></script>
-<script defer src="js/ui-dictate.js?v=9.90"></script>
-<script defer src="js/ui-time-field.js?v=9.90"></script>
-<script defer src="js/ui-entry.js?v=9.90"></script>
-<script defer src="js/ui-blend.js?v=9.90"></script>
-<script defer src="js/ui-entry-aside.js?v=9.90"></script>
-<script defer src="js/ui-recipe-source.js?v=9.90"></script>
-<script defer src="js/ui-pills.js?v=9.90"></script>
-<script defer src="js/ui-chrono.js?v=9.90"></script>
-<script defer src="js/ui-draft.js?v=9.90"></script>
-<script defer src="js/ui-quick.js?v=9.90"></script>
-<script defer src="js/ui-history.js?v=9.90"></script>
-<script defer src="js/ui-journal.js?v=9.90"></script>
-<script defer src="js/ui-table.js?v=9.90"></script>
-<script defer src="js/ui-compare.js?v=9.90"></script>
-<script defer src="js/ui-guide.js?v=9.90"></script>
-<script defer src="js/ui-catalog.js?v=9.90"></script>
-<script defer src="js/ui-coffee-sheet.js?v=9.90"></script>
-<script defer src="js/ui-brew.js?v=9.90"></script>
-<script defer src="js/ui-drawings.js?v=9.90"></script>
-<script defer src="js/ui-bento.js?v=9.90"></script>
-<script defer src="js/ui-analytics.js?v=9.90"></script>
-<script defer src="js/ui-arrange.js?v=9.90"></script>
-<script defer src="js/ui-story.js?v=9.90"></script>
+<script defer src="js/bags.js?v=9.91"></script>
+<script defer src="js/search.js?v=9.91"></script>
+<script defer src="js/compare.js?v=9.91"></script>
+<script defer src="js/milestones.js?v=9.91"></script>
+<script defer src="js/charts.js?v=9.91"></script>
+<script defer src="js/ui-core.js?v=9.91"></script>
+<script defer src="js/ui-accent.js?v=9.91"></script>
+<script defer src="js/ui-feel.js?v=9.91"></script>
+<script defer src="js/ui-morph.js?v=9.91"></script>
+<script defer src="js/ui-sync-bean.js?v=9.91"></script>
+<script defer src="js/ui-nav.js?v=9.91"></script>
+<script defer src="js/ui-scrub.js?v=9.91"></script>
+<script defer src="js/ui-pull.js?v=9.91"></script>
+<script defer src="js/ui-findings.js?v=9.91"></script>
+<script defer src="js/ui-last-cup.js?v=9.91"></script>
+<script defer src="js/ui-dashboard.js?v=9.91"></script>
+<script defer src="js/ui-home.js?v=9.91"></script>
+<script defer src="js/ui-home-open.js?v=9.91"></script>
+<script defer src="js/ui-home-charts.js?v=9.91"></script>
+<script defer src="js/ui-cup.js?v=9.91"></script>
+<script defer src="js/ui-dial.js?v=9.91"></script>
+<script defer src="js/ui-rating-dial.js?v=9.91"></script>
+<script defer src="js/ui-dictate.js?v=9.91"></script>
+<script defer src="js/ui-time-field.js?v=9.91"></script>
+<script defer src="js/ui-entry.js?v=9.91"></script>
+<script defer src="js/ui-blend.js?v=9.91"></script>
+<script defer src="js/ui-entry-aside.js?v=9.91"></script>
+<script defer src="js/ui-recipe-source.js?v=9.91"></script>
+<script defer src="js/ui-pills.js?v=9.91"></script>
+<script defer src="js/ui-chrono.js?v=9.91"></script>
+<script defer src="js/ui-draft.js?v=9.91"></script>
+<script defer src="js/ui-quick.js?v=9.91"></script>
+<script defer src="js/ui-history.js?v=9.91"></script>
+<script defer src="js/ui-journal.js?v=9.91"></script>
+<script defer src="js/ui-table.js?v=9.91"></script>
+<script defer src="js/ui-compare.js?v=9.91"></script>
+<script defer src="js/ui-guide.js?v=9.91"></script>
+<script defer src="js/ui-catalog.js?v=9.91"></script>
+<script defer src="js/ui-coffee-sheet.js?v=9.91"></script>
+<script defer src="js/ui-brew.js?v=9.91"></script>
+<script defer src="js/ui-drawings.js?v=9.91"></script>
+<script defer src="js/ui-bento.js?v=9.91"></script>
+<script defer src="js/ui-analytics.js?v=9.91"></script>
+<script defer src="js/ui-arrange.js?v=9.91"></script>
+<script defer src="js/ui-story.js?v=9.91"></script>
 <!-- v9.13: the jar to the gram, the moments that move, the empty places. -->
-<script defer src="js/ui-jar.js?v=9.90"></script>
-<script defer src="js/ui-moments.js?v=9.90"></script>
-<script defer src="js/ui-celebrate.js?v=9.90"></script>
-<script defer src="js/ui-roll.js?v=9.90"></script>
-<script defer src="js/ui-brewer.js?v=9.90"></script>
-<script defer src="js/ui-arrivals.js?v=9.90"></script>
-<script defer src="js/ui-scenes.js?v=9.90"></script>
-<script defer src="js/ui-empty.js?v=9.90"></script>
+<script defer src="js/ui-jar.js?v=9.91"></script>
+<script defer src="js/ui-moments.js?v=9.91"></script>
+<script defer src="js/ui-celebrate.js?v=9.91"></script>
+<script defer src="js/ui-roll.js?v=9.91"></script>
+<script defer src="js/ui-brewer.js?v=9.91"></script>
+<script defer src="js/ui-arrivals.js?v=9.91"></script>
+<script defer src="js/ui-scenes.js?v=9.91"></script>
+<script defer src="js/ui-empty.js?v=9.91"></script>
 <!-- v9.18: Mes cafés as a page with its shelf and the entry jars (O2), the end of a bag (Q9). -->
-<script defer src="js/ui-coffees.js?v=9.90"></script>
-<script defer src="js/ui-shelf.js?v=9.90"></script>
-<script defer src="js/ui-bag-end.js?v=9.90"></script>
-<script defer src="js/ui-panel.js?v=9.90"></script>
-<script defer src="js/ui-panel-edit.js?v=9.90"></script>
-<script defer src="js/ui-rate-sheet.js?v=9.90"></script>
-<script defer src="js/ui-palette.js?v=9.90"></script>
-<script defer src="js/ui-shortcuts.js?v=9.90"></script>
-<script defer src="js/ui-tuning.js?v=9.90"></script>
-<script defer src="js/ui-share.js?v=9.90"></script>
-<script defer src="js/ui-welcome.js?v=9.90"></script>
-<script defer src="js/app.js?v=9.90"></script>
+<script defer src="js/ui-coffees.js?v=9.91"></script>
+<script defer src="js/ui-shelf.js?v=9.91"></script>
+<script defer src="js/ui-bag-end.js?v=9.91"></script>
+<script defer src="js/ui-panel.js?v=9.91"></script>
+<script defer src="js/ui-panel-edit.js?v=9.91"></script>
+<script defer src="js/ui-rate-sheet.js?v=9.91"></script>
+<script defer src="js/ui-palette.js?v=9.91"></script>
+<script defer src="js/ui-shortcuts.js?v=9.91"></script>
+<script defer src="js/ui-tuning.js?v=9.91"></script>
+<script defer src="js/ui-share.js?v=9.91"></script>
+<script defer src="js/ui-welcome.js?v=9.91"></script>
+<script defer src="js/app.js?v=9.91"></script>
 </body>
 </html>

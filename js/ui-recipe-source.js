@@ -106,8 +106,7 @@
   /* THE GRIND ROW (v9.90). Chris: « ajoute mouture en paramètre recommandé
      par les sources ». This cup's setting, the recipe's, and the source's as
      its author wrote it; written in microns, a line under it says where that
-     falls on his C5 (sourceGrindDials, recipes.js), logbook and printed dial
-     in the tooltip. A word stays a word. No tint: his burrs drain faster than
+     falls on his C5 (sourceGrindDials, grind.js). A word stays a word. No tint: his burrs drain faster than
      a micron chart says, a gap here is no fault. */
   function grindDials(s) {
     const d = typeof sourceGrindDials === "function" ? sourceGrindDials(s) : null;
@@ -115,7 +114,7 @@
     const span = (a, b) => (a === b ? a : I18N.t("rs_grind_span", { a, b }));
     return {
       html: '<span class="rs-grind-c5">' + esc(I18N.t("rs_grind_c5", { d: span(d.lo, d.hi) })) + "</span>",
-      title: I18N.t("rs_grind_c5_title", { d: span(d.lo, d.hi), f: span(d.faceLo, d.faceHi) }),
+      title: I18N.t("rs_grind_c5_title", { d: span(d.lo, d.hi) }),
     };
   }
   const dialText = v => (GRIND_OK(v) ? String(v).trim().replace(/,/g, ".") : "·");

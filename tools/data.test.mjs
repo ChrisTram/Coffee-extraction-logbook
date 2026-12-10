@@ -640,8 +640,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   before();
   DATA.state.settings = [DATA.normalizeSettings({ schema_version: 3 })];
   DATA.migrateData();
+  // v9.91: a document that had cups or recipes before step 30 reads them on the printed dial, 2 clicks more.
   check("a lagging document is caught up by any device",
-    recipeById("b1").water === 150 && recipeById("s1").dial === "1.5.0",
+    recipeById("b1").water === 150 && recipeById("s1").dial === "1.5.2",
     recipeById("b1").water + " / " + recipeById("s1").dial);
   check("but only the missing steps: b1's heat had already been handled",
     recipeById("b1").heat_level === 4, recipeById("b1").heat_level);
@@ -800,7 +801,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("step 26: an old 4:6 cup gets the options brewed then, stamped", by("v-old").recipe_variant === "sweet-heavy" && Number(by("v-old").updated_at) > 5);
     check("a cup that already has options keeps them, unstamped", by("v-set").recipe_variant === "bright-light" && by("v-set").updated_at === 6);
     check("a cup of another recipe has none", by("v-other").recipe_variant === "" && by("v-other").updated_at === 7);
-    check("the logbook is at schema 29", DATA.state.settings[0].schema_version === 29, String(DATA.state.settings[0].schema_version));
+    check("the logbook is at schema 30", DATA.state.settings[0].schema_version === 30, String(DATA.state.settings[0].schema_version));
     DATA.migrateData();
     check("played twice, step 26 changes nothing more", by("v-old").recipe_variant === "sweet-heavy");
     // A renamed 4:6 is still found, by its id.
@@ -834,11 +835,49 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   DATA.state.settings = [DATA.normalizeSettings({ schema_version: 0 })];
   DATA.migrateData();
   const neo = DATA.state.recipes.find(r => r.id === "neo-brew");
-  check("on a new logbook, the Neo Brew keeps its extra coarse dial", neo && neo.dial === "2.8.0", neo && neo.dial);
-  check("and the other recipes stay at 1.5.0",
-    DATA.state.recipes.filter(r => r.id !== "neo-brew" && r.id !== "emi-fukahori").every(r => r.dial === "1.5.0"));
+  // v9.91: a new logbook is born on the printed dial, step 30 moves nothing on it.
+  check("on a new logbook, the Neo Brew keeps its extra coarse dial", neo && neo.dial === "2.8.2", neo && neo.dial);
+  check("and the other recipes stay at 1.5.2",
+    DATA.state.recipes.filter(r => STARTER_RECIPES.some(d => d.id === r.id) && r.id !== "neo-brew" && r.id !== "emi-fukahori").every(r => r.dial === "1.5.2"));
   const emi = DATA.state.recipes.find(r => r.id === "emi-fukahori");
-  check("on a new logbook, the Emi Fukahori keeps its 1.6.3 (v9.89)", emi && emi.dial === "1.6.3", emi && emi.dial);
+  check("on a new logbook, the Emi Fukahori keeps its 1.7.0", emi && emi.dial === "1.7.0", emi && emi.dial);
+  check("and its burrs touch at the printed zero", DATA.state.settings[0].grinder_zero === 0 && DATA.state.settings[0].grind_dial === "1.5.2");
+
+  /* v9.91, ONE UNIT. Chris's document at schema 29 counts from the contact of
+     his burrs (0.0.2): every setting moves by 2 clicks, once, the seed texts
+     that named a setting follow, a text he rewrote stays his. */
+  {
+    before();
+    DATA.state.settings = [DATA.normalizeSettings({ schema_version: 29, grind_dial: "1.5.0" })];
+    const seedOf = id => STARTER_RECIPES.find(d => d.id === id);
+    const chron = seedOf("chronicler"), hoff = seedOf("hoffmann-1cup");
+    DATA.state.recipes = STARTER_RECIPES.map(d => DATA.normalizeRecipe({ ...d, steps: d.steps.map(e => ({ ...e })), pairedCoffees: [...d.pairedCoffees],
+      dial: d.id === "emi-fukahori" ? "1.6.3" : d.id === "neo-brew" ? "2.8.0" : "1.5.0",
+      note: d.id === "chronicler" ? chron.note.replace("1.4.4 à 1.7.1", "1.4.2 à 1.6.4") : d.id === "hoffmann-1cup" ? "Ma propre note, 1.6.0." : d.note }));
+    DATA.state.extractions = [
+      DATA.normalizeExtraction({ id: "g1", date_time: "2026-12-10T10:00", method: "Switch", recipe: "Emi Fukahori (MAME)", grind_dial: "1.6.3", updated_at: 5 }),
+      DATA.normalizeExtraction({ id: "g2", date_time: "2026-12-09T10:00", method: "Brikka", recipe: "Brikka classique", grind_dial: "1.5.0", updated_at: 5 }),
+      DATA.normalizeExtraction({ id: "g3", date_time: "2026-12-08T10:00", method: "Brikka", recipe: "Brikka classique", grind_dial: "", updated_at: 5 }),
+    ];
+    DATA.migrateData();
+    const ex = id => DATA.state.extractions.find(e => e.id === id);
+    const rc = id => DATA.state.recipes.find(r => r.id === id);
+    check("step 30: the cups move to the printed dial, stamped; no setting stays empty",
+      ex("g1").grind_dial === "1.7.0" && ex("g2").grind_dial === "1.5.2" && Number(ex("g1").updated_at) > 5 && ex("g3").grind_dial === "",
+      [ex("g1").grind_dial, ex("g2").grind_dial, ex("g3").grind_dial].join());
+    check("step 30: the recipes too, the Emi on 1.7.0, the Neo Brew on 2.8.2",
+      rc("emi-fukahori").dial === "1.7.0" && rc("neo-brew").dial === "2.8.2" && rc("chronicler").dial === "1.5.2");
+    check("step 30: the grinder's setting moves, its burrs touch at 0.0.2",
+      DATA.state.settings[0].grind_dial === "1.5.2" && DATA.state.settings[0].grinder_zero === 2 && DATA.state.settings[0].schema_version === 30);
+    check("step 30: a seed text that named a setting takes the new one, a text Chris wrote stays",
+      rc("chronicler").note === chron.note && rc("hoffmann-1cup").note === "Ma propre note, 1.6.0.", rc("chronicler").note);
+    DATA.migrateData();
+    check("step 30 never plays twice", ex("g1").grind_dial === "1.7.0" && rc("neo-brew").dial === "2.8.2");
+    GRIND.setZero(2);
+    check("at 0.0.2, the everyday 1.5.2 is 75 clicks from the contact, 624 µm",
+      Math.round(GRIND.parseDial("1.5.2").microns) === 624 && GRIND.METHODS.find(m => m.id === "brikka").maxC === 81);
+    GRIND.setZero(0);
+  }
 
   // No more per-device flags in the data layer.
   const data = SOURCE_DATA;
@@ -1511,7 +1550,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("and only a recipe outside its machine's range imposes its dial",
     app.includes("!GRIND.checkRange(r.method, r.dial).ok") && app.includes("r.dial !== UI.FACTORY_DIAL"));
   check("the factory setting is the compromise of both machines",
-    app.includes('FACTORY_DIAL = "1.5.0"'));
+    app.includes('FACTORY_DIAL = "1.5.2"'));
 }
 
 /* The Saisie button in the navigation continued an EDIT in progress: Chris
@@ -1552,17 +1591,18 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   /* One exception, intended: the Tetsu Neo Brew (v8.63), extra coarse, outside
      the Switch range. Every other recipe carries 1.5.0, and the exception must
      really go out of range, otherwise it would have no reason to exist. */
-  const exceptions = STARTER_RECIPES.filter(r => r.dial !== "1.5.0");
-  check("all seeded recipes carry 1.5.0, except the Neo Brew and the Emi Fukahori",
+  const exceptions = STARTER_RECIPES.filter(r => r.dial !== "1.5.2");
+  check("all seeded recipes carry 1.5.2, except the Neo Brew and the Emi Fukahori",
     exceptions.map(r => r.id).join() === "neo-brew,emi-fukahori", exceptions.map(r => r.id + " " + r.dial).join(", "));
   check("and the Neo Brew really goes out of the Switch range",
-    GRIND.parseDial("2.8.0").clicks > GRIND.METHODS.find(m => m.id === "switch").maxC && STARTER_RECIPES.find(r => r.id === "neo-brew").dial === "2.8.0");
+    GRIND.parseDial("2.8.2").clicks > GRIND.METHODS.find(m => m.id === "switch").maxC && STARTER_RECIPES.find(r => r.id === "neo-brew").dial === "2.8.2");
   // v9.77: the source's 25 Comandante clicks are 1.8.0 on paper; v9.83: 1.8.0 drained in 1:35 on the C5, so 1.6.0.
   // v9.84: 1.6.3, halfway between 1.5.0 and 1.8.0 (82.5 clicks), 1.7.0 on the printed dial.
   // v9.85: Chris: « je veux juste baisser de 1 par rapport à mon essai »: 1.7.0, 1.7.2 on the printed dial.
   // v9.89: Chris set his needle on 1.7.0 on the printed dial (1:40, 8.5): the recipe takes it, 1.6.3 in the logbook, and a swirl at 1:10.
-  check("the Emi Fukahori is brewed at 1.6.3, 1.7.0 on the printed dial, with a swirl at the end of the pour",
-    STARTER_RECIPES.find(r => r.id === "emi-fukahori").dial === "1.6.3" && GRIND.faceDial("1.6.3") === "1.7.0" &&
+  // v9.91: one unit, the printed dial: 1.7.0.
+  check("the Emi Fukahori is brewed at 1.7.0 on the dial, with a swirl at the end of the pour",
+    STARTER_RECIPES.find(r => r.id === "emi-fukahori").dial === "1.7.0" &&
     STARTER_RECIPES.find(r => r.id === "emi-fukahori").steps.some(s => s.t === 70 && /swirl/.test(s.text)));
   {
     // A stored Emi still on the old seed (1.8.0 and its note) moves; one Chris set himself stays.
@@ -1572,8 +1612,8 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
       DATA.state.recipes = DATA.state.recipes.filter(r => r.id !== "emi-fukahori").concat([old]);
       DATA.migrateData();
       const moved = DATA.state.recipes.find(r => r.id === "emi-fukahori");
-      check("v9.89: a stored Emi on the seed at " + o.dial + " moves to 1.6.3 with the new note and the swirl",
-        moved.dial === "1.6.3" && moved.note === seed.note && JSON.stringify(moved.steps) === JSON.stringify(seed.steps), moved.dial);
+      check("v9.89: a stored Emi on the seed at " + o.dial + " moves to 1.7.0 with the new note and the swirl",
+        moved.dial === "1.7.0" && moved.note === seed.note && JSON.stringify(moved.steps) === JSON.stringify(seed.steps), moved.dial);
     }
     const moved = DATA.state.recipes.find(r => r.id === "emi-fukahori");
     moved.dial = "1.8.0";
@@ -1734,8 +1774,8 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("settings are a synced table", Array.isArray(DATA.state.settings));
 
   const defaults = DATA.normalizeSettings({});
-  check("factory values: 15 g, heat 3, dial 1.5.0",
-    defaults.dose_g === 15 && defaults.heat_level === 3 && defaults.grind_dial === "1.5.0",
+  check("factory values: 15 g, heat 3, dial 1.5.2, a C5 whose burrs touch at 0",
+    defaults.dose_g === 15 && defaults.heat_level === 3 && defaults.grind_dial === "1.5.2" && defaults.grinder === "timemore-c5-esp" && defaults.grinder_zero === 0,
     JSON.stringify(defaults));
   check("a single row, with a fixed id", defaults.id === DATA.SETTINGS_ID);
 
@@ -1743,7 +1783,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   const absurd = DATA.normalizeSettings({ dose_g: -5, heat_level: 99, grind_dial: "nawak" });
   check("a negative dose falls back to the factory value", absurd.dose_g === 15, String(absurd.dose_g));
   check("an out of scale heat falls back to the factory value", absurd.heat_level === 3);
-  check("an invalid dial falls back to the factory value", absurd.grind_dial === "1.5.0");
+  check("an invalid dial falls back to the factory value", absurd.grind_dial === "1.5.2");
+  check("an absurd grinder or contact point falls back too",
+    DATA.normalizeSettings({ grinder: "x", grinder_zero: 40 }).grinder === "timemore-c5-esp" && DATA.normalizeSettings({ grinder_zero: 2.4 }).grinder_zero === 2);
   /* 5 and not 3: 3 became the factory value, and a check verifying that a value
      passes through as is proves nothing if it is also the one obtained on
      failure. */
@@ -1756,7 +1798,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
 
   // And above all: updated_at must not leak into the CSV.
   const csv = DATA.csvSerialize([{ id: "moi", updated_at: 1699999999999, dose_g: 16 }], DATA.SETTINGS_COLS);
-  check("settings.csv header", csv.split("\n")[0] === "id,dose_g,heat_level,grind_dial,schema_version,boil_s,step_clicks,step_degrees,step_heat,step_water_g,step_dose_g,drawings,bubbles_s,jar_tare_g,away",
+  check("settings.csv header", csv.split("\n")[0] === "id,dose_g,heat_level,grind_dial,schema_version,boil_s,step_clicks,step_degrees,step_heat,step_water_g,step_dose_g,drawings,bubbles_s,jar_tare_g,away,grinder,grinder_zero",
     csv.split("\n")[0]);
   check("updated_at missing from the settings CSV", !csv.includes("1699999999999"));
 }
@@ -2637,7 +2679,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     /* Promising "plus fin" is legitimate IF the text says it is a gesture to make
        by hand: what is not, is promising it as if the card carried it, while it
        shows 1.5.0 like the nine others. */
-    return /plus fin/.test(t) && !/à la main/.test(t) && r.dial === "1.5.0";
+    return /plus fin/.test(t) && !/à la main/.test(t) && r.dial === "1.5.2";
   });
   check("no recipe promises a grind it does not carry",
     promises.length === 0, promises.map(r => r.name).join(", "));
@@ -3254,13 +3296,20 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
 
   const TABLE_NAMES = ["coffees", "extractions", "recipes", "cups", "purchases", "settings"];
   const byId = rows => new Map(rows.map(r => [r.id, r]));
+  /* v9.91: the v9.05 logbook counted its settings from the contact of the
+     burrs; opening it moves them to the printed dial (step 30), 2 clicks,
+     and stamps what moved. Every other value is kept as is. */
+  const PRINTED = new Set(["extractions", "recipes", "settings"]);
   const sameRows = (table, got, want, { skipStamp } = {}) => {
     const g = byId(got), bad = [];
     for (const w of want) {
       const r = g.get(w.id);
       if (!r) { bad.push(w.id + " missing"); continue; }
-      for (const [k, v] of Object.entries(w)) {
+      for (const [k, v0] of Object.entries(w)) {
         if (skipStamp && k === "updated_at") continue;
+        if (PRINTED.has(table) && k === "updated_at") continue;
+        const v = PRINTED.has(table) && (k === "grind_dial" || k === "dial") && v0 ? GRIND.shiftDial(v0, 2)
+          : table === "settings" && k === "grinder_zero" ? 2 : v0;
         if (table === "settings" && (k === "updated_at" || k === "schema_version")) continue;
         if (JSON.stringify(r[k]) !== JSON.stringify(v)) bad.push(w.id + "." + k + " " + JSON.stringify(r[k]) + " != " + JSON.stringify(v));
       }
@@ -3285,7 +3334,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("tombstones preserved under the new table names", JSON.stringify(st.tombstones) === JSON.stringify(NEW_TOMBS),
       JSON.stringify(st.tombstones));
     check("the drawing names follow", st.settings[0].drawings === "shelf,!clock,podium", st.settings[0].drawings);
-    check("the logbook moves to the current schema (29)", st.settings[0].schema_version === 29, String(st.settings[0].schema_version));
+    check("the logbook moves to the current schema (30)", st.settings[0].schema_version === 30, String(st.settings[0].schema_version));
     const keys = [...idb.store.keys()].sort();
     check("the French keys are removed from IndexedDB", Object.keys(LEGACY.TABLES).concat("tombes").every(k => !idb.store.has(k)), keys.join());
     check("and the English ones written", TABLE_NAMES.concat("tombstones").every(k => idb.store.has(k)), keys.join());
@@ -3417,7 +3466,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
       !("note_sur_10" in app.DATA.state.extractions[0]), JSON.stringify(app.DATA.state.extractions[0]).slice(0, 80));
     check("and raw old tombstones", app.DATA.state.tombstones.coffees && app.DATA.state.tombstones.coffees.z === 1);
     check("without restamping the row", app.DATA.state.extractions[0].updated_at === 2001);
-    check("the schema is at 29, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 29;") &&
+    check("the schema is at 30, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 30;") &&
       SOURCE_DATA.includes('{ v: 21, name: "English names", apply: convertLegacyNames }'));
     /* Tetsu 4:6 at 250 g by default (v9.08): the seed says so, and step 22
        moves a stored recipe still at the seeded 225 g, never a retouched one. */
@@ -4035,7 +4084,7 @@ for (const sheet of CSS_SHEETS) {
   const stamp = by("w-old").updated_at;
   DATA.migrateData();
   check("played twice, the pass changes nothing more", by("w-old").updated_at === stamp && by("w-new").water_name === "");
-  check("the schema moved for the column", SOURCE_DATA.includes("const CURRENT_SCHEMA = 29;") &&
+  check("the schema moved for the column", SOURCE_DATA.includes("const CURRENT_SCHEMA = 30;") &&
     SOURCE_DATA.includes('{ v: 29, name: "the water of the cup", apply: () => false }'));
   const page = readFileSync(join(ROOT, "index.html"), "utf8");
   const form = page.slice(page.indexOf('id="f-cup"'), page.indexOf('class="options-entry"'));

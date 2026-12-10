@@ -397,7 +397,7 @@
       ed.figs.innerHTML = list.map(f =>
         '<label class="pe-fig" data-fig="' + f.key + '"><span class="pe-fig-label">' + escapeHtml(I18N.t("pe_fig_" + f.key)) + "</span>" +
         '<input type="text" data-fig-input="' + f.key + '" inputmode="' + (f.key === "time" ? "numeric" : "decimal") + '" enterkeyhint="done" autocomplete="off" spellcheck="false"' +
-        (f.key === "grind" ? ' placeholder="1.5.0"' : f.key === "time" ? ' placeholder="3:30"' : "") + "></label>").join("");
+        (f.key === "grind" ? ' placeholder="' + UI.FACTORY_DIAL + '"' : f.key === "time" ? ' placeholder="3:30"' : "") + "></label>").join("");
     }
     list.forEach(f => {
       const input = ed.figs.querySelector('[data-fig-input="' + f.key + '"]');

@@ -240,7 +240,7 @@ export const TOOLS = [
         recipe: { type: "string", description: "Nom d'une recette du carnet pour cette méthode." },
         water_g: { type: "number", minimum: 1, maximum: 1000, description: "Eau, en grammes." },
         water_name: { type: "string", description: "Eau utilisée, par son nom (Aquafina, LaVie). Par défaut celle de la dernière tasse du carnet." },
-        grind_dial: { type: "string", description: "Mouture au cadran, ex. 1.5.0." },
+        grind_dial: { type: "string", description: "Mouture au cadran du moulin, ex. 1.5.2." },
         temperature_c: { type: "number", minimum: 40, maximum: 100, description: "Température de l'eau (Switch seulement)." },
         heat_level: { type: "integer", minimum: 1, maximum: 10, description: "Feu de 1 à 10 (Brikka seulement)." },
         total_time: { type: "string", description: "Temps total, ex. 3:50 ou 350 (trois chiffres : minutes puis secondes) ; en secondes, avec l'unité : 230 s." },
@@ -846,7 +846,7 @@ export function createLogbookServer(options = {}) {
       let grind = "";
       if (given("grind_dial")) {
         const p = app.GRIND.parseDial(String(args.grind_dial).trim().replace(/,/g, "."));
-        if (!p) throw new ToolError("Mouture illisible : « " + args.grind_dial + " » (attendu un cadran comme 1.5.0)." + nothing);
+        if (!p) throw new ToolError("Mouture illisible : « " + args.grind_dial + " » (attendu un cadran comme 1.5.2)." + nothing);
         grind = app.GRIND.dialFromClicks(p.clicks);
       } else grind = fromLast("grind_dial", "mouture");
       const sameDose = last && Math.abs(Number(last.dose_g) - dose) <= 1;

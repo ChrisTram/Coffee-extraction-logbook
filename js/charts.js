@@ -563,7 +563,7 @@ const CHARTS = (() => {
     if (!el) return;
     let cache = rulers.get(el);
     // The language matters: the method names and the tooltips are in the SVG.
-    if (!cache || cache.defaultDial !== defaultDial || cache.lang !== I18N.lang() || !el.firstChild) {
+    if (!cache || cache.defaultDial !== defaultDial || cache.lang !== I18N.lang() || cache.zero !== GRIND.zero || !el.firstChild) {
       cache = buildRuler(el, defaultDial);
       rulers.set(el, cache);
     }
@@ -582,7 +582,6 @@ const CHARTS = (() => {
     const bandsH = 24;
     const height = bandsY + bandsH + 34;
     const x = u => left + Math.max(0, Math.min(maxU, u)) / maxU * zone;
-    const umPerStep = GRIND.MICRONS_PER_CLICK;
 
     let svg = '<svg viewBox="0 0 ' + width + " " + height + '" class="diagram-svg" role="img" aria-label="' + I18N.t("range_aria") + '">';
     svg += '<defs><pattern id="hatching" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
@@ -595,7 +594,8 @@ const CHARTS = (() => {
     // Top axis: rotations, a graduation every 0.2.0 (10 clicks), a tick per click.
     svg += '<text x="' + left + '" y="12" class="dg-title-axis">' + I18N.t("grind_dial_rotations") + "</text>";
     for (let c = 0; c <= GRIND.MAX_CLICKS; c++) {
-      const gx = x(c * umPerStep);
+      // Printed clicks below the contact of the burrs sit at 0 µm (v9.91).
+      const gx = x(GRIND.micronsOf(c));
       const major = c % 10 === 0;
       svg += '<line x1="' + gx + '" y1="' + (axisTop - (major ? 9 : 4)) + '" x2="' + gx + '" y2="' + axisTop + '" class="dg-tick"></line>';
       if (major) {
@@ -637,7 +637,7 @@ const CHARTS = (() => {
 
     // Personal markers.
     GRIND.REFERENCES.forEach(r => {
-      const u = r.clicks * umPerStep;
+      const u = GRIND.micronsOf(r.clicks);
       const gx = x(u);
       svg += '<line x1="' + gx + '" y1="' + axisTop + '" x2="' + gx + '" y2="' + (bandsY + bandsH) + '" class="dg-ref" style="stroke:' + r.color + '"></line>' +
         '<circle cx="' + gx + '" cy="' + (axisTop + 5) + '" r="4.5" style="fill:' + r.color + '" class="dg-ref-point" data-tip="' +
@@ -664,7 +664,7 @@ const CHARTS = (() => {
     attachTooltips(el);
 
     return {
-      defaultDial, lang: I18N.lang(), x, boxes,
+      defaultDial, lang: I18N.lang(), zero: GRIND.zero, x, boxes,
       sliderEl: el.querySelector("[data-slider]"),
       labelEl: el.querySelector("[data-slider-label]"),
       nodes: new Map(boxes.map(b => [b.id, el.querySelector('[data-box="' + b.id + '"]')])),

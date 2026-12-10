@@ -17,7 +17,7 @@ const STARTER_RECIPES = [
     subtitle: "La base quotidienne de la Brikka",
     dose: 14, water: 150, temp: "", tempText: "dépend de la puissance du feu",
     heat_level: 3,
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "environ 1:7, environ 90 ml en tasse",
     typicalVolume: 90,
     totalText: "retrait du feu aux premiers gargouillis",
@@ -48,7 +48,7 @@ const STARTER_RECIPES = [
     subtitle: "Eau bouillante, flamme forte au départ",
     dose: 14, water: 150, temp: "", tempText: "eau bouillante au départ, la suite dépend du feu",
     heat_level: 3,
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "environ 1:7, environ 90 ml en tasse",
     typicalVolume: 90,
     totalText: "montée en pression sous 2 minutes, écoulement de 20 à 45 secondes",
@@ -63,7 +63,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "L'alternative à tester contre la Standard : même dose, même eau, même mouture, seules la température de départ et la flamme changent. À savoir avant de comparer : Bialetti indique l'eau FROIDE pour toutes ses cafetières, Brikka comme Moka Express ; l'eau préchauffée est une astuce de barista, qui raccourcit le temps où la mouture chauffe sur le feu. Cette recette applique donc volontairement l'autre méthode.",
     pairedCoffees: ["Trung Nguyên Sáng Tạo 4", "Bana Cofe G4", "Là Việt Balanced"],
-    note: "Si l'écoulement dure moins de 10 secondes, la mouture est trop fine et la soupape lâche d'un coup : passer à 1.5.4, le plus gros de la plage Brikka. Noter le temps total ET le temps d'écoulement, c'est leur écart qui dit combien de temps la mouture a cuit.",
+    note: "Si l'écoulement dure moins de 10 secondes, la mouture est trop fine et la soupape lâche d'un coup : passer à 1.6.1, le plus gros de la plage Brikka. Noter le temps total ET le temps d'écoulement, c'est leur écart qui dit combien de temps la mouture a cuit.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
   /* ONE single milk recipe. The flat white and the cappuccino shared the same
@@ -80,7 +80,7 @@ const STARTER_RECIPES = [
     subtitle: "Flat white ou cappuccino, même extraction",
     dose: 14, water: 150, temp: "", tempText: "dépend de la puissance du feu",
     heat_level: 3,
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "environ 1:7, environ 90 ml en tasse",
     /* The recipe's DECLARED yield, not a computed estimate. The Brikka
        deliberately has no estimation formula, it gave a wrong figure;
@@ -109,7 +109,7 @@ const STARTER_RECIPES = [
     variant: "Classique",
     subtitle: "Percolation puis immersion, la recette par défaut",
     dose: 15, water: 240, temp: 92, tempText: "92 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:16, environ 210 ml en tasse",
     totalText: "total 2:45 à 3:15",
     milk: false,
@@ -120,7 +120,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Les fermentés, natural, honey et anaerobic en torréfaction medium. Grains poreux et solubles, la percolation d'attaque capte les esters volatils, l'immersion va chercher la sucrosité.",
     pairedCoffees: ["Ethiopia Banko Anaerobic (Amigo)", "Fine Robusta Whisky (Home Roast)", "Fine Robusta Anaerobic (Ritachi)", "Anaerobic Fine Robusta (Soul)", "Serie 4 D'ran (Là Việt)", "Cà Phê Mít Liberica (Fine Coffee Agency)", "Fine Robusta Cư M'Gar (Every Half)", "Là Việt Balanced"],
-    note: "La source recommande 600 à 700 microns, soit 1.4.2 à 1.6.4 sur mon moulin. Les volumes sont cumulés : compléter à 240 g veut dire que la balance affiche 240.",
+    note: "La source recommande 600 à 700 microns, soit 1.4.4 à 1.7.1 sur mon moulin. Les volumes sont cumulés : compléter à 240 g veut dire que la balance affiche 240.",
     video: "https://www.youtube.com/watch?v=68ZOXrXbVHc",
     isDefault: true, advanced: false, has_variants: false, active: 1,
   },
@@ -133,7 +133,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Percolation pure, cinq versements de 50 g au rythme dix secondes de verse, dix de pause",
     dose: 15, water: 250, temp: 95, tempText: "95 à 100 °C selon la torréfaction, 90 à 92 pour un foncé",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:16,7, environ 220 ml en tasse",
     totalText: "total 2:45 à 3:15",
     milk: false,
@@ -147,7 +147,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Les lavés propres, quand je cherche la clarté. Plus de clarté et d'acidité que la Chronicler, qui garde plus de sucre et de corps avec moins de risque : sur un lavé et un C5 bien réglé, celle-ci ; sur un natural ou un grain que je découvre, la Chronicler. Les cinq verses courtes gardent le lit sous une lame d'eau fine et constante, donc ni gros volume qui creuse le lit ni canalisation, et les pauses rallongent le contact sans avoir à resserrer la molette. Percolation pure, donc plus sensible à la mouture. C'est presque le Five Pour de Matt Winton, Hoffmann le reconnaît : rien de magique, juste bien calibré.",
     pairedCoffees: ["Là Việt Balanced", "Cầu Đất lavé (The Married Beans)", "Guji Uraga lavé (Greenfields)", "Serie 1 The 1893 (Là Việt)", "Specialty Arabica Cầu Đất (Ritachi)"],
-    note: "Better 1 Cup V60 Technique de James Hoffmann, novembre 2022, qui remplace son Ultimate 500 ml de 2020 pour une tasse (youtube.com/watch?v=1oB1oDrDkHM ; la partie 2 corrige des points, il dit coarse à 10:13 en voulant dire finer). Il conseille medium-fine, un cran plus fin qu'en 500 ml. Dans la Part 2 il accepte la cuillère à la place du tourbillon final, en douceur. Écoulement fini après 3:30 ou tasse amère : un numéro plus gros, 1.6.0, sans toucher au rythme. Fini avant 2:30 ou tasse aigre : un numéro plus fin, 1.4.0. Pour deux tasses, 30 g et 500 g, garder plutôt l'ancienne Ultimate, faite pour ça.",
+    note: "Better 1 Cup V60 Technique de James Hoffmann, novembre 2022, qui remplace son Ultimate 500 ml de 2020 pour une tasse (youtube.com/watch?v=1oB1oDrDkHM ; la partie 2 corrige des points, il dit coarse à 10:13 en voulant dire finer). Il conseille medium-fine, un cran plus fin qu'en 500 ml. Dans la Part 2 il accepte la cuillère à la place du tourbillon final, en douceur. Écoulement fini après 3:30 ou tasse amère : un numéro plus gros, 1.6.2, sans toucher au rythme. Fini avant 2:30 ou tasse aigre : un numéro plus fin, 1.4.2. Pour deux tasses, 30 g et 500 g, garder plutôt l'ancienne Ultimate, faite pour ça.",
     video: "https://www.youtube.com/watch?v=1oB1oDrDkHM",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
@@ -160,7 +160,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Deux blooms puis un seul versement, la percolation la plus tolérante",
     dose: 15, water: 225, temp: 92, tempText: "90 à 93 °C pour un clair ou un medium, 93 à 96 pour un ultra clair, sous 90 pour le reste",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:15, environ 195 ml en tasse",
     totalText: "total 2:00 à 2:30",
     milk: false,
@@ -184,7 +184,7 @@ const STARTER_RECIPES = [
     variant: "Bloom",
     subtitle: "Immersion avec bloom saturant, pour forcer l'extraction",
     dose: 15, water: 225, temp: 95, tempText: "94 à 96 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:15, environ 195 ml en tasse",
     totalText: "total environ 3:30",
     milk: false,
@@ -193,7 +193,7 @@ const STARTER_RECIPES = [
       { t: 45,  text: "Compléter à 225 g, vanne FERMÉE." },
       { t: 150, text: "Ouvrir, laisser s'écouler." },
     ],
-    bestFor: "Les lavés d'altitude et les torréfactions claires, grains fermés qui résistent et sortent ACIDES ET CREUX avec les autres recettes. Plus chaud et plus long. Pour le plus fin, descendre d'un cran à la main : les recettes portent 1.5.0, sauf la Neo Brew, depuis que je ne recompte plus les crans à chaque changement de machine. Le bloom sert à saturer un grain dense, pas à dégazer.",
+    bestFor: "Les lavés d'altitude et les torréfactions claires, grains fermés qui résistent et sortent ACIDES ET CREUX avec les autres recettes. Plus chaud et plus long. Pour le plus fin, descendre d'un cran à la main : les recettes portent 1.5.2, sauf la Neo Brew et l'Emi, depuis que je ne recompte plus les crans à chaque changement de machine. Le bloom sert à saturer un grain dense, pas à dégazer.",
     pairedCoffees: ["Mít Liberica Khe Sanh (Father Coffee)", "Guji Uraga lavé (Greenfields)", "Serie 1 The 1893 (Là Việt)", "Cầu Đất lavé (The Married Beans)", "Specialty Arabica Cầu Đất (Ritachi)", "Arabica Sơn La (Every Half)", "Hung's Farm (Bosgaurus)"],
     note: "",
     isDefault: false, advanced: false, has_variants: false, active: 1,
@@ -207,7 +207,7 @@ const STARTER_RECIPES = [
     variant: "Immersion",
     subtitle: "Immersion pure, un seul versement, la plus simple",
     dose: 15, water: 225, temp: 93, tempText: "92 à 94 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:15, environ 195 ml en tasse",
     totalText: "total environ 2:45",
     milk: false,
@@ -228,14 +228,14 @@ const STARTER_RECIPES = [
     family: "",
     subtitle: "Percolation pure, cinq versements pilotables",
     dose: 15, water: 225, temp: 93, tempText: "93 °C pour un clair, 88 pour un medium, 83 pour un foncé",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:15, environ 195 ml en tasse",
     totalText: "total environ 2:30 à 3:00, au plus tard 3:30",
     milk: false,
     steps: [],
     bestFor: "Les cafés complexes et chers que je ne veux pas rater, et ceux dont je veux régler moi même l'équilibre. Vanne OUVERTE du début à la fin. Verser dès que le lit réapparaît en surface, sans chrono : l'eau presque toute passée, jamais sur une flaque.",
     pairedCoffees: ["Ethiopia Banko Anaerobic (Amigo)", "Mít Liberica Khe Sanh (Father Coffee)", "Serie 2 Datanla (Là Việt)", "Serie 4 D'ran (Là Việt)", "Proud (Bosgaurus)"],
-    note: "La méthode 4:6 de Tetsu Kasuya, champion du monde 2016 : 40 pour cent de l'eau règle l'acidité et le sucre, 60 pour cent le corps. Ne pas confondre avec sa recette « Devil », à deux températures (90 puis 70 °C), dont elle portait le nom jusqu'à la v8.65. Température selon Philocoffea, le café de Tetsu : 93 °C pour un clair, 88 pour un medium, 83 pour un foncé ; la saisie la prend dans la torréfaction de la fiche café. Mouture medium coarse, 2.0.0 : cinq numéros plus ouverts que la zone commune avec la Brikka (25 crans). Sa version : 20 g, 300 g, cinq versements de 60 g, retrait vers 3:30 ; ses 45 secondes entre versements tombent juste à 20 g, à 15 g le lit se vide plus vite. La vidéo est une démonstration de TALES COFFEE, pas de Tetsu lui même ; l'originale est sur la chaîne HARIO (youtube.com/watch?v=wmCW8xSWGZY). Le tourbillon du bloom vient de la démonstration : Tetsu ne remue pas.",
+    note: "La méthode 4:6 de Tetsu Kasuya, champion du monde 2016 : 40 pour cent de l'eau règle l'acidité et le sucre, 60 pour cent le corps. Ne pas confondre avec sa recette « Devil », à deux températures (90 puis 70 °C), dont elle portait le nom jusqu'à la v8.65. Température selon Philocoffea, le café de Tetsu : 93 °C pour un clair, 88 pour un medium, 83 pour un foncé ; la saisie la prend dans la torréfaction de la fiche café. Mouture medium coarse, 2.0.2 : cinq numéros plus ouverts que la zone commune avec la Brikka (25 crans). Sa version : 20 g, 300 g, cinq versements de 60 g, retrait vers 3:30 ; ses 45 secondes entre versements tombent juste à 20 g, à 15 g le lit se vide plus vite. La vidéo est une démonstration de TALES COFFEE, pas de Tetsu lui même ; l'originale est sur la chaîne HARIO (youtube.com/watch?v=wmCW8xSWGZY). Le tourbillon du bloom vient de la démonstration : Tetsu ne remue pas.",
     video: "https://www.youtube.com/watch?v=Xm4bDaioAjg",
     isDefault: false, advanced: false, has_variants: true, active: 1,
   },
@@ -247,7 +247,7 @@ const STARTER_RECIPES = [
     family: "",
     subtitle: "La recette \"paresseuse\" d'une championne du monde, Shih Yuan Hsu (Instagram shihyuanhsu, marque sherryselection)",
     dose: 15, water: 225, temp: 92, tempText: "92 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:15, environ 195 ml en tasse",
     totalText: "total 1:45 à 2:00, la seule sous deux minutes",
     milk: false,
@@ -259,7 +259,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Les mediums et les fermentés solubles, et le matin en semaine quand je veux quelque chose de bon en deux minutes.",
     pairedCoffees: ["Là Việt Balanced", "Fine Robusta Whisky (Home Roast)", "Cà Phê Mít Liberica (Fine Coffee Agency)", "Fine Robusta Cư M'Gar (Every Half)", "Serie 2 Datanla (Là Việt)", "Serie 4 D'ran (Là Việt)"],
-    note: "Les deux premiers versements sont CIRCULAIRES, le troisième est AU CENTRE. La source ne donne pas de température, 92 degrés est mon choix. La source indique 7.0 sur un moulin 1zpresso K-Ultra : ne pas convertir ce chiffre, les échelles entre moulins ne sont pas transposables. On retient uniquement son descriptif medium-coarse, 800 à 1000 microns, soit 2.0.0 sur mon Timemore C5 ESP.",
+    note: "Les deux premiers versements sont CIRCULAIRES, le troisième est AU CENTRE. La source ne donne pas de température, 92 degrés est mon choix. La source indique 7.0 sur un moulin 1zpresso K-Ultra : ne pas convertir ce chiffre, les échelles entre moulins ne sont pas transposables. On retient uniquement son descriptif medium-coarse, 800 à 1000 microns, soit 2.0.2 sur mon Timemore C5 ESP.",
     video: "https://www.youtube.com/watch?v=wCNxPYyGWoo",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
@@ -277,7 +277,7 @@ const STARTER_RECIPES = [
     variant: "Sweet",
     subtitle: "La même, vanne fermée 20 secondes plus tôt, plus de sucrosité",
     dose: 15, water: 240, temp: 92, tempText: "92 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:16, environ 210 ml en tasse",
     totalText: "total 2:45 à 3:15",
     milk: false,
@@ -298,7 +298,7 @@ const STARTER_RECIPES = [
      extra coarse grind, ten pours of 30 g every 15 seconds, on a Hario NEO
      or a V60. Scaled down to one cup while keeping what defines it, the
      30 g pour and the 15 second rhythm: 16 g for 240 g, eight pours.
-     It is the only recipe whose dial is not 1.5.0: its extra coarse grind
+     It is the only recipe whose dial is not 1.5.2: its extra coarse grind
      IS the recipe, the entry form keeps it (see ui-saisie). */
   {
     id: "neo-brew",
@@ -309,7 +309,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Huit fois le même versement, toutes les 15 secondes : la plus simple à suivre",
     dose: 16, water: 240, temp: 96, tempText: "95 à 96 °C, bouilloire prise au gros bouillon",
-    dial: "2.8.0",
+    dial: "2.8.2",
     ratioText: "ratio 1:15, environ 205 ml en tasse",
     totalText: "total environ 2:30",
     milk: false,
@@ -326,7 +326,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Les torréfactions claires, les lavés comme les naturels et les anaérobies : Tetsu la conçoit pour aller chercher tout le sucré et une texture épaisse, pas seulement pour éviter les défauts. Rien à décider, rien à surveiller : le même versement de 30 g toutes les 15 secondes, vanne ouverte du début à la fin, l'eau ne doit jamais stagner dans le lit. Le mode Brassage bipe à chaque versement. Sur un medium, 96 degrés peuvent tirer vers l'amer, la mouture très grosse compense en partie.",
     pairedCoffees: ["Ethiopia Banko Anaerobic (Amigo)", "Serie 2 Datanla (Là Việt)", "Serie 4 D'ran (Là Việt)", "Guji Uraga lavé (Greenfields)"],
-    note: "Source : Tetsu Kasuya, « The Neo Brew », mai 2026 (youtube.com/watch?v=k0nsShguOsU). Sa version : 20 g, 300 g, dix versements de 30 g toutes les 15 secondes, 40 à 45 clics sur un Comandante, extra gros. Ne pas convertir ces clics : on retient l'extra gros, 1200 microns et plus, soit la butée de mon Timemore C5 (3.0.0, 1248 microns). Départ à 2.8.0 (1165 microns) parce que 16 g font un lit moins épais que ses 20 g, où l'eau passe plus vite. Amer ou râpeux : monter vers 3.0.0. Il conseille un Hario NEO, accepte le V60 ; le Switch vanne ouverte est un V60. Il ne donne pas de temps final, 2:30 est mon estimation. À 96 °C la bouilloire se prend au gros bouillon : deux minutes de versement la refroidissent en route.",
+    note: "Source : Tetsu Kasuya, « The Neo Brew », mai 2026 (youtube.com/watch?v=k0nsShguOsU). Sa version : 20 g, 300 g, dix versements de 30 g toutes les 15 secondes, 40 à 45 clics sur un Comandante, extra gros. Ne pas convertir ces clics : on retient l'extra gros, 1200 microns et plus, soit la butée de mon Timemore C5 (3.0.0, environ 1230 microns). Départ à 2.8.2 (1165 microns) parce que 16 g font un lit moins épais que ses 20 g, où l'eau passe plus vite. Amer ou râpeux : monter vers 3.0.0. Il conseille un Hario NEO, accepte le V60 ; le Switch vanne ouverte est un V60. Il ne donne pas de temps final, 2:30 est mon estimation. À 96 °C la bouilloire se prend au gros bouillon : deux minutes de versement la refroidissent en route.",
     video: "https://www.youtube.com/watch?v=k0nsShguOsU",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
@@ -350,7 +350,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Percolation à 90 °C, puis immersion à 70 °C : le 70 se fait par un mélange pesé",
     dose: 15, water: 210, temp: 90, tempText: "90 °C, puis 70 °C par mélange",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:14, environ 180 ml en tasse",
     totalText: "total environ 3:00",
     milk: false,
@@ -362,7 +362,7 @@ const STARTER_RECIPES = [
     ],
     bestFor: "Tous les cafés : Tetsu la présente comme la recette qui rend n'importe quel grain bon, facilement. La percolation chaude du début va chercher le sucré et les arômes, l'immersion plus froide de la fin arrondit sans tirer l'amertume. Le café sort moins chaud que d'habitude : bien préchauffer la tasse, c'est son conseil.",
     pairedCoffees: ["Là Việt Balanced", "Cà Phê Mít Liberica (Fine Coffee Agency)", "Serie 2 Datanla (Là Việt)", "et tout café qui me déçoit ailleurs"],
-    note: "Source : Tetsu Kasuya, février 2023 (youtube.com/watch?v=gC8K40kZ_6E). Sa version : 20 g, 60 g puis 120 g à 90 °C vanne ouverte, fermer à 1:15 et compléter à 280 g à 70 °C, ouvrir à 1:45. Chiffres des résumés, pas relus dans la vidéo. Il moud gros : molette laissée à 1.5.0, passer vers 1.8.0 si l'écoulement traîne. Le 70 °C : le mélange pesé de l'étape 2, avec l'eau que je bois (bouteille ou filtrée), pas celle du robinet. Sans eau ambiante sous la main, un glaçon d'eau potable marche aussi : 106 g d'eau à 90 °C et 14 g de glace font 120 g vers 70 °C, la glace qui fond absorbe beaucoup plus qu'elle ne pèse.",
+    note: "Source : Tetsu Kasuya, février 2023 (youtube.com/watch?v=gC8K40kZ_6E). Sa version : 20 g, 60 g puis 120 g à 90 °C vanne ouverte, fermer à 1:15 et compléter à 280 g à 70 °C, ouvrir à 1:45. Chiffres des résumés, pas relus dans la vidéo. Il moud gros : molette laissée à 1.5.2, passer vers 1.8.2 si l'écoulement traîne. Le 70 °C : le mélange pesé de l'étape 2, avec l'eau que je bois (bouteille ou filtrée), pas celle du robinet. Sans eau ambiante sous la main, un glaçon d'eau potable marche aussi : 106 g d'eau à 90 °C et 14 g de glace font 120 g vers 70 °C, la glace qui fond absorbe beaucoup plus qu'elle ne pèse.",
     video: "https://www.youtube.com/watch?v=gC8K40kZ_6E",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
@@ -373,11 +373,12 @@ const STARTER_RECIPES = [
      open after 30 s, then 150 g in one continuous pour to the centre, end of
      pouring 1:10, 2:20 in all. The order no other recipe here has: immersion
      FIRST, percolation after. Scaled to 15 g on its ratio: 215 g, bloom 55 g.
-     Its dial is the second one not to be 1.5.0: 25 Comandante clicks are
-     about 750 µm, 1.8.0 on the C5, but the C5 drains faster at the same gap
-     (Chris's first Emi at 1.8.0: 1:35 for 2:20): 1.6.0 in v9.83, then
-     1.6.3 in v9.84, then 1.7.0 since v9.85: one number finer than the
-     cup Chris brewed, as he asked
+     Its dial is the second one not to be 1.5.2: 25 Comandante clicks are
+     about 750 µm, 1.8.2 on the C5, but the C5 drains faster at the same gap
+     (Chris's first Emi at 1.8.2: 1:35 for 2:20). Settings of the printed
+     dial since v9.91; before, the logbook counted from the burrs' contact
+     and these were 1.8.0, then 1.6.0, 1.6.3, 1.7.0 (printed 1.7.2), and
+     1.6.3 again in v9.89 (printed 1.7.0): the cup Chris brewed, as he asked
      (ui-entry.js, wantedDial). */
   {
     id: "emi-fukahori",
@@ -388,7 +389,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Bloom en immersion vanne fermée, puis un seul long versement vanne ouverte : l'inverse de la Chronicler",
     dose: 15, water: 215, temp: 93, tempText: "93 °C",
-    dial: "1.6.3",
+    dial: "1.7.0",
     ratioText: "ratio 1:14,3, environ 185 ml en tasse",
     totalText: "total environ 2:20",
     milk: false,
@@ -400,7 +401,7 @@ const STARTER_RECIPES = [
     bestFor: "La source ne dit pas pour quels cafés : c'est la recette de tous les cafés MAME, simple et tolérante. Le bloom vanne fermée mouille tout le lit d'un coup, sans poche sèche ; la percolation qui suit donne la clarté. Mon idée : les lavés et les mediums, et les clairs que je veux nets sans les forcer.",
     pairedCoffees: ["Là Việt Balanced", "Ethiopia Gesha Jibabu Gori"],
     video: "https://europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor/",
-    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.0 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite. Ma première Emi, à 1.8.0 (1.8.2 au cadran), a fini en 1:35 ; la deuxième, l'aiguille sur 1.7.0 au cadran, soit 1.6.3 dans le carnet, en 1:40, notée 8,5. Je la garde à ce réglage : 1.7.0 au cadran. Douze crans plus fin n'ont gagné que cinq secondes, le temps tient surtout au versement : d'où le swirl à la fin du versement, comme Emi dans sa vidéo, pour aplatir le lit.",
+    note: "Source : Emi Fukahori, championne du monde des Brewers Cup 2018, recette de tous les cafés MAME en Suisse (europeancoffeetrip.com/easy-hario-switch-recipe-emi-fukahor). Sa version : 14 g, 200 g à 93 °C, 25 clics sur un Comandante ; bloom de 50 g vanne fermée, ouvrir à 0:30, puis 150 g en un seul versement continu au centre, fin du versement à 1:10, 2:20 au total. Mise à 15 g en gardant son ratio : 215 g, bloom 55 g. 25 clics de Comandante font environ 750 µm, soit 1.8.2 sur mon C5, mais à écart égal mes meules laissent passer l'eau plus vite. Ma première Emi, à 1.8.2, a fini en 1:35 ; la deuxième, à 1.7.0, en 1:40, notée 8,5. Je la garde à ce réglage. Douze crans plus fin n'ont gagné que cinq secondes, le temps tient surtout au versement : d'où le swirl à la fin du versement, comme Emi dans sa vidéo, pour aplatir le lit.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
   /* OLE KRISTIAN BØEN (v9.77). His World Brewers Cup 2021 recipe, published
@@ -421,7 +422,7 @@ const STARTER_RECIPES = [
     variant: "",
     subtitle: "Immersion, percolation, puis immersion encore : une recette de concours pour tirer tout d'un café clair",
     dose: 15, water: 220, temp: 96, tempText: "96 °C",
-    dial: "1.5.0",
+    dial: "1.5.2",
     ratioText: "ratio 1:14,7, environ 190 ml en tasse",
     totalText: "total 3:00 à 3:15",
     milk: false,
@@ -434,13 +435,14 @@ const STARTER_RECIPES = [
     bestFor: "Les torréfactions claires et les cafés d'exception que je veux exploiter à fond : il l'a brassée au championnat du monde avec un Geisha naturel de la Hacienda La Esmeralda. C'est le début d'une Emi Fukahori suivi de la fin d'une Chronicler : la seconde immersion ajoute du sucre et du corps. 96 °C et une mouture medium-fine extraient beaucoup : sur un medium ou un foncé, gare à l'amertume.",
     pairedCoffees: ["Ethiopia Gesha Jibabu Gori"],
     video: "https://www.hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe",
-    note: "Source : Ole Kristian Bøen, champion de Norvège des Brewers Cup 2020, recette de son Championnat du monde 2021 à Milan, publiée par HARIO Europe (hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe). Sa version : 16,5 g, 240 g à 96 °C, mouture medium-fine, Switch 02 en verre. Mise à 15 g en gardant son ratio : 220 g, bloom 45 g, 135 g à la fin du versement vanne ouverte. La page ne donne pas l'instant exact de l'ouverture : juste après les 40 secondes du bloom. Medium-fine : laissée à 1.5.0 ; plus long que 3:30, un numéro plus gros.",
+    note: "Source : Ole Kristian Bøen, champion de Norvège des Brewers Cup 2020, recette de son Championnat du monde 2021 à Milan, publiée par HARIO Europe (hario-europe.com/blogs/hario-community/ole-kristian-boens-switch-recipe). Sa version : 16,5 g, 240 g à 96 °C, mouture medium-fine, Switch 02 en verre. Mise à 15 g en gardant son ratio : 220 g, bloom 45 g, 135 g à la fin du versement vanne ouverte. La page ne donne pas l'instant exact de l'ouverture : juste après les 40 secondes du bloom. Medium-fine : laissée à 1.5.2 ; plus long que 3:30, un numéro plus gros.",
     isDefault: false, advanced: false, has_variants: false, active: 1,
   },
 ];
 
 // Old recipe names: automatic migration of the history.
-/* The Emi's earlier seeds (v9.77 at 1.8.0, v9.83 at 1.6.0, v9.84 at 1.6.3): a stored
+/* The Emi's earlier seeds (v9.77 at 1.8.0, v9.83 at 1.6.0, v9.84 at 1.6.3), counted
+   from the burrs' contact as the logbook was until v9.91: a stored
    recipe still on one of them, dial and note, moves to the current seed
    (data-migrations.js); one Chris edited keeps his own. */
 const EMI_OLD_SEEDS = [

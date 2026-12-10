@@ -454,18 +454,19 @@ check("the temperature field no longer has a misleading placeholder", !tempField
    record a grind he had not used. */
 {
   const grind = String(document.querySelector("#f-grind").value);
-  check("the blank form takes the grinder setting, 1.5.0",
-    grind === "1.5.0", JSON.stringify(grind));
+  // v9.91: on the printed dial, 1.5.2.
+  check("the blank form takes the grinder setting, 1.5.2",
+    grind === "1.5.2", JSON.stringify(grind));
   // Chris asked on August 24 that ALL recipes carry his single
   // setting: he does not recount clicks every time he switches machines, so
   // a per recipe target described a gesture he never makes.
   // Only intended exception, the Neo Brew (v8.63): its extra coarse grind is the recipe.
   // v9.77: and the Emi Fukahori, whose source asks for about 750 µm (1.8.0).
   check("every recipe carries the same grinder setting as the grinder, except the Neo Brew and the Emi Fukahori",
-    api.DATA.state.recipes.every(r => r.dial === "1.5.0" || r.id === "neo-brew" || r.id === "emi-fukahori"),
+    api.DATA.state.recipes.every(r => r.dial === "1.5.2" || r.id === "neo-brew" || r.id === "emi-fukahori"),
     [...new Set(api.DATA.state.recipes.map(r => r.dial))].join(", "));
-  check("1.5.0 stays valid on both machines",
-    api.GRIND.checkRange("Brikka", "1.5.0").ok && api.GRIND.checkRange("Switch", "1.5.0").ok);
+  check("1.5.2 stays valid on both machines",
+    api.GRIND.checkRange("Brikka", "1.5.2").ok && api.GRIND.checkRange("Switch", "1.5.2").ok);
 }
 
 /* THE QUICK PANEL REALLY SAVES.
@@ -764,10 +765,9 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const word = api.I18N.t("botched_badge");
   const table = document.querySelector("#latest-list").innerHTML;
   check("a failed cup is named in the last five", table.includes(word), word);
-  // v9.87: the grind of each latest cup, in its column, with the printed dial when the cup has a setting.
-  const ground = api.DATA.state.extractions.find(x => x.grind_dial);
+  // v9.87: the grind of each latest cup, in its column; v9.91: one figure, the printed dial.
   check("the latest cups say their grind", table.includes('class="d-grind"') && table.includes(api.I18N.t("latest_grind")) &&
-    (!ground || table.includes("cadran ")), table.slice(0, 200));
+    !table.includes("cadran "), table.slice(0, 200));
   check("and its row carries a distinct state, not just a word",
     /class="[^"]*failed/.test(table));
   /* The big card shows THE LATEST cup, which is not necessarily the one
@@ -1239,31 +1239,34 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const g = UIx.grindGoldenZone("z1", "Switch");
   check("M2: the coffee's golden zone, the grinder map's three clicks", g && g.from === 75 && g.to === 77 && g.n === 3, JSON.stringify(g));
 
-  // v9.79: the printed dial is 2 clicks past the logbook, and the grinder stays where the last cup left it.
-  check("v9.79: 1.5.0 in the logbook is 1.5.2 on the printed dial, 1.4.4 is 1.5.1",
-    api.GRIND.faceDial("1.5.0") === "1.5.2" && api.GRIND.faceDial("1.4.4") === "1.5.1" && api.GRIND.faceDial("x") === "",
-    api.GRIND.faceDial("1.5.0") + " " + api.GRIND.faceDial("1.4.4"));
+  // v9.91: one unit, the printed dial; the burrs' contact point only moves the microns.
+  const z0 = api.GRIND.zero;
+  api.GRIND.setZero(2);
+  check("v9.91: contact at 0.0.2, 1.5.2 is 75 clicks from it, 624 µm; the Switch range reads on the dial",
+    Math.round(api.GRIND.parseDial("1.5.2").microns) === 624 && api.GRIND.parseDial("1.5.2").clicks === 77 &&
+    api.GRIND.METHODS.find(m => m.id === "switch").minC === 56 && api.GRIND.clicksOfMicrons(624) === 77 && typeof api.GRIND.faceDial === "undefined");
+  api.GRIND.setZero(z0);
   const now = UIx.grinderNow();
   check("v9.79: the grinder stands at the newest cup's dial", now.fromCup && now.dial === "1.2.0", JSON.stringify(now));
   check("v9.79: editing that cup reads the one before", UIx.grinderNow("x5").dial === "1.2.0" && UIx.grinderNow("x5").fromCup);
   const mv = UIx.grindMove("1.5.0", "1.8.0");
-  check("v9.79: from 1.5.0 to the Emi's 1.8.0, 15 clicks coarser, 3 numbers, 1.8.2 on the dial",
-    mv && mv.coarser && mv.k === 15 && mv.numbers === 3 && mv.rest === 0 && mv.face === "1.8.2", JSON.stringify(mv));
+  check("v9.79: from 1.5.0 to the Emi's 1.8.0, 15 clicks coarser, 3 numbers, to 1.8.0",
+    mv && mv.coarser && mv.k === 15 && mv.numbers === 3 && mv.rest === 0 && mv.to === "1.8.0", JSON.stringify(mv));
   const back = UIx.grindMove("1.8.0", "1.4.4");
   check("v9.79: and back finer, numbers and clicks", back && !back.coarser && back.k === 16 && back.numbers === 3 && back.rest === 1, JSON.stringify(back));
   check("v9.79: nothing to turn when it is already there", UIx.grindMove("1.5.0", "1.5.0") === null);
   const said = UIx.grindMoveText(mv, { dial: "1.5.0", fromCup: true }, { kind: "recipe", name: "Emi Fukahori (MAME)", dial: "1.8.0" });
   check("v9.79: the sentence says where it is, what the recipe wants and how to turn",
-    /resté à 1\.5\.0 \(cadran 1\.5\.2\)/.test(said) && /Emi Fukahori \(MAME\) se moud à 1\.8\.0 : tourne de 15 crans vers le GROS \(3 numéros\), jusqu'à 1\.8\.2 au cadran/.test(said), said);
+    /resté à 1\.5\.0 depuis/.test(said) && /Emi Fukahori \(MAME\) se moud à 1\.8\.0 : tourne de 15 crans vers le GROS \(3 numéros\), jusqu'à 1\.8\.0\./.test(said) && !/cadran/.test(said), said);
   // v9.82: the field is the grinder; the target comes from the remade cup, the recipe's own setting, or Settings.
-  const emi = { name: "Emi", method: "Switch", dial: "1.8.0" }, plain = { name: "Tetsu", method: "Switch", dial: "1.5.0" };
+  const emi = { name: "Emi", method: "Switch", dial: "1.8.0" }, plain = { name: "Tetsu", method: "Switch", dial: "1.5.2" };
   const tCup = UIx.grindTarget(emi, "1.4.3"), tEmi = UIx.grindTarget(emi, ""), tPlain = UIx.grindTarget(plain, "");
   check("v9.82: target = remade cup, else the recipe's own dial, else the everyday one",
     tCup.kind === "cup" && tCup.dial === "1.4.3" && tEmi.kind === "recipe" && tEmi.dial === "1.8.0" &&
     tPlain.kind === "usual" && tPlain.dial === api.UI.fallbacks.dial, JSON.stringify([tCup, tEmi, tPlain]));
   const home = UIx.grindMoveText(back, { dial: "1.8.0", fromCup: false }, { kind: "usual", dial: "1.4.4" });
   check("v9.82: back to the everyday setting, said from where the grinder is",
-    /^Ton moulin est à 1\.8\.0 \(cadran 1\.8\.2\)\. Ton réglage de tous les jours est 1\.4\.4 : tourne de 16 crans vers le FIN/.test(home), home);
+    /^Ton moulin est à 1\.8\.0\. Ton réglage de tous les jours est 1\.4\.4 : tourne de 16 crans vers le FIN/.test(home), home);
 
   // Q2: what the card says about a cup just saved.
   const fresh = cup("x6", "1.5.0", 9, { yield_ml: 200, cup: "Classic Mug" });

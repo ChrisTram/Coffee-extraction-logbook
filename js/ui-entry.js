@@ -560,7 +560,7 @@
     if (preground && grindField.value) grindField.value = "";
     // v9.82: back on beans from a pre-ground coffee, the field finds the grinder again.
     if (!preground && !grindField.value && !entry.editId && !entry.grindTouched) grindField.value = UI.grinderNow().dial;
-    grindField.placeholder = preground ? I18N.t("bag_default") : "1.5.0";
+    grindField.placeholder = preground ? I18N.t("bag_default") : UI.FACTORY_DIAL;
 
     const dial = grindField.value.trim();
     const p = GRIND.parseDial(dial);
@@ -582,8 +582,6 @@
       setText(grindDetail, dial ? I18N.t("live_invalid") : "");
       grindDetail.classList.toggle("hint-alert", !!dial);
     }
-    // On the printed dial too (v9.79): what Chris turns the grinder to.
-    if (!preground && p) setText(grindDetail, grindDetail.textContent + " · " + I18N.t("grind_face", { f: GRIND.faceDial(dial) }));
     // How far to turn from where the grinder stands (v9.79).
     // v9.82: from the field (the grinder) to what the recipe or the remade cup asks for.
     UI.paintGrindMove($f("#grind-move"), preground || entry.editId ? null : p,

@@ -179,7 +179,7 @@
     $("#r-temp").value = r ? r.temp : 92;
     $("#r-fire").value = r ? r.heat_level : "";
     $("#r-temp-text").value = r ? r.tempText : "";
-    $("#r-dial").value = r ? r.dial : "1.5.0";
+    $("#r-dial").value = r ? r.dial : UI.FACTORY_DIAL;
     $("#r-ratio-text").value = r ? r.ratioText : "";
     $("#r-total-text").value = r ? r.totalText : "";
     $("#r-steps").value = r ? stepsToText(r.steps) : "";
@@ -291,6 +291,9 @@
     $("#param-dose-default").value = fallbacks.dose;
     $("#param-fire-default").value = fallbacks.fire;
     $("#param-dial").value = fallbacks.dial;
+    // The grinder (v9.91): its model and the burrs' contact point.
+    $("#param-grinder").value = DATA.currentSettings().grinder;
+    $("#param-zero").value = GRIND.dialFromClicks(DATA.currentSettings().grinder_zero);
     // The empty jar (v9.13): empty until weighed, written with the decimal of the language.
     const tare = DATA.currentSettings().jar_tare_g;
     $("#param-jar-tare").value = tare === "" ? "" : fmtDecimal(Number(tare), 1).replace(/\s/g, "");
@@ -307,11 +310,11 @@
   function updateSettingsIndex() {
     const steps = fallbacks.stepSizes || {};
     const n = UI.liveRecipes ? UI.liveRecipes().length : DATA.state.recipes.length;
-    const p = GRIND.parseDial(String(fallbacks.dial || ""));
     const values = {
       recipes: I18N.t("pivot_recipes", { n }),
       fallback: fallbacks.dose + " g · " + I18N.t("pivot_heat", { f: fallbacks.fire }),
-      dial: fallbacks.dial + (p ? " · ≈ " + Math.round(p.microns) + " µm" : ""),
+      // v9.91: the grinder and where it stays, on its dial (the microns are on the page).
+      dial: ((GRIND.GRINDERS.find(g => g.id === DATA.currentSettings().grinder) || GRIND.GRINDERS[0]).name).replace(/^Timemore /, "") + " · " + fallbacks.dial,
       incr: steps.step_clicks ? I18N.t("pivot_clicks", { n: steps.step_clicks }) : "",
       jar: DATA.currentSettings().jar_tare_g === "" ? I18N.t("pivot_to_weigh") : fmtDecimal(Number(DATA.currentSettings().jar_tare_g), 1) + " g",
       away: awayPivot(),
@@ -362,6 +365,9 @@
     if (!(dose > 0)) { toast(I18N.t("toast_param_dose")); return; }
     if (!(heat >= 1 && heat <= 10)) { toast(I18N.t("toast_param_heat")); return; }
     if (!GRIND.parseDial(dial)) { toast(I18N.t("toast_grind_invalid")); return; }
+    const zeroDial = GRIND.parseDial($("#param-zero").value.trim().replace(/,/g, ".") || "0.0.0");
+    if (!zeroDial || zeroDial.clicks > 10) { toast(I18N.t("toast_param_zero")); return; }
+    const grinder = $("#param-grinder").value;
     // The empty jar (v9.13): empty stays empty (no weighing), otherwise a real weight.
     const tareText = $("#param-jar-tare").value.trim().replace(/\s/g, "");
     const tare = tareText === "" ? "" : Number(tareText.replace(",", "."));
@@ -400,6 +406,11 @@
     const newTare = DATA.normalizeSettings({ jar_tare_g: tare }).jar_tare_g;
     const tareChanged = newTare !== DATA.currentSettings().jar_tare_g;
     if (tareChanged) await DATA.updateSettings({ jar_tare_g: newTare });
+    const now = DATA.currentSettings();
+    if (now.grinder_zero !== zeroDial.clicks || now.grinder !== grinder) {
+      await DATA.updateSettings({ grinder_zero: zeroDial.clicks, grinder });
+      UI.loadFallbacks();
+    }
 
     let touched = 0;
     for (const { r, vals } of edits) {
