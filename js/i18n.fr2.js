@@ -614,6 +614,8 @@ Object.assign(I18N_FR, {
     hc_pick_hidden: { fr: "{n} masqué{s}" },
     hc_pick_open_only: { fr: "Cafés ouverts seulement" },
     hc_pick_all: { fr: "Tout afficher" },
+    hc_pick_singles: { fr: "Cacher les variantes d'une seule tasse ({n})" },
+    hc_pick_variant_title: { fr: "{r}, {v} : {n} tasse{s} notée{s}. Décochée, ses tasses sortent du tableau." },
     hc_pick_none: { fr: "Rien à afficher avec ce choix : coche un autre café ou une autre recette." },
     hc_matrix_shown_coffees: { fr: "Cafés affichés" },
     hc_matrix_shown_recipes: { fr: "Recettes affichées" },

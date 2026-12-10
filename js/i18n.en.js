@@ -1381,6 +1381,8 @@ const I18N_EN = {
     hc_pick_hidden: "{n} hidden",
     hc_pick_open_only: "Open coffees only",
     hc_pick_all: "Show everything",
+    hc_pick_singles: "Hide the variants of a single cup ({n})",
+    hc_pick_variant_title: "{r}, {v}: {n} rated cup{s}. Unticked, its cups leave the table.",
     hc_pick_none: "Nothing to show with this choice: tick another coffee or another recipe.",
     hc_matrix_shown_coffees: "Coffees shown",
     hc_matrix_shown_recipes: "Recipes shown",

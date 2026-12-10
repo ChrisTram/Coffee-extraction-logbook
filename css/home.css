@@ -450,6 +450,13 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .hm-chip.hm-water small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .hm-chip.hm-water:disabled { opacity: 0.45; cursor: default; }
 .hm-chip.hm-water:disabled:hover { border-color: var(--lines); }
+/* v9.88: a recipe's sub-variants, right after its chip, smaller, tied to it
+   by a short line; the figure is their rated cups. */
+.hm-chip.hm-vchip { position: relative; min-height: 26px; margin-left: 8px; padding: 2px 9px; font-size: 0.75rem; border-style: solid; background: color-mix(in srgb, var(--accent-bg) 55%, transparent); }
+.hm-chip.hm-vchip::before { content: ""; position: absolute; left: -11px; top: 50%; width: 9px; border-top: 1px solid color-mix(in srgb, var(--muted) 60%, transparent); }
+.hm-chip.hm-vchip small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hm-chip.hm-vchip .vchip-bars { width: 22px; height: 7px; }
+.hm-chip.hm-vchip[aria-pressed="false"] { border-style: dashed; background: none; }
 .hm-pick-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 .hm-pick-foot .link-card { margin: 0; font-size: 0.8rem; }
 @media (pointer: coarse) { .hm-pick-btn, .hm-chip { min-height: 38px; } .hm-chip { padding: 3px 12px; } .hm-pick-foot .link-card { min-height: 40px; } }

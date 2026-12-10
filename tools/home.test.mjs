@@ -186,7 +186,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
         UI.cupsOfWater(list, "LaVie").map(e => e.id).join() === "2" && UI.cupsOfWater(list, "Volvic").length === 1 && UI.cupsOfWater(list, "Evian").length === 0);
       check("the matrix reads the cups of the chosen water only, the first water unless a chip chose another",
         src.includes("const chosen = names.includes(pickWater) ? pickWater : TOOLS.WATERS[0];") && src.includes("const brewed = cupsOfWater(o.analyzable, chosen);") &&
-        src.includes("matrixTotals(brewed, coffees, rows, measure)") && !/matrixTotals\(o\.analyzable/.test(src));
+        src.includes("matrixTotals(kept, coffees, rows, measure)") && src.includes("const kept = hv.size ? brewed.filter(") && !/matrixTotals\(o\.analyzable/.test(src));
       check("the water is a single choice, one chip per water with its cups", src.includes('role="radiogroup"') && src.includes('role="radio" aria-checked="') && src.includes("data-pick-water") &&
         src.includes('(!w.n && w.name !== waters.chosen ? " disabled" : "")'));
       check("the water chosen is not kept: each opening starts on the first water", src.includes('let pickWater = "";') && !/localStorage\.setItem\([^)]*[wW]ater/.test(src) &&
@@ -229,7 +229,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
         src.includes('const MEASURE_KEY = "home-matrix-measure";') && src.includes("localStorage.setItem(MEASURE_KEY, measureMemo)") &&
         src.includes("if (measureClick(matrix, ev.target) || pickClick(matrix, ev.target)) return;"));
       check("the cells, the options, the margins and the tooltips read the measure", src.includes("coffees, shown.recipes, measure).slice(0, MATRIX_RECIPES)") &&
-        src.includes("matrixTotals(brewed, coffees, rows, measure)") && src.includes("variantRows(cups, coffees, row.recipe, measure)") &&
+        src.includes("matrixTotals(kept, coffees, rows, measure)") && src.includes("variantRows(cups, coffees, row.recipe, measure)") &&
         src.includes('I18N.t(tipKey("hc_cell_title")') && src.includes('I18N.t(tipKey("hc_total_title")'));
       const matrix = src.slice(src.indexOf("function matrixHtml("), src.indexOf("// ---------- The bags, until when"));
       check("no subtitle on the matrix any more (Chris: it takes room for nothing)", !matrix.includes("hc-sub") && !src.includes('"hc_matrix_sub"') && !src.includes("hc_matrix_sub_some"));
@@ -279,7 +279,20 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   ];
   const fm = UI.recipeMatrix(fc, ["a", "b"], ["Le Costaud"]);
   const fr = UI.variantRows(fc, ["a", "b"], "Le Costaud", undefined, true);
+  /* v9.88: the filter offers each sub-variant of a recipe brewed in two of
+     them, the family's head too (its plain cups); a plain recipe offers none. */
+  const fam = [...fc, { coffee_id: "a", recipe: "Le Costaud", score_10: 5 }, { coffee_id: "a", recipe: "Plain", score_10: 7 }, { coffee_id: "a", recipe: "Plain", score_10: "" }];
+  const fams = UI.familiesOf(fam);
+  const choices = UI.variantChoices(fam, ["Le Costaud", "Plain"], fams);
+  check("v9.88: a family's sub-variants are offered, its head's plain cups included, with their rated cups",
+    fams.has("Le Costaud") && !fams.has("Plain") && !choices.Plain &&
+    choices["Le Costaud"].map(v => v.key + ":" + v.n).sort().join() === "f:Le Costaud (Bloom):2,f:Le Costaud (Immersion):2,f:Le Costaud:1", JSON.stringify(choices));
+  check("each cup knows the key it is hidden by", UI.variantKey(fam[0], fams) === "f:Le Costaud (Bloom)" && UI.variantKey(fam[4], fams) === "f:Le Costaud" && UI.variantKey(fam[5], fams) === "");
   delete UI.recipeGroupOf;
+  const src88 = read("js/ui-home-charts.js");
+  check("an unticked sub-variant's cups leave the cells and the margins; a shortcut hides those of a single cup",
+    src88.includes("const kept = hv.size ? brewed.filter(e => !hv.has(variantKey(e, families))) : brewed;") && src88.includes("matrixTotals(kept, coffees, rows, measure)") &&
+    src88.includes('data-pick-variant="') && src88.includes("data-pick-singles") && src88.includes("next.variants = []"));
   check("a family's cups make ONE row of the matrix, under the family's name",
     fm.length === 1 && fm[0].recipe === "Le Costaud" && fm[0].cells[0].n === 3 && fm[0].cells[1].n === 1, JSON.stringify(fm));
   check("the family's row splits by the recipe of its cups, the most brewed first, the best of a coffee flagged",
