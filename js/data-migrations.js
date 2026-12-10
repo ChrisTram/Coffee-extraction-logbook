@@ -566,6 +566,8 @@ const DATA_MIGRATIONS = (() => {
         const seed = STARTER_RECIPES.find(d => d.id === r.id);
         r.dial = seed.dial;
         r.note = seed.note;
+        // v9.89: the swirl at the end of the pour is a step: the steps follow.
+        r.steps = seed.steps.map(e => ({ ...e }));
         stampRow(r);
       });
       // 2. Removes the original recipes of the old generation, keeps the
