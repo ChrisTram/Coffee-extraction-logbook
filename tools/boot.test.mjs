@@ -764,6 +764,10 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const word = api.I18N.t("botched_badge");
   const table = document.querySelector("#latest-list").innerHTML;
   check("a failed cup is named in the last five", table.includes(word), word);
+  // v9.87: the grind of each latest cup, in its column, with the printed dial when the cup has a setting.
+  const ground = api.DATA.state.extractions.find(x => x.grind_dial);
+  check("the latest cups say their grind", table.includes('class="d-grind"') && table.includes(api.I18N.t("latest_grind")) &&
+    (!ground || table.includes("cadran ")), table.slice(0, 200));
   check("and its row carries a distinct state, not just a word",
     /class="[^"]*failed/.test(table));
   /* The big card shows THE LATEST cup, which is not necessarily the one

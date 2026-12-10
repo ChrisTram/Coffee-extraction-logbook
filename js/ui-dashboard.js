@@ -542,6 +542,41 @@
       recipeItems.map(i => ({ ...i, label: I18N.tr(i.label), n: byRecipe[i.label].length })), "reading_recipes_two", "reading_recipes");
   }
 
+  /* THE GRIND OF A LATEST CUP (v9.87), in its own column, clearly: the
+     logbook setting large, the printed dial under it. Chris asked to see it
+     at a glance, it is what he turns between two cups. A pre-ground bag says
+     so; no setting, nothing. */
+  function latestGrind(e) {
+    const dial = String(e.grind_dial || "").trim();
+    const face = dial ? GRIND.faceDial(dial) : "";
+    const body = dial
+      ? "<b>" + titleAttr(dial) + "</b>" + (face ? "<small>" + I18N.t("grind_face", { f: face }) + "</small>" : "")
+      : e._c && e._c.ground ? '<b class="is-ground">' + I18N.t("latest_ground") + "</b>" : '<b class="is-none">·</b>';
+    const tip = dial ? I18N.t("dial") + " " + dial + (face ? ", " + I18N.t("grind_face", { f: face }) : "") + (e._c && e._c.microns ? ", " + e._c.microns + " µm" : "") : "";
+    return '<td class="d-grind"' + (tip ? ' title="' + titleAttr(tip) + '"' : "") + '><span class="d-grind-key">' + I18N.t("latest_grind") + "</span>" + body + "</td>";
+  }
+
+  /* What the line under the coffee says (v9.87): dose and water, time,
+     temperature, the Brikka's heat. The row has the room now. */
+  function latestFigures(e) {
+    const parts = [];
+    if (e.dose_g > 0 && e.water_g) parts.push(e.dose_g + " → " + e.water_g + " g");
+    const t = UI.fmtDuration(e.total_time_s);
+    if (t) parts.push(t);
+    if (e.temperature_c !== "" && e.temperature_c !== undefined) parts.push(e.temperature_c + " °C");
+    if (e.method === "Brikka" && e.heat_level !== "" && e.heat_level !== undefined) parts.push(I18N.t("setting_heat", { f: e.heat_level }));
+    return parts.length ? '<span class="d-figures">' + parts.join(" · ") + "</span>" : "";
+  }
+
+  // The tastes (three at most) and the start of the comment, on a third line when there are any.
+  function latestNotes(e) {
+    const tags = String(e.descriptors || "").split("|").filter(Boolean);
+    if (!tags.length && !e.comment) return "";
+    const pills = tags.slice(0, 3).map(t => '<span class="last-tag">' + I18N.tag(t) + "</span>").join("") +
+      (tags.length > 3 ? '<span class="last-tag last-tag-plus">+' + (tags.length - 3) + "</span>" : "");
+    return '<td class="d-notes">' + pills + (e.comment ? '<span class="d-comment">' + titleAttr(e.comment) + "</span>" : "") + "</td>";
+  }
+
   /* THE LATEST CUPS (moved out of renderDashboard in v9.21, unchanged). */
   function renderLatest(exts) {
     /* ONE LINE PER CUP (v9.45): when, which coffee, how, the score. Chris
@@ -549,7 +584,9 @@
        subheadings of v8.82 are gone: the date is on each line (« 13 nov. »),
        as in the journal. The tastes, the diagnosis and the comment wait in
        the cup itself, a tap away (and in the hover sheet on a computer). Six
-       cups (five in v9.41, eight before). */
+       cups (five in v9.41, eight before). v9.87: two or three lines per cup
+       again, with the grind in its own column and the tastes and comment
+       back, Chris wanted more of each cup on the home. */
     const latestCups = [...exts].sort((a, b) => b.date_time.localeCompare(a.date_time))
       .slice(0, LATEST_SHOWN + LATEST_MORE);
     const dayShort = dt => new Date(String(dt).slice(0, 10) + "T12:00").toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" });
@@ -563,14 +600,16 @@
       // Past the six, a row waits hidden until the home has room for it (v9.57).
       return '<tr class="last-clickable' + (isFailed(e) ? " row-failed" : "") + (came ? " arrived" : "") + (i >= LATEST_SHOWN ? " more" : "") +
       '" data-ext="' + e.id + '" tabindex="0" role="button" title="' + titleAttr(I18N.t("history_edit")) + '"' + (i >= LATEST_SHOWN ? " hidden" : "") + ">" +
-      '<td class="d-when"><b>' + dayShort(e.date_time) + "</b> " + fmtHour(e.date_time) + "</td>" +
+      '<td class="d-when"><b>' + dayShort(e.date_time) + "</b> <span>" + fmtHour(e.date_time) + "</span></td>" +
       '<td class="d-coffee"><span class="dot-method ' + e.method.toLowerCase() +
         '" title="' + titleAttr(e.method) + '"></span><b>' + I18N.tr(e._c.coffee_name) + "</b>" + UI.blendMark(e, "mention") +
         (isFailed(e) ? '<span class="mention-failed">' + I18N.t("botched_badge") + "</span>" : "") + (came ? UI.arrivalPill() : "") + "</td>" +
       '<td class="d-measures">' +
         (e.recipe ? '<span class="d-recipe">' + I18N.tr(e.recipe) + "</span>" : "") +
-        shortMeasures(e) +
+        latestFigures(e) +
       "</td>" +
+      latestNotes(e) +
+      latestGrind(e) +
       '<td class="d-rating">' + (e.score_10 !== "" ? fmtDecimal(Number(e.score_10), 1) : UI.rateMark(e)) + "</td></tr>";
     }).join("");
     UI.playArrivals($("#latest-list"));

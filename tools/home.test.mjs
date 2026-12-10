@@ -633,9 +633,15 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     /\.hc-scroll \{[^}]*overflow-x: auto;[^}]*direction: rtl; \}/.test(read("css/home.css")) && /\.hc-wide \{[^}]*min-width: 660px;[^}]*direction: ltr; \}/.test(read("css/home.css")));
   check("the side column no longer sticks (it slid over the 30 days)", !/\.home-side \{[^}]*position: sticky/.test(read("css/home.css")) && !read("js/ui-home.js").includes("placeSide"));
   const dashSrc = read("js/ui-dashboard.js");
-  check("the latest cups: one line per cup, its day on the line, no day subheading, six of them", dashSrc.includes('<td class="d-when"><b>\' + dayShort(e.date_time)') &&
+  check("the latest cups: its day on the line, no day subheading, six of them", dashSrc.includes('<td class="d-when"><b>\' + dayShort(e.date_time)') &&
     !dashSrc.includes('class="d-day"') && !dashSrc.includes("lastComment") && /const LATEST_SHOWN = 6;/.test(read("js/ui-last-cup.js")) &&
-    read("css/home.css").includes('grid-template-areas: "when coffee how score"'));
+    read("css/home.css").includes('grid-template-areas: "when coffee grind score"'));
+  /* v9.87: Chris wants the grind in plain sight: a column of its own, the
+     logbook setting and the printed dial under it, "moulu" for a pre-ground
+     bag; and the figures, the tastes and the comment back on each cup. */
+  check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e) +") && dashSrc.includes("latestNotes(e) +") &&
+    dashSrc.includes("latestFigures(e) +") && dashSrc.includes('I18N.t("grind_face", { f: face })') && dashSrc.includes('I18N.t("latest_ground")') &&
+    /\.home \.table-latest tr\.last-clickable td\.d-grind \{/.test(read("css/home.css")));
   check("the streak sits beside the date", read("js/ui-celebrate.js").includes('const host = $("#dashboard-highlight");') && read("css/moments.css").includes(".highlight .hw-streak"));
   check("the sentence « À retenir » and the wheel of the month left the home", !home.includes('id="home-finding"') && !html.includes("ui-home-widgets.js") &&
     !/home-finding|home-widget|hwg-|\.hf-/.test(read("css/home.css") + read("css/panel.css")));

@@ -254,37 +254,60 @@
    (the day, then the hour), the coffee behind its brewer's dot, the recipe
    and its measures, the score. No day subheading, no taste, no comment: the
    cup itself is a tap away. The rules of css/finishing.css (A1) made each
-   cup a small card of three lines; these come after and say one line, at
-   every width of the card. */
+   cup a small card of three lines; these come after and said one line, at
+   every width of the card, until v9.87 (below). */
 .home-latest { padding-bottom: 10px; }
 .home-latest .card-head { margin-bottom: 4px; }
 .home-latest .card-head .link-card { margin-top: 0; }
 .home .table-latest, .home .table-latest tbody { display: block; }
 .home .table-latest colgroup { display: none; }
+/* v9.87: TALLER ROWS, AND THE GRIND IN PLAIN SIGHT. Each cup on two or three
+   lines: the coffee, then how it was brewed (recipe, dose and water, time,
+   temperature, heat), then its tastes and the start of its comment. The
+   grind has its own column, the logbook setting large and the printed dial
+   under it, beside the score. */
 .home .table-latest tr.last-clickable {
-  display: grid; grid-template-columns: 96px minmax(0, 1.15fr) minmax(0, 1fr) auto; grid-template-areas: "when coffee how score";
-  align-items: center; column-gap: 12px; row-gap: 0; min-height: 40px; padding: 4px 4px; border-top: 1px solid var(--lines-soft, var(--lines)); border-radius: 8px;
+  display: grid; grid-template-columns: 62px minmax(0, 1fr) 86px 44px;
+  grid-template-areas: "when coffee grind score" "when how grind score" "when notes grind score";
+  align-items: center; column-gap: 14px; row-gap: 3px; padding: 10px 6px; border-top: 1px solid var(--lines-soft, var(--lines)); border-radius: 8px;
 }
 .home .table-latest tr.last-clickable:first-child { border-top: 0; }
 /* v9.57: the rows past the six wait hidden (UI.fitLatest shows what fits beside the matrix). */
 .home .table-latest tr.last-clickable[hidden] { display: none; }
 .home .table-latest tr.last-clickable:hover { background: var(--panel-2); }
 .home .table-latest tr.last-clickable td { display: block; min-width: 0; padding: 0; border: 0; background: none; }
-.home .table-latest .d-when { grid-area: when; font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.home .table-latest .d-when b { font-weight: 600; color: var(--text); }
-.home .table-latest .d-coffee { grid-area: coffee; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home .table-latest .d-measures { grid-area: how; font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home .table-latest .d-measures .d-figures { margin-left: 0; }
+.home .table-latest .d-when { grid-area: when; align-self: start; padding-top: 2px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.home .table-latest .d-when b { display: block; font-weight: 600; color: var(--text); }
+.home .table-latest .d-coffee { grid-area: coffee; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home .table-latest .d-measures { grid-area: how; font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home .table-latest .d-measures .d-figures { margin-left: 0; color: var(--text); }
 .home .table-latest .d-measures > span + span::before { content: " · "; color: var(--muted); }
-.home .table-latest .d-rating { grid-area: score; justify-self: end; align-self: center; padding: 0 2px 0 6px; font-size: 1.35rem; line-height: 1; }
+.home .table-latest tr.last-clickable td.d-notes { grid-area: notes; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; }
+.home .table-latest .d-notes .last-tag { flex: none; font-size: 0.75rem; padding: 1px 7px; }
+.home .table-latest .d-comment { min-width: 0; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; font-style: italic; color: var(--muted); }
+.home .table-latest tr.last-clickable td.d-grind {
+  grid-area: grind; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px;
+  padding: 6px 4px; border-radius: 8px; background: var(--panel-2); text-align: center; white-space: nowrap; line-height: 1.15;
+}
+.home .table-latest tr.last-clickable:hover td.d-grind { background: var(--panel-3, var(--panel)); }
+.home .table-latest .d-grind-key { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.home .table-latest .d-grind b { font-size: 1.05rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.home .table-latest .d-grind b.is-ground { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.home .table-latest .d-grind b.is-none { color: var(--muted); font-weight: 400; }
+.home .table-latest .d-grind small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.home .table-latest .d-rating { grid-area: score; justify-self: end; align-self: center; padding: 0 2px 0 0; font-size: 1.5rem; line-height: 1; }
 @container home (max-width: 559px) {
   .home-latest, .home-days, .home-chart { padding: 16px 18px; }
   .home-latest { padding-bottom: 8px; }
-  /* A phone: the coffee and the score on a line, when and how under it. */
+  /* A phone: the day and the coffee beside the grind and the score, then
+     how it was brewed and its tastes on the full width. */
   .home .table-latest tr.last-clickable {
-    grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "coffee coffee score" "when how score"; column-gap: 8px; row-gap: 1px; padding: 7px 2px;
+    grid-template-columns: minmax(0, 1fr) 76px 36px; grid-template-areas: "when grind score" "coffee grind score" "how how how" "notes notes notes";
+    column-gap: 10px; row-gap: 2px; padding: 9px 2px;
   }
-  .home .table-latest .d-measures .d-figures { display: none; }
+  .home .table-latest .d-when { padding-top: 0; }
+  .home .table-latest .d-when b { display: inline; }
+  .home .table-latest .d-notes { margin-top: 3px; }
 }
 
 /* v9.44: THE HOME'S CHARTS (js/ui-home-charts.js). One colour per coffee, one

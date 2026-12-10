@@ -3013,8 +3013,9 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("the latest table has four columns: when, coffee, how, score", cols.length === 4 && !html.includes('class="c-machine"') && !html.includes('class="c-tastes"><col class="c-rating"'));
   check("the day is on each line, no subheading, no comment line", SOURCE_UI.includes('<td class="d-when"><b>') && !SOURCE_UI.includes('<tr class="d-day">') &&
     !SOURCE_UI.includes('"last-comment" data-ext='));
-  check("each cup is one grid line, two on a phone", readCss().includes('grid-template-areas: "when coffee how score"') &&
-    readCss().includes('grid-template-areas: "coffee coffee score" "when how score"'));
+  // v9.87: two or three lines per cup, the grind in its own column on every width.
+  check("each cup is a grid of lines with its grind column, on a phone too", readCss().includes('grid-template-areas: "when coffee grind score" "when how grind score" "when notes grind score"') &&
+    readCss().includes('grid-template-areas: "when grind score" "coffee grind score" "how how how" "notes notes notes"'));
 }
 
 /* A3 (v8.82): THE HISTORY BY THUMB. */

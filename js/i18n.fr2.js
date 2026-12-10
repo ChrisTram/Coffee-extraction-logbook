@@ -730,6 +730,8 @@ Object.assign(I18N_FR, {
     hc_win_tip: { fr: "{c} : torréfié le {r}, au repos jusqu'au {a}, au mieux du {a} au {z}, encore bon jusqu'au {u}." },
     // grinder (v9.79)
     grind_face: { fr: "cadran {f}" },
+    latest_grind: { fr: "Mouture" },
+    latest_ground: { fr: "moulu" },
     grind_move_from_cup: { fr: "Ton moulin est resté à {d} (cadran {f}) depuis ta dernière tasse." },
     grind_move_now: { fr: "Ton moulin est à {d} (cadran {f})." },
     grind_move_cup: { fr: "La tasse que tu refais était à {d} :" },

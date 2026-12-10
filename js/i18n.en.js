@@ -1286,6 +1286,8 @@ const I18N_EN = {
     hc_win_tip: "{c}: roasted {r}, resting until {a}, best from {a} to {z}, still good until {u}.",
     // grinder (v9.79)
     grind_face: "dial {f}",
+    latest_grind: "Grind",
+    latest_ground: "pre-ground",
     grind_move_from_cup: "Your grinder has stayed at {d} (dial {f}) since your last cup.",
     grind_move_now: "Your grinder is at {d} (dial {f}).",
     grind_move_cup: "The cup you are remaking was at {d}:",
