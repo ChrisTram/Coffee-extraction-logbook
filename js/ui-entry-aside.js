@@ -48,6 +48,8 @@
     /* The temperature is not among the fields that redraw the whole side
        panel (ui-entry.js): the recipe card follows it here (v9.29). */
     $("#f-temp").addEventListener("input", updateRecipeAside);
+    // The grind row of the source table follows the dial and its slider (v9.90).
+    $("#f-grind").addEventListener("input", updateRecipeAside);
     UI.wireRecipeSource();
   }
 

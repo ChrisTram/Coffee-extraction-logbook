@@ -90,7 +90,7 @@
 /* THE THREE ROAST FIGURES (v9.74), under the source's temperature when its
    author gives one per roast: small, muted, this coffee's in bold. Each
    figure wraps as a whole. */
-.rs-roasts { display: block; margin-top: 3px; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
+.rs-roasts, .rs-grind-c5 { display: block; margin-top: 3px; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
 .rs-roast { display: inline-block; white-space: nowrap; margin-right: 7px; }
 .rs-roast:last-child { margin-right: 0; }
 .rs-roast-on { color: var(--ink); font-weight: 600; }

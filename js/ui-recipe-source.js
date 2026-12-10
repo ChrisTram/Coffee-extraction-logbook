@@ -63,10 +63,12 @@
   /* ---------- What the form, the recipe and the source say ---------- */
 
   function formValues() {
-    return { dose: $("#f-dose").value, water: $("#f-water").value, temp: UI.entry.method === "Switch" ? $("#f-temp").value : "" };
+    const g = $("#f-grind");
+    return { dose: $("#f-dose").value, water: $("#f-water").value, temp: UI.entry.method === "Switch" ? $("#f-temp").value : "", grind: g ? g.value : "",
+      ground: typeof UI.currentCoffeeGround === "function" && !!UI.currentCoffeeGround() };
   }
   function recipeValues(r, coffee) {
-    return { dose: r.dose, water: r.water, temp: r.method === "Switch" ? temperatureForCoffee(r, coffee) : "" };
+    return { dose: r.dose, water: r.water, temp: r.method === "Switch" ? temperatureForCoffee(r, coffee) : "", grind: String(r.dial || "") };
   }
   // The source's temperature as shown: a figure for this coffee's roast, else its text, else « non donnée ».
   function sourceTempLabel(r, coffee) {
@@ -101,18 +103,35 @@
   }
   const volume = (r, d, w) => (r.method === "Switch" && has(d) && has(w) ? UI.estimatedVolume(Number(d), Number(w)) : 0);
 
-  // The line under the table: who, the time window, the grind.
+  /* THE GRIND ROW (v9.90). Chris: « ajoute mouture en paramètre recommandé
+     par les sources ». This cup's setting, the recipe's, and the source's as
+     its author wrote it; written in microns, a line under it says where that
+     falls on his C5 (sourceGrindDials, recipes.js), logbook and printed dial
+     in the tooltip. A word stays a word. No tint: his burrs drain faster than
+     a micron chart says, a gap here is no fault. */
+  function grindDials(s) {
+    const d = typeof sourceGrindDials === "function" ? sourceGrindDials(s) : null;
+    if (!d) return null;
+    const span = (a, b) => (a === b ? a : I18N.t("rs_grind_span", { a, b }));
+    return {
+      html: '<span class="rs-grind-c5">' + esc(I18N.t("rs_grind_c5", { d: span(d.lo, d.hi) })) + "</span>",
+      title: I18N.t("rs_grind_c5_title", { d: span(d.lo, d.hi), f: span(d.faceLo, d.faceHi) }),
+    };
+  }
+  const dialText = v => (GRIND_OK(v) ? String(v).trim().replace(/,/g, ".") : "·");
+  const GRIND_OK = v => typeof v === "string" && /^[0-3][.,][0-9][.,][0-4]$/.test(v.trim());
+
+  // The line under the table: who, the time window (the grind has its row since v9.90).
   function metaHtml(r) {
     const s = recipeSource(r);
     if (!s) return '<p class="rs-meta rs-none">' + esc(I18N.t("rs_none")) + "</p>";
     const bits = [I18N.t("rs_by", { a: s.by })];
     if (s.total) bits.push(I18N.t("rs_total", { t: I18N.tr(s.total) }));
-    if (s.grind) bits.push(I18N.t("rs_grind", { g: I18N.tr(s.grind) }));
     return '<p class="rs-meta">' + esc(bits.join(" · ")) + (s.unchecked ? ' <span class="rs-unchecked">' + esc(I18N.t("rs_unchecked")) + "</span>" : "") + "</p>";
   }
 
-  /* THE ENTRY'S TABLE. Rows: coffee, water, ratio, then on the Switch the
-     temperature and the expected volume. The first column is the form and
+  /* THE ENTRY'S TABLE. Rows: coffee, water, ratio, grind, then on the Switch
+     the temperature and the expected volume. The first column is the form and
      carries data-live: patchHtml rolls it. */
   function compareHtml(r) {
     const coffee = formCoffee(), s = recipeSource(r), now = formValues(), mine = recipeValues(r, coffee);
@@ -123,6 +142,9 @@
       { k: "water", label: I18N.t("rs_row_water"), now: grams(now.water), mine: grams(mine.water), src: s ? grams(s.water) : "", off: off(now.water, mine.water), gap: gaps.water },
       { k: "ratio", label: I18N.t("rs_row_ratio"), now: ratioText(now.dose, now.water), mine: ratioText(mine.dose, mine.water),
         src: s ? ratioText(s.dose, s.water) : "", off: off(ratioOf(now.dose, now.water), ratioOf(mine.dose, mine.water)), gap: gaps.ratio },
+      { k: "grind", label: I18N.t("rs_row_grind"), now: now.ground ? I18N.t("rs_grind_ground") : dialText(now.grind), mine: dialText(mine.grind),
+        src: s ? (s.grind ? I18N.tr(s.grind) : I18N.t("rs_temp_none")) : "",
+        off: !now.ground && GRIND_OK(now.grind) && GRIND_OK(mine.grind) && dialText(now.grind) !== dialText(mine.grind), gap: false, extra: s ? grindDials(s) : null },
     ];
     if (r.method === "Switch") {
       rows.push({ k: "temp", label: I18N.t("rs_row_temp"), now: degrees(now.temp), mine: degrees(mine.temp), src: s ? sourceTempLabel(r, coffee) : "",

@@ -129,3 +129,17 @@ const GRIND = (() => {
     parseDial, dialFromClicks, bandOf, compatibleMethods, checkRange, faceDial,
   };
 })();
+
+/* THE SOURCE'S GRIND ON CHRIS'S C5 (v9.90). A source written in microns
+   reads as logbook settings, { lo, hi }, and their printed dial (2 clicks
+   more). A source written in words (« medium fine ») stays in words: no
+   chart maps a word to a click. null when there is nothing to convert. Only
+   a landmark: at an equal gap his burrs drain faster (the Emi, v9.85). Read by
+   js/ui-recipe-source.js for a recipe's source (RECIPE_SOURCES, recipes.js). */
+function sourceGrindDials(source) {
+  const m = String((source && source.grind) || "").match(/(\d+)(?:\s*à\s*(\d+))?\s*µm/);
+  if (!m || typeof GRIND === "undefined") return null;
+  const at = u => GRIND.dialFromClicks(Number(u) / GRIND.MICRONS_PER_CLICK);
+  const lo = at(m[1]), hi = m[2] ? at(m[2]) : lo;
+  return { lo, hi, faceLo: GRIND.faceDial(lo), faceHi: GRIND.faceDial(hi) };
+}

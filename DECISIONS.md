@@ -3400,6 +3400,25 @@ paramètre change d'une tasse à l'autre, d'un pas qu'il peut refaire de tête :
 1.8.0 devient 1.7.0, 1.7.2 au cadran. Les moitiés et les tiers des v9.83 et
 v9.84 répondaient à une question qu'il ne posait pas.
 
+### v9.90 : la mouture de la source dans le tableau
+
+Chris, sur la carte du Sandwich : « ajoute mouture en paramètre recommandé par
+les sources ». La mouture de l'auteur n'était qu'une fin de phrase sous le
+tableau. Elle a maintenant sa ligne, comme le café, l'eau et la température :
+la tasse, la recette, la source.
+
+LES MOTS RESTENT DES MOTS. Une source en microns (Chronicler, Sherrycipe, Emi)
+se lit sur le C5 avec les 8,32 µm par cran du tableau Timemore, et la ligne
+dit le réglage au carnet, le cadran dans l'infobulle. Une source en mots
+(« medium fine ») n'est pas convertie : aucun tableau ne fait d'un mot un
+cran, et en inventer un serait faire parler l'auteur. Pas de teinte d'écart
+non plus : l'Emi a montré qu'à écart égal ses meules coulent plus vite qu'un
+tableau de microns ne le dit, un écart n'y est pas une faute.
+
+LE ONE AND DONE. Sa source ne donnait pas de mouture dans le fichier. Chris
+précise que Lance Hedrick la veut « plus grosse que d'habitude », comme Emi :
+c'est écrit tel quel, sans chiffre.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
