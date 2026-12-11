@@ -147,7 +147,9 @@
 .ho-facts:empty { display: none; }
 .ho-method { display: inline-flex; align-items: baseline; gap: 5px; }
 .ho-method .dot-method { align-self: center; }
-.ho-brew { flex: none; margin-left: auto; }
+.ho-brew { flex: none; }
+/* v9.93: « Ajuster », the grams left in two taps, beside « Brasser ». */
+.ho-grams { flex: none; margin-left: auto; }
 /* A bag at its end (js/ui-bag-end.js, css/stock.css draws .be-corner) takes a cell of the row. */
 .ho-end { min-width: 0; display: grid; }
 @container hocard (min-width: 400px) { .ho-opened { display: inline; } }
@@ -206,7 +208,7 @@
   .ho-ends { display: none; }
   .ho-ends-pill { display: flex; }
 }
-@media (pointer: coarse) { .ho-brew { min-height: 40px; } .ho-head .link-card { min-height: 40px; } }
+@media (pointer: coarse) { .ho-brew, .ho-grams { min-height: 40px; } .ho-head .link-card { min-height: 40px; } }
 
 /* THE LAST CUP: its score next to its name, on every width (ui-last-cup.js
    writes a head row). Restates the row layout of screens.css and the phone

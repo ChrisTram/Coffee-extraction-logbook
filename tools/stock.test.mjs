@@ -251,5 +251,24 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   check("the app and the connector both open it", /TOOLS\.bagsOpenedByCup\(state\.purchases/.test(data) && /app\.TOOLS\.bagsOpenedByCup\(snap\.state\.purchases/.test(mcp));
 }
 
+/* v9.93: Chris must adjust a coffee's grams fast: a bag the count says empty
+   still held 4 g, poured into the next one. A small dialog from the home card
+   and the end of a bag, and the next bag opened from the end of a bag takes
+   the grams the old one still holds. */
+{
+  const html = read("index.html"), sheet = read("js/ui-coffee-sheet.js"), home = read("js/ui-home-open.js"), end = read("js/ui-bag-end.js");
+  const fr2 = read("js/i18n.fr2.js"), en = read("js/i18n.en.js");
+  check("v9.93: the grams dialog exists, a field between one gram less and one more",
+    html.includes('<dialog id="modal-grams"') && html.includes('data-grams-step="-1"') && html.includes('id="grams-g"') && html.includes('data-grams-step="1"') && html.includes('id="grams-jar"'));
+  check("it saves through the manual count of the sheet",
+    /function adjustStock\(coffeeId\)/.test(sheet) && sheet.includes("await DATA.correctStock(id, g);") && sheet.includes("DATA.weighJar(jar.value, jar.dataset.tare, jar.dataset.bag)") &&
+    sheet.includes("adjustStock, freshnessWindow"));
+  check("the home card opens it, beside « Brasser »", home.includes('class="btn btn-small btn-subtle ho-grams" data-adjust-stock="') && sheet.includes('closest("[data-adjust-stock]")'));
+  check("the end of a bag opens it too: « Il en reste »", end.includes('btn("grams", I18N.t("be_grams"), "btn-subtle")') && end.includes('if (action === "grams") { if (UI.adjustStock) UI.adjustStock(id); return; }'));
+  check("the next bag takes the grams left in the old one", end.includes("const carry = before && before.grams >= 1") && end.includes("remaining_g: bagSize(c) + carry, remaining_at: now"));
+  const keys = ["be_toast_open_carry", "be_grams", "be_corner_crumbs", "grams_title", "grams_help", "grams_jar", "grams_less", "grams_more", "grams_btn", "grams_aria"];
+  check("its words in French and in English", keys.every(k => fr2.includes("    " + k + ": { fr: ") && en.includes("    " + k + ": ")), keys.filter(k => !en.includes("    " + k + ": ")).join());
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

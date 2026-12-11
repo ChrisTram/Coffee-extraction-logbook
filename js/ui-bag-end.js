@@ -185,9 +185,11 @@
       else say = last ? I18N.t("be_empty_since", { d: dayWords(last.date_time) }) : I18N.t("be_empty");
       if (stats && !archived) say += " " + stats;
       // The home corner has one line's worth of room.
-      if (layout === "corner" && !archived) say = I18N.t("be_corner_spent");
+      if (layout === "corner" && !archived) say = g && g.grams >= 1 ? I18N.t("be_corner_crumbs", { g: fmtDecimal(g.grams, 0) }) : I18N.t("be_corner_spent");
+      /* v9.93: « Il en reste », the grams of the bag in two taps: a bag the
+         count says empty may still hold a few grams, poured into the next. */
       actions = btn("buy", size ? I18N.t("be_buy_size", { g: size }) : I18N.t("be_buy"), "btn-primary") +
-        (archived ? "" : btn("store", I18N.t("be_store"), "btn-subtle"));
+        (archived ? "" : btn("grams", I18N.t("be_grams"), "btn-subtle") + btn("store", I18N.t("be_store"), "btn-subtle"));
     } else if (step === "bag") {
       say = I18N.t("be_bag_ready", { g: size ? size + " g" : "", p: c.price_vnd ? " · " + fmtVND(c.price_vnd) : "" });
       actions = btn("open", I18N.t("be_open"), "btn-primary") + btn("form", I18N.t("be_other_bag"), "btn-subtle") + btn("cancel", I18N.t("be_cancel"), "btn-subtle");
@@ -345,6 +347,7 @@
       return;
     }
     if (action === "cancel") { steps.delete(id); refresh(); return; }
+    if (action === "grams") { if (UI.adjustStock) UI.adjustStock(id); return; }
     if (action === "form") { steps.delete(id); leaveSheet(); UI.openBagForm(id); refresh(); return; }
     if (action === "open") {
       busy.add(id);
@@ -358,11 +361,16 @@
            full at this minute (the manual count of v8.96, same columns), and
            only the cups after it come off. */
         const sameDay = DATA.state.extractions.some(e => e.coffee_id === id && String(e.date_time).slice(0, 10) === today);
+        /* v9.93: the grams the old bag still holds go into the jar with the
+           new one (Chris pours the last 4 g into the next bag of the same
+           coffee): the new bag starts at its size plus them. */
+        const before = DATA.bagGauge(id, fallbacks.dose);
+        const carry = before && before.grams >= 1 ? Math.round(before.grams * 10) / 10 : 0;
         await DATA.addPurchase({ coffee_id: id, purchase_date: today, bag_size_g: bagSize(c), price_vnd: c.price_vnd,
-          roast_date: "", opened_date: today, ...(sameDay ? { remaining_g: bagSize(c), remaining_at: now } : {}) });
+          roast_date: "", opened_date: today, ...(sameDay || carry ? { remaining_g: bagSize(c) + carry, remaining_at: now } : {}) });
         // Bought again from the finished shelf: back among the open ones.
         if (Number(c.active) === 0) await DATA.editCoffee(id, { ...c, active: 1 });
-        toast(I18N.t("be_toast_open", { g: bagSize(c) }));
+        toast(carry ? I18N.t("be_toast_open_carry", { g: bagSize(c), c: fmtDecimal(carry, 0) }) : I18N.t("be_toast_open", { g: bagSize(c) }));
       } finally { busy.delete(id); }
       return;
     }

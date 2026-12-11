@@ -722,6 +722,20 @@ div.analysis-reading p + p { margin-top: 8px; }
 /* Confirmation modal: short, buttons on the right, the safe choice first. */
 .modal-confirm { max-width: 440px; }
 .modal-confirm p { margin: 8px 0 0; line-height: 1.5; }
+/* v9.93: the grams left (js/ui-coffee-sheet.js, adjustStock): the figure
+   large between its two steps, the jar on the scale under it. */
+.modal.modal-grams { max-width: 380px; }
+.modal-grams .grams-coffee { margin: 2px 0 14px; color: var(--muted); }
+.grams-row { display: flex; align-items: center; gap: 8px; }
+.modal-grams .grams-row input[type="number"] { flex: 1; min-width: 0; font-family: var(--serif); font-size: 1.9rem; text-align: center; font-variant-numeric: tabular-nums; padding: 6px 10px; }
+.modal-grams .grams-weigh .grams-row input { font-size: 1.15rem; text-align: center; }
+.modal-grams input[type="number"]::-webkit-outer-spin-button, .modal-grams input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.modal-grams input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.grams-unit { color: var(--muted); }
+.grams-step { flex: none; min-width: 44px; min-height: 44px; font-size: 1.3rem; line-height: 1; }
+.grams-weigh { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--lines-soft, var(--lines)); }
+.grams-weigh label { display: block; margin-bottom: 6px; font-size: 0.85rem; }
+.modal-grams .confirm-actions { margin-top: 18px; }
 .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
 
 .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }

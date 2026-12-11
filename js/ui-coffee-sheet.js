@@ -540,7 +540,87 @@
     document.querySelectorAll(".sh-panel").forEach(p => { p.hidden = p.id !== "sh-p-" + k; });
   }
 
+  /* THE GRAMS LEFT, IN TWO TAPS (v9.93). Chris: « je dois pouvoir ajuster
+     facilement rapidement les g d'un café ». The same manual count as the
+     sheet's « Corriger » (DATA.correctStock), in a small dialog opened from
+     the home card, the end of a bag and the sheet: the grams prefilled, one
+     gram less or more, Enter saves. With the empty jar weighed in Settings,
+     what the scale shows fills the grams. */
+  function adjustStock(coffeeId) {
+    const d = $("#modal-grams");
+    const c = DATA.state.coffees.find(x => x.id === coffeeId);
+    if (!d || !c || typeof d.showModal !== "function") return;
+    const g = DATA.bagGauge(coffeeId, fallbacks.dose);
+    const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+    set("#grams-title", I18N.t("grams_title"));
+    set("#grams-coffee", I18N.tr(c.name));
+    set("#grams-help", I18N.t("grams_help"));
+    set("#grams-jar-label", I18N.t("grams_jar"));
+    set("#grams-cancel", I18N.t("sheet_stock_cancel"));
+    set("#grams-ok", I18N.t("sheet_stock_save"));
+    const [less, more] = [...d.querySelectorAll("[data-grams-step]")];
+    less.setAttribute("aria-label", I18N.t("grams_less"));
+    more.setAttribute("aria-label", I18N.t("grams_more"));
+    const field = $("#grams-g");
+    field.value = g ? String(Math.round(g.grams * 10) / 10) : "";
+    field.placeholder = String(Number(c.bag_size_g) || 250);
+    const tare = Number(DATA.currentSettings().jar_tare_g);
+    const jar = $("#grams-jar");
+    jar.value = "";
+    jar.dataset.tare = tare > 0 ? String(tare) : "";
+    jar.dataset.bag = String(g ? g.bag : Number(c.bag_size_g) || 0);
+    $("#grams-weigh").hidden = !(tare > 0);
+    set("#grams-jar-out", tare > 0 ? I18N.t("weigh_ready", { t: fmtDecimal(tare, 1) }) : "");
+    d.dataset.coffee = coffeeId;
+    d.returnValue = "";
+    d.showModal();
+    field.focus();
+    field.select();
+  }
+
+  function wireGrams() {
+    const d = $("#modal-grams");
+    if (!d) return;
+    const field = $("#grams-g");
+    document.addEventListener("click", ev => {
+      const b = ev.target.closest && ev.target.closest("[data-adjust-stock]");
+      if (!b) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      adjustStock(b.dataset.adjustStock);
+    });
+    d.querySelectorAll("[data-grams-step]").forEach(b => b.addEventListener("click", () => {
+      const now = Number(String(field.value).replace(",", "."));
+      const next = Math.max(0, Math.round(((Number.isFinite(now) ? now : 0) + Number(b.dataset.gramsStep)) * 10) / 10);
+      field.value = String(next);
+      $("#grams-jar").value = "";
+    }));
+    $("#grams-jar").addEventListener("input", () => {
+      const jar = $("#grams-jar"), out = $("#grams-jar-out");
+      const typed = String(jar.value).trim() !== "";
+      const w = DATA.weighJar(jar.value, jar.dataset.tare, jar.dataset.bag);
+      out.classList.toggle("sh-weigh-bad", typed && w.error !== "");
+      out.textContent = !typed ? I18N.t("weigh_ready", { t: fmtDecimal(Number(jar.dataset.tare), 1) })
+        : w.error === "no_reading" ? I18N.t("weigh_no_reading")
+        : w.error === "below_jar" ? I18N.t("weigh_below_jar", { t: fmtDecimal(w.tare, 1) })
+        : w.error === "above_bag" ? I18N.t("weigh_above_bag", { n: fmtDecimal(w.net, 1), f: fmtDecimal(w.bag, 1) })
+        : I18N.t("weigh_result", { r: fmtDecimal(w.total, 1), t: fmtDecimal(w.tare, 1) }) + " " + I18N.t("weigh_net", { n: fmtDecimal(w.net, 1) });
+      if (typed && !w.error) field.value = String(Math.round(w.net * 10) / 10);
+    });
+    $("#grams-cancel").addEventListener("click", () => d.close());
+    $("#grams-form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const g = Number(String(field.value).replace(",", "."));
+      if (String(field.value).trim() === "" || !Number.isFinite(g) || g < 0) { field.focus(); return; }
+      const id = d.dataset.coffee;
+      d.close("ok");
+      await DATA.correctStock(id, g);
+      toast(I18N.t("toast_stock_corrected", { g: fmtDecimal(g, g % 1 ? 1 : 0) }));
+    });
+  }
+
   function wireSheet() {
+    wireGrams();
     // The card tabs: the content is rewritten on each render, so we delegate.
     $("#sheet-content").addEventListener("click", ev => {
       const b = ev.target.closest(".sh-tabs [data-tab]");
@@ -713,5 +793,5 @@
     closingToNavigate = true;
     m.close();
   }
-  Object.assign(UI, { wireSheet, freshnessWindow, bagDay, openSheet, renderOpenSheet, BAG_SLICES, sheetCoffeeId, closeSheetToNavigate, nextCupFor, nextCupBlock });
+  Object.assign(UI, { wireSheet, adjustStock, freshnessWindow, bagDay, openSheet, renderOpenSheet, BAG_SLICES, sheetCoffeeId, closeSheetToNavigate, nextCupFor, nextCupBlock });
 })();
