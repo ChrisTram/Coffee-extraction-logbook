@@ -655,6 +655,16 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e) +") && dashSrc.includes("latestNotes(e) +") &&
     dashSrc.includes("latestFigures(e) +") && !dashSrc.includes("grind_face") && dashSrc.includes('I18N.t("latest_ground")') &&
     /\.home \.table-latest tr\.last-clickable td\.d-grind \{/.test(read("css/home.css")));
+  /* v9.92: Chris saw a hole beside the bags at their end; on a wide screen
+     the last cup comes up into it, the phone keeps its pill and its order. */
+  {
+    const css = read("css/home.css");
+    const wide = css.slice(css.indexOf("@container home (min-width: 860px)"));
+    check("v9.92: the last cup sits beside the bags at their end on a wide screen",
+      wide.includes(".home-layout:has(.ho-ends):has(#card-last:not([hidden])) > :is(.home-open, .home-main) { display: contents; }") &&
+      wide.includes("grid-auto-flow: row dense") && wide.includes(".ho-ends { grid-column: 1;") && wide.includes("#card-last { grid-column: 2 / -1;") &&
+      css.indexOf(".ho-ends { display: none; }") < css.indexOf("@container home (min-width: 860px)"));
+  }
   check("the streak sits beside the date", read("js/ui-celebrate.js").includes('const host = $("#dashboard-highlight");') && read("css/moments.css").includes(".highlight .hw-streak"));
   check("the sentence « À retenir » and the wheel of the month left the home", !home.includes('id="home-finding"') && !html.includes("ui-home-widgets.js") &&
     !/home-finding|home-widget|hwg-|\.hf-/.test(read("css/home.css") + read("css/panel.css")));
