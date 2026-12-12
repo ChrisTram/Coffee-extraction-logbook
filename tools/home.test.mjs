@@ -117,7 +117,18 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const codes = UI.homeCodes(exts, ["a", "new"], now);
   check("a colour per coffee: the one drunk last first, then the open ones not brewed yet", codes.coffees.join() === "a,b,c,new", codes.coffees.join());
   check("a coffee not seen for 60 days has no colour of its own", codes.colour("old") === 0 && codes.colour("a") === 1 && codes.colour("new") === 4);
-  check("a shape per recipe, the most brewed first", codes.recipes.join() === "Tetsu 4:6,Brikka classique" && codes.shape("Tetsu 4:6") === 0 && codes.shape("Brikka classique") === 1);
+  check("a shape per recipe, the most brewed first", codes.recipes.join() === "Tetsu 4:6,Brikka classique");
+  // v9.94: the Tetsu is the square, the One and Done the circle, the Emi the star, whatever their rank.
+  check("v9.94: the Tetsu keeps the square, the others take the free shapes in order", codes.shape("Tetsu 4:6") === 1 && codes.shape("Brikka classique") === 2,
+    codes.shape("Tetsu 4:6") + "/" + codes.shape("Brikka classique"));
+  {
+    const pins = UI.homeCodes([0, 1, 2, 3].map(k => mk(k, { coffee_id: "a", recipe: "Brikka classique" }))
+      .concat([mk(1, { coffee_id: "a", recipe: "One and Done (Lance Hedrick)" }), mk(2, { coffee_id: "a", recipe: "Emi Fukahori (MAME)" }),
+        mk(3, { coffee_id: "a", recipe: "Emi Fukahori (MAME)" }), mk(4, { coffee_id: "a", recipe: "Hoffmann" })]), [], now);
+    check("the One and Done is the circle, the Emi the star, the most brewed takes the first free shape",
+      pins.shape("One and Done (Lance Hedrick)") === 0 && pins.shape("Emi Fukahori (MAME)") === 7 && pins.shape("Brikka classique") === 2 && pins.shape("Hoffmann") === 3,
+      ["One and Done (Lance Hedrick)", "Emi Fukahori (MAME)", "Brikka classique", "Hoffmann"].map(r => pins.shape(r)).join());
+  }
   check("a recipe not brewed for 60 days has no shape of its own", codes.shape("Ancienne") === -1);
   const six = UI.homeCodes(["a", "b", "c", "d", "e", "f"].map((id, i) => mk(i, { coffee_id: id })), [], now);
   check("five colours, a sixth coffee is grey", six.colour("e") === 5 && six.colour("f") === 0);

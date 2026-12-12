@@ -52,8 +52,9 @@
   // ---------- The two codes (pure) ----------
 
   const COLOURS = 5;
-  /* The marks, drawn around 0,0 in a box of about 12: a circle first (the
-     most brewed recipe), then shapes that stay apart at 10 px. */
+  /* The marks, drawn around 0,0 in a box of about 12, shapes that stay
+     apart at 10 px: circle, square, triangle up, diamond, triangle down,
+     cross, hexagon, star. */
   const SHAPES = [
     '<circle r="5"></circle>',
     '<rect x="-4.5" y="-4.5" width="9" height="9" rx="1"></rect>',
@@ -65,6 +66,13 @@
     '<path d="M0 -6.6 1.9 -2.1 6.3 -2.1 2.9 0.9 4.1 5.6 0 3-4.1 5.6-2.9 0.9-6.3 -2.1-1.9 -2.1Z"></path>',
   ];
   const ENCODE_DAYS = 60;
+  /* v9.94: three recipes keep their shape whatever their rank (Chris: « Tetsu
+     4:6 mets le carré et One and Done le rond, Emi une étoile »): a mark
+     reads the same from one month to the next. The first recipe of the list
+     that matches takes the shape; the others share the free ones, the most
+     brewed first. */
+  const PINNED = [[/^tetsu\b/i, 1], [/^one and done\b/i, 0], [/^emi\b/i, 7]];
+  const FREE_SHAPES = SHAPES.map((_, i) => i).filter(i => !PINNED.some(p => p[1] === i));
 
   /* Which coffee gets which colour, which recipe which shape: decided once
      for the whole home, from the last 60 days. The coffees, the one drunk
@@ -82,10 +90,17 @@
     const count = {};
     recent.forEach(e => { const r = recipeOf(e); if (r) count[r] = (count[r] || 0) + 1; });
     const recipes = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+    const shapeOf = new Map(), taken = new Set();
+    recipes.forEach(r => {
+      const pin = PINNED.find(([re, i]) => re.test(r) && !taken.has(i));
+      if (pin) { shapeOf.set(r, pin[1]); taken.add(pin[1]); }
+    });
+    let next = 0;
+    recipes.forEach(r => { if (!shapeOf.has(r) && next < FREE_SHAPES.length) shapeOf.set(r, FREE_SHAPES[next++]); });
     return {
       coffees: coffees, recipes: recipes,
       colour: id => { const i = coffees.indexOf(id); return i >= 0 && i < COLOURS ? i + 1 : 0; },
-      shape: r => { const i = recipes.indexOf(r); return i >= 0 && i < SHAPES.length ? i : -1; },
+      shape: r => (shapeOf.has(r) ? shapeOf.get(r) : -1),
     };
   }
 
