@@ -4094,9 +4094,13 @@ for (const sheet of CSS_SHEETS) {
   check("the cup's panel edits it and the history's detail names it",
     src("js/ui-panel-edit.js").includes('queue(shown, { water_name: ed.water.value }, 0)') && src("js/ui-history.js").includes('item("detail_water_name"'));
   // v9.65: the home's matrix reads it, on Chris's request (one water at a time). The others still do not.
-  check("only the home's matrix reads the water (v9.65), no other chart nor table",
-    ["js/charts.js", "js/ui-table.js", "js/ui-analytics.js", "js/ui-dashboard.js"]
+  /* v9.95: the home's latest cups NAME the water of each cup (Chris wanted
+     more of each cup there); that is a word on a line, no grouping by it. */
+  const dash = src("js/ui-dashboard.js");
+  check("only the home's matrix reads the water (v9.65), no other chart nor table; the latest cups only name it",
+    ["js/charts.js", "js/ui-table.js", "js/ui-analytics.js"]
       .every(f => { try { return !src(f).includes("water_name"); } catch (e) { return true; } }) &&
+    dash.split("water_name").length === 3 && dash.includes("(e.water_name ? '<span class=\"d-water\">' + titleAttr(e.water_name) + \"</span>\" : \"\")") &&
     src("js/ui-home-charts.js").split("water_name").length === 2 && src("js/ui-home-charts.js").includes("function cupsOfWater(cups, water)"));
   DATA.state.extractions = keep;
 }

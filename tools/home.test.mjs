@@ -663,7 +663,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   /* v9.87: Chris wants the grind in plain sight: a column of its own, the
      setting (one figure since v9.91, the printed dial), "moulu" for a pre-ground
      bag; and the figures, the tastes and the comment back on each cup. */
-  check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e) +") && dashSrc.includes("latestNotes(e) +") &&
+  check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e, before.get(e.id)) +") && dashSrc.includes("latestNotes(e) +") &&
     dashSrc.includes("latestFigures(e) +") && !dashSrc.includes("grind_face") && dashSrc.includes('I18N.t("latest_ground")') &&
     /\.home \.table-latest tr\.last-clickable td\.d-grind \{/.test(read("css/home.css")));
   /* v9.92: Chris saw a hole beside the bags at their end; on a wide screen
@@ -675,6 +675,18 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
       wide.includes(".home-layout:has(.ho-ends):has(#card-last:not([hidden])) > :is(.home-open, .home-main) { display: contents; }") &&
       wide.includes("grid-auto-flow: row dense") && wide.includes(".ho-ends { grid-column: 1;") && wide.includes("#card-last { grid-column: 2 / -1;") &&
       css.indexOf(".ho-ends { display: none; }") < css.indexOf("@container home (min-width: 860px)"));
+  }
+  /* v9.95: the cup open in the side panel marks its WHOLE row on the home
+     (the cells have no background there, the mark was a bar beside the date
+     alone); each latest cup says more: its diagnosis, its 4:6 options, its
+     water, and how far the grind moved since the cup before. */
+  {
+    const panel = read("js/ui-panel.js");
+    check("v9.95: the home row is marked whole, not its first cell", panel.includes('"tr.last-clickable[data-ext" + q + " { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }"') &&
+      !panel.includes('tr.last-clickable[data-ext" + q + " > td'));
+    check("a latest cup shows its diagnosis, its options, its water and the grind's move", dashSrc.includes('<span class="last-tag d-diag') && dashSrc.includes('<span class="d-variant">') &&
+      dashSrc.includes('<span class="d-water">') && dashSrc.includes('<small class="d-grind-move ') && dashSrc.includes("latestGrind(e, before.get(e.id))") &&
+      dashSrc.includes("x.coffee_id === e.coffee_id && x.method === e.method && x.date_time < e.date_time"));
   }
   check("the streak sits beside the date", read("js/ui-celebrate.js").includes('const host = $("#dashboard-highlight");') && read("css/moments.css").includes(".highlight .hw-streak"));
   check("the sentence « À retenir » and the wheel of the month left the home", !home.includes('id="home-finding"') && !html.includes("ui-home-widgets.js") &&

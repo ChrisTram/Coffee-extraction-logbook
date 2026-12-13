@@ -297,6 +297,13 @@
 .home .table-latest .d-grind b.is-ground { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 .home .table-latest .d-grind b.is-none { color: var(--muted); font-weight: 400; }
 .home .table-latest .d-grind small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* v9.95: the move since the coffee's cup before, under the setting. */
+.home .table-latest .d-grind .d-grind-move { margin-top: 1px; font-weight: 600; }
+.home .table-latest .d-grind .d-grind-move.finer { color: var(--accent-strong); }
+/* The diagnosis ticked on the cup, before its tastes, in copper. */
+.home .table-latest .d-notes .last-tag.d-diag { background: var(--accent-bg); color: var(--accent-strong); border-color: color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 600; }
+.home .table-latest .d-notes .last-tag.d-diag.ok { background: none; color: var(--text); border-color: var(--lines); font-weight: 400; }
+.home .table-latest .d-measures .d-variant { color: var(--text); }
 .home .table-latest .d-rating { grid-area: score; justify-self: end; align-self: center; padding: 0 2px 0 0; font-size: 1.5rem; line-height: 1; }
 @container home (max-width: 559px) {
   .home-latest, .home-days, .home-chart { padding: 16px 18px; }

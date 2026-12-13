@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v9.95 : accueil, « Tes dernières tasses ». La tasse ouverte dans le panneau se marque sur toute sa ligne (c'était une barre à côté de la date seule). Chaque tasse en dit plus : le diagnostic coché (« trop léger », « acide »…) en cuivre avant les goûts, « Équilibré » en discret, la variante 4:6, l'eau, et sous la mouture de combien de crans elle a bougé depuis la tasse d'avant du même café à la même méthode.
 - v9.94 : les formes des recettes ne bougent plus : Tetsu 4:6 en carré, One and Done en rond, Emi en étoile, quel que soit leur rang ; les autres recettes prennent les formes libres, la plus brassée d'abord (la Brikka classique devient le triangle).
 - v9.93 : les grammes d'un café en deux gestes. « Ajuster » sur chaque café ouvert de l'accueil, « Il en reste » sur un sachet fini : une petite fenêtre avec les grammes déjà remplis, un gramme de moins ou de plus, Entrée enregistre, et le bocal sur la balance si son poids à vide est réglé. Le sachet suivant ouvert depuis un sachet fini reprend les grammes qui restaient (250 g plus 4 g).
 - v9.92 : accueil, sur grand écran la dernière tasse remonte à côté des sachets finis, au lieu de laisser un trou à leur droite. Sur téléphone rien ne bouge (les sachets finis y sont une pastille).

@@ -110,9 +110,13 @@
     const id = panel.id;
     if (!safeId(id) || !isOpen()) { markStyle.textContent = ""; return; }
     const q = '="' + id + '"]';
+    /* v9.95: a row of the home's latest cups is a grid of its own, its cells
+       without a background: the mark goes on the row, whole. On the first
+       cell it was a bar beside the date alone (Chris: « ça hover mal »). */
     markStyle.textContent = panel.kind === "cup"
-      ? "tr.row-hist[data-id" + q + " > td, tr.last-clickable[data-ext" + q + " > td { background: var(--accent-bg); }" +
-        "tr.row-hist[data-id" + q + " > td:first-child, tr.last-clickable[data-ext" + q + " > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }" +
+      ? "tr.row-hist[data-id" + q + " > td { background: var(--accent-bg); }" +
+        "tr.row-hist[data-id" + q + " > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }" +
+        "tr.last-clickable[data-ext" + q + " { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }" +
         ".h-card[data-id" + q + " { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }"
       : panel.kind === "coffee"
         ? ".ho-main[data-sheet" + q + ", .lc-coffee[data-sheet" + q + " { outline: 2px solid var(--accent); outline-offset: 2px; }"
