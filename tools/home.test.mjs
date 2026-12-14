@@ -684,9 +684,22 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     const panel = read("js/ui-panel.js");
     check("v9.95: the home row is marked whole, not its first cell", panel.includes('"tr.last-clickable[data-ext" + q + " { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }"') &&
       !panel.includes('tr.last-clickable[data-ext" + q + " > td'));
-    check("a latest cup shows its diagnosis, its options, its water and the grind's move", dashSrc.includes('<span class="last-tag d-diag') && dashSrc.includes('<span class="d-variant">') &&
-      dashSrc.includes('<span class="d-water">') && dashSrc.includes('<small class="d-grind-move ') && dashSrc.includes("latestGrind(e, before.get(e.id))") &&
+    check("a latest cup shows its diagnosis, its options and the grind's move", dashSrc.includes('<span class="last-tag d-diag') && dashSrc.includes('<span class="d-variant">') &&
+      dashSrc.includes('<small class="d-grind-move ') && dashSrc.includes("latestGrind(e, before.get(e.id))") &&
       dashSrc.includes("x.coffee_id === e.coffee_id && x.method === e.method && x.date_time < e.date_time"));
+  }
+  /* v9.96: no water on the latest cups (always the same one), the comment
+     on a line of its own, the row's full width, two lines at most; « à
+     noter » fits the score's column instead of pushing against the grind. */
+  {
+    const css = read("css/home.css");
+    check("v9.96: the latest cups name no water", !dashSrc.includes("d-water") && !dashSrc.includes("water_name"));
+    check("the comment is a cell of its own, on its own grid line", dashSrc.includes('\'<td class="d-comment">\' + titleAttr(comment) + "</td>"') &&
+      dashSrc.includes("'<td class=\"d-notes\">' + pills + \"</td>\" + said") &&
+      css.includes('"when notes grind score" "when comment comment comment"') && css.includes('"notes notes notes" "comment comment comment"') &&
+      /td\.d-comment \{[^}]*-webkit-line-clamp: 2/.test(css));
+    check("« à noter » keeps to the score's 44 px", /\.d-rating \.rate-mark \{[^}]*width: min-content; min-width: 44px/.test(css) &&
+      css.includes("grid-template-columns: minmax(0, 1fr) 76px 44px;"));
   }
   check("the streak sits beside the date", read("js/ui-celebrate.js").includes('const host = $("#dashboard-highlight");') && read("css/moments.css").includes(".highlight .hw-streak"));
   check("the sentence « À retenir » and the wheel of the month left the home", !home.includes('id="home-finding"') && !html.includes("ui-home-widgets.js") &&

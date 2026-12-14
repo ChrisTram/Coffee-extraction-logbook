@@ -577,17 +577,21 @@
   }
 
   /* The diagnosis first (v9.95: « trop léger », « acide », what Chris ticked
-     about the cup, in copper), then the tastes (three at most) and the start
-     of the comment, on a third line when there are any. */
+     about the cup, in copper), then the tastes (three at most), on a third
+     line when there are any. v9.96: the comment has a line of its own under
+     them, the row's full width, two lines at most: squeezed after the pills
+     it showed three or four words. */
   function latestNotes(e) {
     const tags = String(e.descriptors || "").split("|").filter(Boolean);
     const diags = String(e.diagnostic || "").split("|").filter(Boolean);
-    if (!tags.length && !diags.length && !e.comment) return "";
+    const comment = String(e.comment || "").trim();
+    const said = comment ? '<td class="d-comment">' + titleAttr(comment) + "</td>" : "";
+    if (!tags.length && !diags.length) return said;
     // « Équilibré » says there is nothing to change: shown, but quiet; a fault is in copper.
     const pills = diags.map(d => '<span class="last-tag d-diag' + (d === "Équilibré" ? " ok" : "") + '">' + titleAttr(I18N.diag(d)) + "</span>").join("") +
       tags.slice(0, 3).map(t => '<span class="last-tag">' + I18N.tag(t) + "</span>").join("") +
       (tags.length > 3 ? '<span class="last-tag last-tag-plus">+' + (tags.length - 3) + "</span>" : "");
-    return '<td class="d-notes">' + pills + (e.comment ? '<span class="d-comment">' + titleAttr(e.comment) + "</span>" : "") + "</td>";
+    return '<td class="d-notes">' + pills + "</td>" + said;
   }
 
   /* THE LATEST CUPS (moved out of renderDashboard in v9.21, unchanged). */
@@ -624,10 +628,9 @@
         (isFailed(e) ? '<span class="mention-failed">' + I18N.t("botched_badge") + "</span>" : "") + (came ? UI.arrivalPill() : "") + "</td>" +
       '<td class="d-measures">' +
         (e.recipe ? '<span class="d-recipe">' + I18N.tr(e.recipe) + "</span>" : "") +
-        // v9.95: the 4:6 options of the cup and its water, beside the figures.
+        // v9.95: the 4:6 options of the cup, beside the figures. v9.96: no water, it is always the same.
         (e.recipe_variant && UI.variantLabel ? '<span class="d-variant">' + titleAttr(UI.variantLabel(e.recipe_variant)) + "</span>" : "") +
         latestFigures(e) +
-        (e.water_name ? '<span class="d-water">' + titleAttr(e.water_name) + "</span>" : "") +
       "</td>" +
       latestNotes(e) +
       latestGrind(e, before.get(e.id)) +

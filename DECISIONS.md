@@ -3452,6 +3452,30 @@ qu'un pas 30 décalerait ensuite.
 ajoutée par lui AVANT que l'app ait migré le document serait décalée une
 seconde fois. Ouvrir l'app une fois après la mise à jour règle la question.
 
+### v9.96 : le commentaire a sa ligne
+
+Chris, sur « Tes dernières tasses » : « pas besoin d'afficher l'eau, mieux
+vaut une ligne pour le commentaire quand j'en ai mis un (là on voit que 3-4
+mots) et le "à noter", le layout est pas bon ».
+
+L'EAU S'EN VA. Il brasse toujours avec la même : sur chaque ligne elle ne
+disait rien et prenait la place des réglages. Elle reste dans la tasse, dans
+la saisie et dans la matrice de l'accueil, qui seule la lit.
+
+LE COMMENTAIRE, SA LIGNE À LUI. Il suivait les pastilles sur la même ligne,
+coupé dès qu'il restait trois mots de place. C'est ce que Chris écrit de la
+tasse, la chose la plus parlante de la ligne : il prend une rangée de la
+grille à lui, sous les goûts, sur toute la largeur (sous la mouture et la
+note aussi), deux lignes au plus, entre guillemets. Une tasse sans
+commentaire n'a pas de rangée vide.
+
+« À NOTER » DANS SA COLONNE. La pastille faisait 56 px dans une colonne de 44 :
+elle débordait vers la gauche contre la mouture, plus haute que les notes. Elle
+passe sur deux lignes courtes (« à » / « noter ») dans les 44 px, centrée comme
+une note ; la colonne reste la même pour toutes les lignes, les cases de
+mouture restent alignées. Sur téléphone la colonne de la note passe de 36 à
+44 px pour la même raison.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée
