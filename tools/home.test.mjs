@@ -663,7 +663,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   /* v9.87: Chris wants the grind in plain sight: a column of its own, the
      setting (one figure since v9.91, the printed dial), "moulu" for a pre-ground
      bag; and the figures, the tastes and the comment back on each cup. */
-  check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e, before.get(e.id)) +") && dashSrc.includes("latestNotes(e) +") &&
+  check("v9.87: each latest cup shows its grind, its figures and its tastes", dashSrc.includes("latestGrind(e) +") && dashSrc.includes("latestNotes(e) +") &&
     dashSrc.includes("latestFigures(e) +") && !dashSrc.includes("grind_face") && dashSrc.includes('I18N.t("latest_ground")') &&
     /\.home \.table-latest tr\.last-clickable td\.d-grind \{/.test(read("css/home.css")));
   /* v9.92: Chris saw a hole beside the bags at their end; on a wide screen
@@ -684,9 +684,11 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     const panel = read("js/ui-panel.js");
     check("v9.95: the home row is marked whole, not its first cell", panel.includes('"tr.last-clickable[data-ext" + q + " { background: var(--accent-bg); box-shadow: inset 3px 0 0 var(--accent); }"') &&
       !panel.includes('tr.last-clickable[data-ext" + q + " > td'));
-    check("a latest cup shows its diagnosis, its options and the grind's move", dashSrc.includes('<span class="last-tag d-diag') && dashSrc.includes('<span class="d-variant">') &&
-      dashSrc.includes('<small class="d-grind-move ') && dashSrc.includes("latestGrind(e, before.get(e.id))") &&
-      dashSrc.includes("x.coffee_id === e.coffee_id && x.method === e.method && x.date_time < e.date_time"));
+    check("a latest cup shows its diagnosis and its options", dashSrc.includes('<span class="last-tag d-diag') && dashSrc.includes('<span class="d-variant">'));
+    /* v9.97: Chris did not understand « −10 crans » under the setting (the
+       move since the cup before): the grind column shows the setting alone. */
+    check("v9.97: no grind move on the latest cups", !dashSrc.includes("d-grind-move") && !read("css/home.css").includes("d-grind-move") &&
+      !read("js/i18n.fr2.js").includes("latest_move_"));
   }
   /* v9.96: no water on the latest cups (always the same one), the comment
      on a line of its own, the row's full width, two lines at most; « à

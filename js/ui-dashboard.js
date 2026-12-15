@@ -546,22 +546,14 @@
      setting large, as the grinder's dial reads it (v9.91: one unit). Chris
      asked to see it at a glance, it is what he turns between two cups. A
      pre-ground bag says so; no setting, nothing. */
-  function latestGrind(e, prev) {
+  /* v9.97: the setting alone. The move since the cup before (v9.95, « −10
+     crans ») is gone: Chris could not tell what it was measured against. */
+  function latestGrind(e) {
     const dial = String(e.grind_dial || "").trim();
     const body = dial ? "<b>" + titleAttr(dial) + "</b>"
       : e._c && e._c.ground ? '<b class="is-ground">' + I18N.t("latest_ground") + "</b>" : '<b class="is-none">·</b>';
-    let tip = dial ? I18N.t("dial") + " " + dial + (e._c && e._c.microns ? ", " + e._c.microns + " µm" : "") : "";
-    /* v9.95: how far it moved since the cup before, same coffee: the turn
-       Chris made, read without going back to that cup. */
-    const now = GRIND.parseDial(dial), was = prev ? GRIND.parseDial(String(prev.grind_dial || "").trim()) : null;
-    const d = now && was ? now.clicks - was.clicks : 0;
-    let move = "";
-    if (d) {
-      const n = Math.abs(d), s = n > 1 ? "s" : "";
-      move = '<small class="d-grind-move ' + (d < 0 ? "finer" : "coarser") + '">' + (d < 0 ? "−" : "+") + n + " " + I18N.t("latest_clicks", { s }) + "</small>";
-      tip += " · " + I18N.t(d < 0 ? "latest_move_finer" : "latest_move_coarser", { n, s, d: prev.grind_dial });
-    }
-    return '<td class="d-grind"' + (tip ? ' title="' + titleAttr(tip) + '"' : "") + '><span class="d-grind-key">' + I18N.t("latest_grind") + "</span>" + body + move + "</td>";
+    const tip = dial ? I18N.t("dial") + " " + dial + (e._c && e._c.microns ? ", " + e._c.microns + " µm" : "") : "";
+    return '<td class="d-grind"' + (tip ? ' title="' + titleAttr(tip) + '"' : "") + '><span class="d-grind-key">' + I18N.t("latest_grind") + "</span>" + body + "</td>";
   }
 
   /* What the line under the coffee says (v9.87): dose and water, time,
@@ -606,11 +598,6 @@
        back, Chris wanted more of each cup on the home. */
     const sorted = [...exts].sort((a, b) => b.date_time.localeCompare(a.date_time));
     const latestCups = sorted.slice(0, LATEST_SHOWN + LATEST_MORE);
-    /* The cup before each one, same coffee and same brewer, that has a
-       setting (v9.95: the grind's move). A Brikka and a Switch of the same
-       coffee are 40 clicks apart by nature: that is no turn Chris made. */
-    const before = new Map(latestCups.map(e => [e.id, sorted.find(x => x.coffee_id === e.coffee_id && x.method === e.method && x.date_time < e.date_time &&
-      GRIND.parseDial(String(x.grind_dial || "").trim()))]));
     const dayShort = dt => new Date(String(dt).slice(0, 10) + "T12:00").toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" });
     /* Q13 (v9.17): a cup that came in from the other device wears a pill
        after its coffee's name, and slides in once (js/ui-arrivals.js). */
@@ -633,7 +620,7 @@
         latestFigures(e) +
       "</td>" +
       latestNotes(e) +
-      latestGrind(e, before.get(e.id)) +
+      latestGrind(e) +
       '<td class="d-rating">' + (e.score_10 !== "" ? fmtDecimal(Number(e.score_10), 1) : UI.rateMark(e)) + "</td></tr>";
     }).join("");
     UI.playArrivals($("#latest-list"));

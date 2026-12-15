@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v9.97 : accueil, « Tes dernières tasses ». Plus de « −10 crans » sous la mouture : la colonne ne montre que le réglage de la tasse, l'écart avec la tasse d'avant ne se comprenait pas.
 - v9.96 : accueil, « Tes dernières tasses ». L'eau n'y est plus (c'est toujours la même). Le commentaire d'une tasse a sa propre ligne sous les goûts, sur toute la largeur et jusqu'à deux lignes, entre guillemets : on n'en voyait que trois ou quatre mots. « à noter » tient dans la colonne de la note, sur deux lignes, au lieu de déborder contre la mouture.
 - v9.95 : accueil, « Tes dernières tasses ». La tasse ouverte dans le panneau se marque sur toute sa ligne (c'était une barre à côté de la date seule). Chaque tasse en dit plus : le diagnostic coché (« trop léger », « acide »…) en cuivre avant les goûts, « Équilibré » en discret, la variante 4:6, l'eau, et sous la mouture de combien de crans elle a bougé depuis la tasse d'avant du même café à la même méthode.
 - v9.94 : les formes des recettes ne bougent plus : Tetsu 4:6 en carré, One and Done en rond, Emi en étoile, quel que soit leur rang ; les autres recettes prennent les formes libres, la plus brassée d'abord (la Brikka classique devient le triangle).
