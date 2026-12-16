@@ -301,6 +301,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-blend.js` | les autres cafés d'une tasse mélangée (v9.56, un troisième en v9.60) : les deux lignes du formulaire, ce qu'elles proposent, ce que l'enregistrement lit |
 | `js/ui-entry-aside.js` | panneau latéral de la saisie, tasses jumelles |
 | `js/ui-recipe-source.js` | la fiche recette face à sa source (v9.29) : tableau tasse, recette, source, « Essayer la source », « Garder pour cette recette », ligne « Source » du Guide et du panneau, et `UI.patchHtml` (les chiffres `data-live` roulent au lieu de redessiner) |
+| `js/ui-recipe-compare.js` | le comparatif des recettes Switch du Guide (v9.98) : déroulé dessiné, niveaux, pour quels cafés, piège, résultats ; `UI.recipeCompareMath` pour les tests |
 | `js/ui-pills.js` | pilules des diagnostics et des goûts, repli des familles |
 | `js/ui-chrono.js` | chronomètre de la saisie : paliers, bips, verrou d’écran, widget repliable |
 | `js/ui-draft.js` | brouillon de saisie en localStorage, chargé après ui-entry.js |
@@ -2353,6 +2354,7 @@ node tools/stock.test.mjs    (v9.18) etagere, bocaux de la saisie, fin d'un sach
 node tools/extras.test.mjs   v9.19 : moyennes partagées (H1), réglages gagnants, recette de départ, raccourcis, texte partagé
 node tools/journal.test.mjs  le journal v9.20 : regles de la comparaison et sa phrase, colonnes de la table, chiffres corriges (pur)
 node tools/home.test.mjs     accueil, Analyses, histoire du mois, carte de l'appli (v9.21) : parties pures et page
+node tools/recipe-compare.test.mjs  le comparatif des recettes Switch du Guide (v9.98) : sa table face aux recettes, ses résultats, ses mots
 node tools/gestures.test.mjs tirer pour synchroniser et dictée (v9.22) : caoutchouc, seuil, issues, texte dicté (pur), câblage
 node tools/moments.test.mjs  vapeur, séries et paliers (v9.23) : règles pures, ce qu'un enregistrement fête, crochets et page
 node tools/feel.test.mjs     l'accent du café et les petits ressorts (v9.24) : café, torréfaction, jetons et leurs contrastes, inclinaison, page

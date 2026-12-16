@@ -3476,6 +3476,35 @@ une note ; la colonne reste la même pour toutes les lignes, les cases de
 mouture restent alignées. Sur téléphone la colonne de la note passe de 36 à
 44 px pour la même raison.
 
+### v9.98 : comparer les recettes
+
+Chris a demandé de comparer six recettes, « pour quels cafés, quels
+résultats », et a trouvé le tableau de la réponse « très clair » : « on a
+similaire sur le site ? on peut même le compléter ». Le Guide avait la carte
+(quelles torréfactions) et « Quel café, quelle recette » (par où commencer),
+mais rien ne disait ce qu'une recette DONNE, ni son piège.
+
+LE DÉROULÉ DESSINÉ. Deux recettes se distinguent surtout par leur vanne et
+leurs versées : le dessin les met toutes sur la même échelle, 0 à 4 minutes.
+C'est une table à part (`COMPARED`, js/ui-recipe-compare.js), lue dans les
+étapes ; elle ne suit pas une étape réécrite à la main. Le ratio, la
+température et la mouture, eux, viennent de la recette enregistrée.
+
+LES NIVEAUX SONT DES REPÈRES. Clarté, sucre et corps sur 5 comparent ces
+recettes entre elles, ce ne sont pas des mesures ni des chiffres d'auteur, et
+la note de la carte le dit. Ceux de la Tetsu 4:6 sont ceux de « sucré, corps
+plein », l'option que Chris brasse.
+
+CHEZ TOI. Moyenne, meilleure tasse et son café, temps médian dès deux tasses
+chronométrées. Le temps n'est signalé que hors de la cible de la recette, et
+jamais pour l'Emi : sur ses meules elle finit avant l'heure de l'auteur, sa
+note le dit déjà. Les tasses ratées et les mélanges restent dehors, comme
+partout.
+
+CELLES QU'IL BRASSE D'ABORD, dès trois recettes brassées ; les autres sont à
+un bouton. La Brikka n'y est pas : pas de vanne, pas de versées, rien à
+comparer sur ce dessin.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

@@ -451,6 +451,7 @@
   }
 
   function renderRecipes() {
+    if (UI.renderRecipeCompare) UI.renderRecipeCompare();
     renderRecipeMap();
     renderMatrix();
     renderGuideHome();

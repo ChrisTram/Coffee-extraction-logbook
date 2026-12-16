@@ -1984,6 +1984,58 @@ svg [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .rm-key-bar i:first-child { border-radius: 6px 0 0 6px; }
 .rm-key-bar i.core { background: var(--accent); border-radius: 0 6px 6px 0; }
 
+/* ---------- The Switch recipes side by side (v9.98, js/ui-recipe-compare.js) ----------
+   A table on a wide card; under 820 px of card, each recipe is a block of its own. */
+#recipe-compare-zone { container: rc / inline-size; }
+.rc-modes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.rc-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.86rem; line-height: 1.45; }
+.rc-table thead th { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--lines); font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: left; }
+.rc-table thead th:first-child { width: 27%; }
+.rc-table thead th:nth-child(2) { width: 24%; }
+.rc-table thead th:last-child { width: 14%; padding-right: 0; }
+.rc-table tbody th, .rc-table tbody td { padding: 14px 14px 14px 0; border-bottom: 1px solid var(--lines); background: none; text-align: left; vertical-align: top; font-weight: 400; white-space: normal; }
+.rc-table tbody tr:last-child > * { border-bottom: 0; }
+.rc-table tbody td:last-child { padding-right: 0; }
+.rc-table p { margin: 0; color: var(--text); }
+.rc-name { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer; }
+.rc-name:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.rc-course { display: block; width: 100%; max-width: 280px; height: auto; margin: 6px 0 4px; }
+.rc-course rect { stroke: var(--accent); stroke-width: 1.2; }
+.rc-course .rc-p { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.rc-course .rc-i { fill: var(--accent); }
+.rc-drop { fill: var(--ink); }
+.rc-pour { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.rc-tick { stroke: var(--muted); stroke-width: 1; }
+.rc-figures { display: block; margin-top: 3px; font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rc-levels { display: grid; gap: 3px; margin: 8px 0 0; }
+.rc-levels > div { display: flex; align-items: center; gap: 8px; }
+.rc-levels dt { flex: none; width: 52px; font-size: 0.76rem; color: var(--muted); }
+.rc-levels dd { display: flex; gap: 3px; margin: 0; }
+.rc-levels i { width: 16px; height: 6px; border-radius: 3px; background: var(--lines); }
+.rc-levels i.on { background: var(--accent); }
+.rc-mine { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.rc-you small { display: block; margin-top: 3px; font-size: 0.78rem; color: var(--muted); }
+.rc-you small.rc-drift { color: var(--accent-strong); font-weight: 600; }
+.rc-avg { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rc-n, .rc-none { font-size: 0.78rem; color: var(--muted); }
+.rc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rc-legend .rc-key { width: 18px; height: 10px; border: 1.2px solid var(--accent); border-radius: 2px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.rc-legend .rc-key-i { background: var(--accent); }
+.rc-legend .rc-key-drop { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+@container rc (max-width: 820px) {
+  .rc-table, .rc-table tbody { display: block; }
+  .rc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rc-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 16px 0; border-bottom: 1px solid var(--lines); }
+  .rc-table tbody tr:last-child { border-bottom: 0; }
+  .rc-table tbody th, .rc-table tbody td { display: block; min-width: 0; padding: 0; border: 0; }
+  .rc-table tbody td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+  .rc-course { max-width: 340px; }
+}
+@container rc (max-width: 520px) {
+  .rc-table tbody th, .rc-table tbody .rc-cup { grid-column: 1 / -1; }
+  .rc-table tbody .rc-you { grid-column: 1 / -1; }
+}
+
 /* Which coffee, which recipe (v8.74): a cell, a recipe and what your cups say. */
 .matrix-card > summary { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); cursor: pointer; }
 .matrix-card .card-note { margin: 8px 0 12px; }
