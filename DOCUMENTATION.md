@@ -268,6 +268,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/i18n.fr.js`, `js/i18n.js`, `js/i18n.en.js` | traduction : gabarits français (T), mécanisme et cartes, paquet anglais chargé à la demande |
 | `js/grind.js` | moulin : conversions, plages, validation |
 | `js/recipes.js` | semences : recettes, cafés, tasses, descripteurs, diagnostics, règles d'avertissement |
+| `js/buy-list.js` | la liste d'achat (v9.99) : chaque café de la recherche du 6 décembre, ses recettes conseillées ; `buyForRecipe` donne les cafés d'une recette, dessinés par js/ui-guide.js |
 | `js/sync.js` | synchronisation entre appareils, côté client : parle au réseau, rien d'autre |
 | `js/data-csv.js` | format CSV, pur |
 | `js/data-schema.js` | colonnes, normalisation, semences des tables, pur |
@@ -2355,6 +2356,7 @@ node tools/extras.test.mjs   v9.19 : moyennes partagées (H1), réglages gagnant
 node tools/journal.test.mjs  le journal v9.20 : regles de la comparaison et sa phrase, colonnes de la table, chiffres corriges (pur)
 node tools/home.test.mjs     accueil, Analyses, histoire du mois, carte de l'appli (v9.21) : parties pures et page
 node tools/recipe-compare.test.mjs  le comparatif des recettes Switch du Guide (v9.98) : sa table face aux recettes, ses résultats, ses mots
+node tools/buy-list.test.mjs       la liste d'achat (v9.99) : chaque café sur au moins une recette, aucun à éviter, le top 10
 node tools/gestures.test.mjs tirer pour synchroniser et dictée (v9.22) : caoutchouc, seuil, issues, texte dicté (pur), câblage
 node tools/moments.test.mjs  vapeur, séries et paliers (v9.23) : règles pures, ce qu'un enregistrement fête, crochets et page
 node tools/feel.test.mjs     l'accent du café et les petits ressorts (v9.24) : café, torréfaction, jetons et leurs contrastes, inclinaison, page

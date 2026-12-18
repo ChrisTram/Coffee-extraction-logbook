@@ -3577,3 +3577,33 @@ autre clé, l'expiration à 30 jours, la redirection ouverte, le logout et la
 fermeture par défaut quand les secrets manquent. À relancer à CHAQUE
 modification de `worker/index.js`.
 
+
+### v9.99 : les cafés à acheter dans chaque recette
+
+Chris : « que tous les cafés qu'on avait dans nos recommandations d'achat
+apparaissent dans chaque recette, une liste à déplier reliée à notre guide
+d'achat ». La recherche du 6 décembre vivait dans RECHERCHES-CAFES.md, hors de
+l'app ; le Guide montrait encore les choix d'août (Soul Anaerobic disparu,
+Bosgaurus qui ne vend plus en ligne).
+
+UNE SEULE SOURCE, EN DONNÉES. js/buy-list.js reprend chaque café de la
+recherche (grand tableau, top 10, piste acidité, fiches Đồng Phê et
+Stupiducks, assemblages et lavés des boutiques) avec ses recettes conseillées.
+Le Guide le dessine deux fois : par recette, et en entier par type. Rien
+n'est écrit deux fois à la main.
+
+CONSEILLÉ OU QUI LUI VA. La recherche ne nomme que trois recettes (4:6, One
+and Done, Brikka). Un café est aussi conseillé pour une recette quand le
+tableau « Quel café, quelle recette » la donne pour son profil (procédé,
+torréfaction) : c'est la règle que l'app applique déjà aux cafés du carnet.
+Le reste passe par la carte des recettes (RECIPE_MAP) : torréfaction dans sa
+plage, procédé dans sa liste. Ces cafés-là sont repliés, la liste conseillée
+étant déjà longue. Un café sans torréfaction connue ne se devine pas : seules
+ses recettes conseillées le montrent.
+
+LES « À ÉVITER » NE VONT SUR AUCUNE RECETTE. Ils restent dans la liste
+d'achat, barrés, pour qu'on sache pourquoi on ne les prend pas.
+
+AU CARNET. Un café déjà bu ou commandé est relié à sa fiche du carnet par un
+bout de son nom : la pastille dit les grammes qui restent, comme partout
+ailleurs.

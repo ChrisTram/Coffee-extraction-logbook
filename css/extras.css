@@ -352,3 +352,65 @@
   .share-modal[open] .share-card, .share-card.is-waiting .share-logo { animation: none; }
   .wl-progress-fill, .wl-viewport, .wl-steps, .wl-step, .wl-option, .wl-brewer, .wl-chip, .share-card { transition: none; }
 }
+
+/* ---------- The buying list (v9.99): on each recipe card, and whole in « Boutiques et achats » ---------- */
+.recipe-buy { margin: 0 0 12px; border: 1px solid var(--lines); border-radius: var(--radius-small); background: var(--panel-2, transparent); }
+.recipe-buy > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 14px; min-height: 40px; }
+.recipe-buy > summary::-webkit-details-marker, .buy-more > summary::-webkit-details-marker, .buy-kind > summary::-webkit-details-marker { display: none; }
+.recipe-buy > summary::before, .buy-more > summary::before, .buy-kind > summary::before { content: "▸"; color: var(--accent); transition: transform var(--transition); display: inline-block; }
+.recipe-buy[open] > summary::before, .buy-more[open] > summary::before, .buy-kind[open] > summary::before { transform: rotate(90deg); }
+.rbuy-title { font-weight: 700; color: var(--ink); font-size: 0.9rem; }
+.rbuy-count { font-size: 0.78rem; color: var(--muted); }
+.recipe-buy > .buy-rows, .recipe-buy > .buy-none, .recipe-buy > .buy-more, .recipe-buy > .buy-all { margin-left: 14px; margin-right: 14px; }
+.recipe-buy > .buy-all { margin-bottom: 12px; }
+.buy-none { font-size: 0.82rem; color: var(--muted); }
+.buy-rows { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 0; }
+.buy-row { padding: 10px 0; border-top: 1px solid var(--lines-soft); }
+.buy-row:first-child { border-top: 0; }
+.buy-row.v-risky .buy-head > :first-child { color: var(--text); }
+.buy-row.v-avoid { opacity: 0.62; }
+.buy-head { font-family: var(--sans); letter-spacing: normal; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 3px; font-size: 0.9rem; font-weight: 400; }
+.buy-name { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--lines); text-underline-offset: 3px; min-height: 32px; }
+.buy-name:hover { color: var(--accent-strong); }
+.buy-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.buy-title { font-weight: 700; color: var(--ink); }
+.buy-roaster { color: var(--muted); font-size: 0.82rem; }
+.buy-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: var(--radius-dot); border: 1px solid var(--lines); color: var(--muted); white-space: nowrap; }
+.buy-badge.own { background: var(--accent-bg); border-color: transparent; color: var(--accent-strong); }
+.buy-badge.top { border-color: var(--accent); color: var(--accent-strong); }
+.buy-badge.pick { color: var(--ink); }
+.buy-badge.risky { border-style: dashed; }
+.buy-badge.avoid { text-decoration: line-through; }
+.buy-facts { margin: 0 0 4px; font-size: 0.8rem; color: var(--text); }
+.buy-notes { color: var(--muted); }
+.buy-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 4px; font-size: 0.8rem; }
+.buy-price { color: var(--ink); font-weight: 700; }
+.buy-where a { color: var(--accent-strong); text-decoration: none; }
+.buy-where a:hover { text-decoration: underline; }
+.buy-beans { color: var(--muted); }
+.buy-beans.beans-yes { color: var(--text); }
+.buy-beans.beans-no, .buy-beans.beans-ask { color: var(--accent); }
+.buy-why { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.buy-recipes { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.buy-recipes b { color: var(--text); font-weight: 600; }
+.buy-more { margin: 0 0 10px; }
+.buy-more > summary { list-style: none; cursor: pointer; font-size: 0.82rem; color: var(--text); display: flex; gap: 8px; align-items: baseline; min-height: 36px; padding: 6px 0; }
+.buy-list { display: grid; gap: 12px; margin: 0 0 var(--gap-cards); }
+.buy-list > .ref-intro { margin: 0; }
+.buy-top h3 { margin: 0 0 10px; }
+.buy-top-list { margin: 0; padding-left: 1.6em; display: grid; gap: 4px; columns: 2 280px; column-gap: 28px; }
+.buy-top-list li { break-inside: avoid; font-size: 0.88rem; margin: 0 0 6px; }
+.buy-top-list li > * { margin-right: 8px; }
+.buy-top-list small { display: block; color: var(--muted); font-size: 0.76rem; }
+.buy-kind { padding: 0; }
+.buy-kind > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 16px 22px; }
+.buy-kind > summary b { color: var(--ink); font-size: 1rem; }
+.buy-kind-note { color: var(--muted); font-size: 0.82rem; }
+.buy-kind > summary .rbuy-count { margin-left: auto; }
+.buy-kind > .buy-rows { padding: 0 22px 12px; }
+.buy-item { scroll-margin-top: 90px; border-radius: var(--radius-small); transition: box-shadow var(--transition); }
+.buy-item.recipe-revealed { box-shadow: 0 0 0 2px var(--accent); }
+@media (max-width: 640px) {
+  .buy-kind > summary { padding: 14px 16px; }
+  .buy-kind > .buy-rows { padding: 0 16px 10px; }
+}
