@@ -72,7 +72,7 @@
 
   function resume(c) {
     const coffee = c.coffee, s = c.bag;
-    const rated = c.cups.filter(e => e.score_10 !== "" && !isFailed(e));
+    const rated = c.cups.filter(e => e.score_10 !== "" && !isFailed(e) && !TOOLS.isBlend(e));
     const avg = rated.length ? average(rated.map(e => Number(e.score_10))) : null;
     const best = rated.slice().sort((a, b) => Number(b.score_10) - Number(a.score_10))[0] || null;
     const current = s && coffee ? DATA.currentBag(coffee.id) : null;

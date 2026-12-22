@@ -73,7 +73,9 @@
       }
     } else if (unit === "week") {
       const monday = new Date(today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-      for (let i = 12; i >= 0; i--) {
+      // From the Monday of the period's first day: thirteen weeks dropped up to five of its days.
+      const back = Math.ceil(Math.round((monday - periodStart("90", today)) / 86400000) / 7);
+      for (let i = back; i >= 0; i--) {
         const a = new Date(monday); a.setDate(a.getDate() - i * 7);
         const b = new Date(a); b.setDate(b.getDate() + 6);
         buckets.push({ from: localDateKey(a), to: localDateKey(b), date: a });
@@ -190,7 +192,7 @@
       span: span,
       mean: rated.length ? average(rated.map(e => Number(e.score_10))) : null,
       rated: rated.length,
-      consistency: rated.length >= 2 ? TUNING.gapAtSameCoffee(analyzable) || 0 : null,
+      consistency: rated.length >= 2 ? TUNING.gapAtSameCoffee(analyzable) : null,
       caffeine: exts.reduce((s, e) => s + UI.caffeineOf(e), 0) / span,
       grams: exts.reduce((s, e) => s + (Number(e.dose_g) || 0), 0),
       coffees: new Set(exts.map(e => e.coffee_id).filter(Boolean)).size,
@@ -641,14 +643,6 @@
     requestAnimationFrame(() => placePeriodMark(true));
   }
 
-  // From the home's week line: the page opens on this period.
-  function showAnalyticsPeriod(p) {
-    if (!PERIODS.includes(String(p))) return;
-    state.built = true;
-    state.period = String(p);
-    try { localStorage.setItem(PERIOD_KEY, state.period); } catch (e) { /* this visit */ }
-  }
-
   // ---------- Wiring ----------
 
   function wireAnalytics() {
@@ -742,7 +736,7 @@
 
   Object.assign(UI, {
     periodStart, inPeriod, timeBars, strips, stripDots, tasteCounts, keyFigures, packTiles,
-    renderAnalytics, wireAnalytics, showAnalyticsPeriod, setAnalyticsPeriod: setPeriod, toggleTile,
+    renderAnalytics, wireAnalytics, toggleTile,
     renderTiles, flipTiles, analyticsPeriod,
   });
 })();

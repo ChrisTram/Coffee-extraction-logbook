@@ -194,12 +194,13 @@
   /* Writes values into the form's fields, as typing would (each emits
      « input »: the live line, the card, the draft and the timer follow), and
      rolls their text. Returns what they held, for the undo. */
-  function fillForm(values) {
+  function fillForm(values, restoring) {
     const before = {};
     let n = 0;
     [["f-dose", values.dose], ["f-water", values.water], ["f-temp", values.temp]].forEach(([id, v]) => {
       const c = $("#" + id);
-      if (!c || v === "" || v === null || v === undefined) return;
+      // The undo also empties a field that was empty.
+      if (!c || v === null || v === undefined || (v === "" && !restoring)) return;
       const old = c.value;
       before[id.slice(2)] = old;
       if (String(old) === String(v)) return;
@@ -221,7 +222,7 @@
     const v = sourceValues(r);
     if (!v) return;
     const before = fillForm(v);
-    toastAction(I18N.t("rs_tried"), I18N.t("rs_undo"), () => fillForm(before));
+    toastAction(I18N.t("rs_tried"), I18N.t("rs_undo"), () => fillForm(before, true));
   }
 
   /* The source's figures become the recipe's defaults. The steps follow the
@@ -252,7 +253,7 @@
     refreshAll();
     toastAction(I18N.t("rs_kept", { r: I18N.tr(r.name) }), I18N.t("rs_undo"), async () => {
       await DATA.editRecipe(r.id, before);
-      fillForm(formBefore);
+      fillForm(formBefore, true);
       refreshAll();
       toast(I18N.t("rs_restored"));
     });

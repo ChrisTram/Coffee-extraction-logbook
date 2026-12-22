@@ -80,6 +80,8 @@ const P = load("js/ui-panel-edit.js", stubUI()).panelEditMath;
 /* ---------- Writing them back ---------- */
 {
   check("a time shows as m:ss", P.formatField("time", 258) === "4:18" && P.formatField("time", 60) === "1:00");
+  // v10.01: 119.6 s showed as « 1:60 ».
+  check("a time is rounded before it is cut into minutes", P.formatField("time", 119.6) === "2:00", P.formatField("time", 119.6));
   check("a decimal shows with the French comma", P.formatField("dose", 14.5, "fr-FR") === "14,5" && P.formatField("water", "225", "fr-FR") === "225");
   check("in English it shows with a point, never a thousands separator", P.formatField("dose", 14.5, "en-US") === "14.5" && P.formatField("water", 1000, "en-US") === "1000");
   check("an empty value shows empty, the dial as is", P.formatField("dose", "") === "" && P.formatField("grind", "1.4.3") === "1.4.3");

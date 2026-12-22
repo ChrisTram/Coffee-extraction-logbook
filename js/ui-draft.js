@@ -65,6 +65,10 @@
            only the time it was opened (often right after the previous cup was
            saved): restored as if chosen, it put that old time on the next cup. */
         dateTouched: !!entry.dateTouched,
+        // v10.01: what was set by hand, and whether anything was: the rest filled itself.
+        touched: !!entry.touched, grindTouched: !!entry.grindTouched, grindTarget: entry.grindTarget || "",
+        cupTouched: !!entry.cupTouched, milkTouched: !!entry.milkTouched, waterTouched: !!entry.waterTouched,
+        variantTouched: !!entry.variantTouched,
         values,
       }));
     } catch (e) { /* storage full or refused, never mind */ }
@@ -85,10 +89,12 @@
      every opening, which would be absurd. */
   function isDraftUseful(b) {
     const v = b.values || {};
-    // The coffee alone says nothing: a blank form always has one (v9.34).
-    return Boolean((v["f-comment"] || "").trim() ||
+    /* The coffee alone says nothing: a blank form always has one (v9.34), and
+       its water, prefilled by every recipe, no more (v10.01): what counts is
+       that Chris touched the form. */
+    return Boolean(b.touched || (v["f-comment"] || "").trim() ||
       b.diagnostics.length || b.descriptors.length || b.ratingEmpty === false ||
-      v["f-total-time"] || v["f-volume"] || v["f-water"]);
+      v["f-total-time"] || v["f-flow-time"] || v["f-volume"] || v["f-failed"]);
   }
 
   function restoreDraft() {
@@ -138,17 +144,26 @@
     // The draft's 4:6 options are Chris's, not an advice to recompute (v9.53).
     if ($("#f-variant") && $("#f-variant").value && UI.setVariant) {
       UI.setVariant($("#f-variant").value, true);
-      entry.variantTouched = true;
+      entry.variantTouched = b.variantTouched !== false;
     }
     // The draft's water is Chris's pick, not a default to follow (v9.63).
     if (typeof b.values["f-water-name"] === "string" && UI.fillWaterSelect) {
-      entry.waterTouched = true;
-      UI.fillWaterSelect(b.values["f-water-name"]);
+      entry.waterTouched = b.waterTouched !== false;
+      if (entry.waterTouched) UI.fillWaterSelect(b.values["f-water-name"]);
     }
     // The blend's field opens on what the draft put back in it (v9.56).
     if (UI.restoreBlend) UI.restoreBlend();
     // Without prefillFromRecipe: it would overwrite the draft's dose and water.
     if (!$("#f-recipe").value) UI.fillRecipeSelect();
+    // Set by hand before the page was unloaded, so still set by hand: a recipe change must not replace it.
+    entry.touched = true;
+    entry.grindTouched = !!b.grindTouched;
+    entry.grindTarget = b.grindTarget || "";
+    entry.cupTouched = !!b.cupTouched;
+    entry.milkTouched = !!b.milkTouched;
+    // The fields that show with the recipe: a hidden milk was saved as none.
+    $("#field-milk").hidden = !(UI.findRecipe($("#f-recipe").value) || {}).milk;
+    $("#row-agitation").hidden = !$("#f-agitation-yes").checked;
 
     entry.diagnostics = new Set(b.diagnostics || []);
     entry.descriptors = new Set(b.descriptors || []);

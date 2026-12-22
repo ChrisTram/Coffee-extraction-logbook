@@ -177,12 +177,13 @@
     if (step === "empty") {
       const bag = DATA.currentBag(id);
       const cups = BAGS.bagCups(DATA.state.extractions, id, bag ? bag.id : "", DATA.bagAtDate);
-      const last = BAGS.resumeCup(DATA.state.extractions, id);
+      // The last cup that took from it, a blend or a failed one too (v10.01).
+      const last = DATA.state.extractions.filter(e => TOOLS.drawsFrom(e, id)).map(e => String(e.date_time)).sort().pop();
       const stats = cups.n ? I18N.t(cups.average === null ? "be_stats_n" : "be_stats", { n: cups.n, s: cups.n > 1 ? "s" : "", m: cups.average === null ? "" : fmtDecimal(cups.average, 1) }) : "";
       if (archived) say = spent ? I18N.t("be_archived_spent") : I18N.t("be_archived_left", { g: g ? fmtDecimal(g.grams, 0) : "?" });
       else if (g && g.remaining < 0) say = I18N.t("be_to_count");
       else if (g && g.grams > 0.5) say = I18N.t("be_crumbs", { g: fmtDecimal(g.grams, 0) });
-      else say = last ? I18N.t("be_empty_since", { d: dayWords(last.date_time) }) : I18N.t("be_empty");
+      else say = last ? I18N.t("be_empty_since", { d: dayWords(last) }) : I18N.t("be_empty");
       if (stats && !archived) say += " " + stats;
       // The home corner has one line's worth of room.
       if (layout === "corner" && !archived) say = g && g.grams >= 1 ? I18N.t("be_corner_crumbs", { g: fmtDecimal(g.grams, 0) }) : I18N.t("be_corner_spent");
@@ -360,7 +361,7 @@
            be taken from the new one opened today. Then the bag is also marked
            full at this minute (the manual count of v8.96, same columns), and
            only the cups after it come off. */
-        const sameDay = DATA.state.extractions.some(e => e.coffee_id === id && String(e.date_time).slice(0, 10) === today);
+        const sameDay = DATA.state.extractions.some(e => TOOLS.drawsFrom(e, id) && String(e.date_time).slice(0, 10) === today);
         /* v9.93: the grams the old bag still holds go into the jar with the
            new one (Chris pours the last 4 g into the next bag of the same
            coffee): the new bag starts at its size plus them. */

@@ -48,6 +48,8 @@
     const inst = fields.get(prefix);
     if (!inst) return;
     const now = UI.readDuration(prefix);
+    // Nothing to take from an empty time: it became 0:00, saved as a time.
+    if (typeof now !== "number" && d < 0) return;
     setSeconds(inst, (typeof now === "number" ? now : 0) + d);
   }
 

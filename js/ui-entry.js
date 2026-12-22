@@ -125,7 +125,13 @@
     const list = UI.byFamily(recipesForMethod(entry.method));
     sel.innerHTML = list.map(r => '<option value="' + titleAttr(r.name) + '">' +
       titleAttr(UI.familyMembers(r, true).length ? UI.familyName(r) : r.name) + "</option>").join("");
-    if (list.some(r => r.name === value)) sel.value = value;
+    /* The cup being edited keeps ITS recipe (v10.01), deactivated or deleted
+       since, or none at all: without its line in the menu, saving a corrected
+       comment gave the cup another recipe. */
+    const own = entry.editId ? DATA.state.extractions.find(e => e.id === entry.editId) : null;
+    const extra = own && own.method === entry.method && !list.some(r => r.name === own.recipe) ? String(own.recipe || "") : null;
+    if (extra !== null) sel.insertAdjacentHTML("beforeend", '<option value="' + titleAttr(extra) + '">' + titleAttr(extra || "·") + "</option>");
+    if (list.some(r => r.name === value) || (extra !== null && value === extra)) sel.value = value;
     else {
       /* Fall back to the FIRST recipe when none is marked as default, which is
          the case for every Brikka one. The browser already selects the first
@@ -247,11 +253,13 @@
     updateWarnings();
   }
 
+  // The steps are read in the language shown: « Remuer 3 fois », "Stir 3 times" (not "a quick stir with a spoon").
+  const STIRS = /remuer|\bstir \d/i;
   // Does the recipe ask for stirring? Checks agitation by default.
   function updateAgitationFromRecipe() {
     const r = findRecipe($("#f-recipe").value);
     if (!r || r.method !== "Switch") return;
-    const stirs = UI.stepsFor(r).some(e => /remuer/i.test(e.text));
+    const stirs = UI.stepsFor(r).some(e => STIRS.test(e.text));
     $("#f-agitation-yes").checked = stirs;
     $("#row-agitation").hidden = !stirs;
     if (stirs && !$("#f-agitation").value) $("#f-agitation").value = 1;
@@ -303,59 +311,11 @@
        and all the less the more you froth it. */
     const flat = Math.round(milk / SWELL_FLAT);
     const cappu = Math.round(milk / SWELL_CAPPU);
-    $("#f-milk").value = flat;
+    // A milk typed by hand, or saved with the cup, is a measure: never replaced (v10.01).
+    if (entry.editId ? $("#f-milk").value === "" : !entry.milkTouched) $("#f-milk").value = flat;
     $("#milk-hint").textContent =
       I18N.t("milk_two", { e: milk, l: flat, c: cappu, t: cup.capacity_ml, v: coffeeVol }) +
       (declared ? " " + I18N.t("milk_declared") : "");
-  }
-
-  // Cups: dropdown list, capacity warning, mini editor.
-  function fillCupSelect() {
-    const sel = $("#f-cup");
-    const v = sel.value;
-    sel.innerHTML = '<option value=""></option>' + DATA.state.cups.map(t =>
-      '<option value="' + titleAttr(t.name) + '">' + titleAttr(t.name) + " · " + t.capacity_ml + " ml</option>").join("");
-    if (v && DATA.state.cups.some(t => t.name === v)) sel.value = v;
-  }
-
-  /* The water menu (v9.63): the known waters, any name already on a cup, and
-     « non précisée ». A blank form follows the water of the latest cup until
-     Chris picks one; `keep` sets the value (an edited cup's own). */
-  function fillWaterSelect(keep) {
-    const sel = $("#f-water-name");
-    if (!sel) return;
-    const follow = typeof keep !== "string" && !entry.waterTouched && !entry.editId;
-    const v = typeof keep === "string" ? keep : follow ? TOOLS.lastWater(DATA.state.extractions) : sel.value;
-    const names = TOOLS.waterChoices(DATA.state.extractions, v);
-    const sig = names.join("|") + "|" + I18N.locale();
-    if (sel.dataset.sig !== sig) {
-      sel.dataset.sig = sig;
-      sel.innerHTML = '<option value="">' + titleAttr(I18N.t("water_none")) + "</option>" +
-        names.map(n => '<option value="' + titleAttr(n) + '">' + titleAttr(n) + "</option>").join("");
-    }
-    sel.value = v || "";
-  }
-
-  /* The cup overflow warning was REMOVED. It compared the expected volume to the
-     capacity and cried overflow, assuming everything is served at once. But
-     you can perfectly well pour in two goes, which makes the warning wrong in
-     a perfectly normal use. A warning that is wrong mostly teaches you to
-     ignore warnings.
-     Cup capacity remains useful: it is used to compute the milk. */
-
-
-  function renderCupEditor() {
-    $("#cups-list").innerHTML = DATA.state.cups.map(t =>
-      '<div class="cup-row"><span>' + t.name + " · " + t.capacity_ml + ' ml</span>' +
-      '<button type="button" class="btn-row danger" data-cup-delete="' + t.id + '" title="' + I18N.t("btn_delete") + '">' + icon("croix") + "</button></div>"
-    ).join("");
-    $$("[data-cup-delete]").forEach(b => b.addEventListener("click", async () => {
-      // Q5 (v9.20): the cup of the list goes to the grounds bin.
-      UI.discardScene(b.closest(".cup-row"));
-      await DATA.deleteCup(b.dataset.cupDelete);
-      renderCupEditor();
-      fillCupSelect();
-    }));
   }
 
   /* A recipe whose grind is ON PURPOSE outside its machine's range (the Neo
@@ -399,6 +359,9 @@
   function onCoffeeChoice() {
     const coffee = DATA.state.coffees.find(c => c.id === $("#f-coffee").value);
     if (!coffee) { updateWarnings(); return; }
+    /* A saved cup whose coffee is corrected keeps its settings (v10.01): it was
+       brewed that way, whatever this coffee recommends. */
+    if (entry.editId) { updateWarnings(); updateLive(); return; }
     // A coffee made on the other machine switches it: the fields roll as for a tap on the machine (Q12).
     const before = UI.methodSnapshot();
     // Preselects the recommended machine and recipe, everything stays editable.
@@ -694,8 +657,18 @@
      phone where the page stays open, it therefore showed the time of the
      previous cup. */
   function refreshEntryDate() {
+    refreshEntryGrind();
     if (entry.dateTouched) return;
     $("#f-date").value = localNow();
+  }
+  /* The grinder stands where the newest cup left it (v9.82), including a cup
+     that came by the quick entry or the sync after the form was filled (v10.01). */
+  function refreshEntryGrind() {
+    if (entry.editId || entry.grindTouched || currentCoffeeGround()) return;
+    const now = UI.grinderNow().dial;
+    if ($("#f-grind").value === now) return;
+    $("#f-grind").value = now;
+    updateLive();
   }
 
   // The date comes from Chris as soon as he touches it, no longer from a default.
@@ -788,9 +761,14 @@
   }
 
   function resetEntry(keepCoffee) {
+    const edited = entry.editId;
     entry.editId = null;
+    // The lines the edited cup had added to its menus leave with it.
+    if (edited) { fillRecipeSelect(); UI.fillCupSelect(); }
     entry.dateTouched = false;
     entry.cupTouched = false;
+    entry.milkTouched = false;
+    entry.touched = false;
     // A blank form takes the advised 4:6 options again (updateVariantField).
     entry.variantTouched = false;
     entry.variantFor = null;
@@ -831,6 +809,7 @@
     $("#f-water-added").hidden = true;
     $("#f-water-added").value = "";
     $("#f-milk").value = "";
+    $("#f-agitation").value = 1;
     updateAgitationFromRecipe();
     updateMilk();
     $$("#f-diagnostic .pill").forEach(x => setPressed(x, false));
@@ -849,12 +828,21 @@
     if (cup) $("#f-cup").value = cup;
     // And the water of the latest cup (v9.63).
     entry.waterTouched = false;
-    fillWaterSelect();
+    UI.fillWaterSelect();
     entry.grindTouched = false;
     prefillFromRecipe($("#f-recipe").value);
   }
 
+  /* An edit is over, saved or given up: the cup that was being typed before it
+     comes back (v10.01). Its draft was written when the edit opened. */
+  function endEdit() {
+    resetEntry();
+    UI.restoreDraft();
+  }
+
   function loadExtractionIntoEntry(ext, isDuplicate) {
+    // A new cup being typed waits for the end of the edit; an untouched form leaves nothing to bring back.
+    if (!isDuplicate && !entry.editId) { if (UI.draftInForm() || entry.touched) UI.saveDraft(); else UI.clearDraft(); }
     // What the dial showed before a prefill: it turns from there (v9.18).
     const grindBefore = $("#f-grind").value;
     fillCoffeeSelect(ext.coffee_id);
@@ -869,7 +857,9 @@
     entry.variantTouched = true;
     chooseMethod(ext.method || "Brikka", true);
     fillRecipeSelect();
-    if (ext.recipe) $("#f-recipe").value = ext.recipe;
+    if (ext.recipe || !isDuplicate) $("#f-recipe").value = ext.recipe || "";
+    // A copy of a cup whose recipe is no longer offered falls back on the first one.
+    if (isDuplicate && !$("#f-recipe").value) fillRecipeSelect();
     if ((findRecipe(ext.recipe) || {}).has_variants) UI.setVariant(ext.recipe_variant || TETSU.DEFAULT, true);
     $("#f-dose").value = ext.dose_g;
     $("#f-water").value = ext.water_g;
@@ -894,10 +884,11 @@
     $("#f-agitation-yes").checked = ext.stir_count !== "" && ext.stir_count !== undefined;
     $("#row-agitation").hidden = !$("#f-agitation-yes").checked;
     $("#f-agitation").value = ext.stir_count !== undefined && ext.stir_count !== "" ? ext.stir_count : 1;
+    if (!isDuplicate) UI.keepCupOption(ext.cup);
     $("#f-cup").value = isDuplicate ? (UI.defaultCup(ext.method || "Brikka") || ext.cup || "") : (ext.cup || "");
     // A saved cup keeps its own water; a copy is brewed today, with the water of the latest cup.
     entry.waterTouched = true;
-    fillWaterSelect(isDuplicate ? (TOOLS.lastWater(DATA.state.extractions) || ext.water_name || "") : (ext.water_name || ""));
+    UI.fillWaterSelect(isDuplicate ? (TOOLS.lastWater(DATA.state.extractions) || ext.water_name || "") : (ext.water_name || ""));
     $("#f-milk").value = ext.milk_ml !== undefined ? ext.milk_ml : "";
     $("#field-milk").hidden = !(findRecipe(ext.recipe) || {}).milk;
     writeDuration("f-total", ext.total_time_s);
@@ -907,10 +898,10 @@
     updateRatingDisplay();
     $("#f-comment").value = ext.comment;
     entry.diagnostics = new Set((ext.diagnostic || "").split("|").filter(Boolean));
-    $$("#f-diagnostic .pill").forEach(x => x.classList.toggle("on", entry.diagnostics.has(x.dataset.diag)));
+    $$("#f-diagnostic .pill").forEach(x => setPressed(x, entry.diagnostics.has(x.dataset.diag)));
     updateDiagnosticCorrection();
     entry.descriptors = new Set((ext.descriptors || "").split("|").filter(Boolean));
-    $$("#f-descriptors .tag").forEach(x => x.classList.toggle("on", entry.descriptors.has(x.dataset.tag)));
+    $$("#f-descriptors .tag").forEach(x => setPressed(x, entry.descriptors.has(x.dataset.tag)));
     /* A family that has just received a checked taste must reappear. */
     UI.updateVisibleFamilies();
     $("#entry-title").textContent = isDuplicate ? I18N.t("entry_duplicated") : I18N.t("entry_edit");
@@ -959,6 +950,12 @@
   async function saveEntry(ev) {
     ev.preventDefault();
     if (!$("#f-dose").value) { toast(I18N.t("toast_dose")); return; }
+    /* The form is novalidate (v10.01): the browser also refused a value between
+       two steps, so a cup at 92,5 °C set in the side panel could not be edited
+       here. The bounds are still said, in its own words. */
+    const outside = ["f-dose", "f-water", "f-temp", "f-volume", "f-milk", "f-power"].map(id => $("#" + id))
+      .find(f => f && f.validity && (f.validity.rangeUnderflow || f.validity.rangeOverflow || f.validity.badInput) && !(f.closest && f.closest("[hidden]")));
+    if (outside) { outside.reportValidity(); return; }
     const blend = UI.readBlend();
     if (blend && blend.error) { toast(I18N.t(blend.error)); return; }
     // A time that cannot be read is said, never saved as « no time » (v9.59).
@@ -1005,10 +1002,10 @@
       blend2_g: blend && blend.parts[1] ? blend.parts[1].g : "",
     };
     if (entry.editId) {
-      await DATA.editExtraction(entry.editId, ext);
-      UI.clearDraft();
-      toast(I18N.t("toast_updated"));
-      resetEntry();
+      // Deleted meanwhile, here or on another device: nothing was saved, and it says so.
+      const done = await DATA.editExtraction(entry.editId, ext);
+      toast(I18N.t(done ? "toast_updated" : "toast_edit_gone"));
+      endEdit();
       activateScreen("history");
     } else {
       const saved = await DATA.addExtraction(ext);
@@ -1076,6 +1073,7 @@
     $("#f-water").addEventListener("input", () => UI.updateStopwatchSteps(false));
     // The extracted volume drives the milk prefill, it must refresh it.
     $("#f-volume").addEventListener("input", updateMilk);
+    $("#f-milk").addEventListener("input", () => { entry.milkTouched = true; });
     $("#f-preheat").addEventListener("change", onPreheat);
     wireRating($("#f-rating"), updateRatingDisplay);
     $("#f-rating-clear").addEventListener("click", () => {
@@ -1112,17 +1110,19 @@
       try { localStorage.setItem("beeps", $("#chrono-beep").checked ? "1" : "0"); } catch (e) { /* never mind */ }
     });
     $("#form-entry").addEventListener("submit", oneAtATime(saveEntry));
-    $("#form-entry").addEventListener("input", UI.scheduleDraft);
-    $("#form-entry").addEventListener("change", UI.scheduleDraft);
+    // What Chris did in the form, against what filled itself: only that makes a draft (v10.01).
+    ["input", "change"].forEach(type => $("#form-entry").addEventListener(type, () => { entry.touched = true; UI.scheduleDraft(); }));
     // visibilitychange is the last reliable event before a mobile browser
     // unloads the page: write right away, without waiting for the debounce.
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") UI.saveDraft();
+      if (document.visibilityState === "hidden") { UI.saveDraft(); return; }
+      // A phone reopened on the untouched form the next day: the hour is now.
+      if (UI.nav.screenName === "entry" && !entry.editId && !entry.touched && !UI.draftInForm()) refreshEntryDate();
     });
     // Q5 (v9.20): the edit given up goes to the grounds bin, as a sheet with its name.
     $("#btn-cancel-editing").addEventListener("click", () => {
       UI.discardScene($("#form-entry"), { label: I18N.t("scene_edit_dropped") });
-      resetEntry();
+      endEdit();
       activateScreen("history");
     });
     // « Mes cafés » is a page since v9.18.
@@ -1143,40 +1143,19 @@
       if ($("#f-agitation-yes").checked && !$("#f-agitation").value) $("#f-agitation").value = 1;
     });
     $("#f-milk").addEventListener("input", updateLive);
-    // Picked by hand: the brewer no longer decides for this entry.
-    $("#f-cup").addEventListener("change", () => { entry.cupTouched = true; updateMilk(); updateLive(); });
-    $("#f-water-name").addEventListener("change", () => { entry.waterTouched = true; UI.scheduleDraft(); });
-    $("#btn-cups").addEventListener("click", () => {
-      const editor = $("#cups-editor");
-      editor.hidden = !editor.hidden;
-      if (!editor.hidden) renderCupEditor();
-    });
-    $("#cup-add").addEventListener("click", async () => {
-      const name = $("#cup-name").value.trim();
-      const ml = parseFloat($("#cup-ml").value);
-      if (!name || !(ml > 0)) { toast(I18N.t("toast_cup_invalid")); return; }
-      await DATA.addCup(name, ml);
-      $("#cup-name").value = "";
-      $("#cup-ml").value = "";
-      renderCupEditor();
-      fillCupSelect();
-      $("#f-cup").value = name;
-      entry.cupTouched = true;
-      updateMilk();
-      updateLive();
-    });
+    UI.wireCupMenus();
   }
 
   // Made available to the other screens.
   Object.assign(UI, {
-    wantedDial,
+    wantedDial, STIRS, endEdit,
     wireSliders, wireEntry, currentCoffeeGround,
     selectableCoffees, loadExtractionIntoEntry, chooseMethod, UNEVEN_DIAG, UNDER_EXTRACTED_DIAGS, OVER_EXTRACTED_DIAGS, writeDuration, saveEntry,
     readDuration, updateRatingDisplay, redoLast, redoCup, updateBagAge, updateAgitationFromRecipe,
     updateWarnings, updatePreheatField, updateDiagnosticCorrection,
     updateSliders, updateMilk, updateLive, markDateTouched,
-    entryRating, prefillFromRecipe, refreshEntryDate, resetEntry,
-    fillCoffeeSelect, refreshCoffeeSelect, coffeeOptions, fillRecipeSelect, fillCupSelect, fillWaterSelect, renderCupEditor,
+    entryRating, prefillFromRecipe, refreshEntryDate, refreshEntryGrind, resetEntry,
+    fillCoffeeSelect, refreshCoffeeSelect, coffeeOptions, fillRecipeSelect,
     entry, onCoffeeChoice, onPreheat, estimatedVolume,
   });
 })();

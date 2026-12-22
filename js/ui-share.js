@@ -264,7 +264,7 @@
     const list = [
       { label: I18N.t("share_tile_dose"), value: has(ext.dose_g) ? ext.dose_g + (has(ext.water_g) ? " → " + ext.water_g : "") + " g" : "" },
       water,
-      { label: I18N.t("share_tile_grind"), value: ext.grind_dial || I18N.t("bag_default") },
+      { label: I18N.t("share_tile_grind"), value: ext.grind_dial || (DATA.calcs(ext).ground ? I18N.t("bag_default") : "") },
       { label: I18N.t("share_tile_time"), value: has(ext.total_time_s) ? fmtDuration(Number(ext.total_time_s)) : "" },
     ].filter(t => t.value);
     y = tiles(ctx, list, y);
@@ -444,7 +444,9 @@
   function shareCup(ext) {
     if (!ext) return;
     const coffee = DATA.state.coffees.find(c => c.id === ext.coffee_id);
-    const name = coffee ? coffee.name : "";
+    // A blend is shared under all its coffees (v10.01).
+    const name = [coffee].concat(TOOLS.blendParts(ext).map(p => DATA.state.coffees.find(c => c.id === p.id)))
+      .filter(Boolean).map(c => c.name).join(" + ");
     const recipe = ext.recipe ? findRecipe(ext.recipe) : null;
     openShare({
       heading: I18N.t("share_cup_title"),

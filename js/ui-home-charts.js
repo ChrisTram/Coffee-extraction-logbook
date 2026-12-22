@@ -84,7 +84,8 @@
     const since = localDateKey(from);
     const recent = exts.filter(e => dayOf(e.date_time) >= since);
     const last = {};
-    recent.forEach(e => { if (!last[e.coffee_id] || String(e.date_time) > last[e.coffee_id]) last[e.coffee_id] = String(e.date_time); });
+    // A cup saved without a coffee takes no colour, and no nameless key.
+    recent.forEach(e => { if (!e.coffee_id) return; if (!last[e.coffee_id] || String(e.date_time) > last[e.coffee_id]) last[e.coffee_id] = String(e.date_time); });
     const coffees = Object.keys(last).sort((a, b) => last[b].localeCompare(last[a]) || a.localeCompare(b));
     (open || []).forEach(id => { if (!coffees.includes(id)) coffees.push(id); });
     const count = {};
@@ -386,10 +387,14 @@
     days.forEach((d, i) => d.cups.forEach((e, j) => {
       svg += mark(codes, e, cupX(i, j, d.cups.length, DAYS), rated(e) ? y(Number(e.score_10)) : 0.93, ' style="--i:' + (k++) + '"');
     }));
-    const mean = scores.length ? average(scores) : null;
+    /* A failed cup or a blend shows on the chart, but leaves the average, like
+       the day's point and the coffee's card (v10.01). */
+    const ok = new Set(o.analyzable.map(e => e.id));
+    const counted = cups.filter(e => rated(e) && ok.has(e.id)).map(e => Number(e.score_10));
+    const mean = counted.length ? average(counted) : null;
     const figures = '<span class="hc-figures"><b>' + escapeHtml(I18N.t("home_week_cups", { n: cups.length, s: plural(cups.length) })) + "</b>" +
       (mean !== null ? '<span class="hw-sep" aria-hidden="true">·</span>' + escapeHtml(I18N.t("home_week_avg", { m: fmtRating(mean) })) : "") +
-      (scores.length > 1 ? '<span class="hc-meankey"><i aria-hidden="true"></i>' + escapeHtml(I18N.t("hc_days_mean")) + "</span>" : "") + "</span>";
+      (counted.length > 1 ? '<span class="hc-meankey"><i aria-hidden="true"></i>' + escapeHtml(I18N.t("hc_days_mean")) + "</span>" : "") + "</span>";
     // Under each column its day; the first of a month says the month, the others their weekday.
     const axis = '<div class="hc-xaxis" aria-hidden="true" style="--n:' + DAYS + '">' + days.map(d => '<span class="' + (d.key === todayKey ? "today" : "") +
       (d.date.getDate() === 1 ? " first" : "") + '"><b>' + d.date.getDate() + "</b><small>" +
@@ -668,7 +673,8 @@
     const lanesHtml = lanes ? '<div class="hk-lanes" aria-hidden="true"><span class="hk-lanes-key">' + escapeHtml(I18N.t("hc_win_key")) + "</span>" + lanes +
       '<i class="hk-lanes-now" style="left:' + pc(x(0)) + '"></i></div>' : "";
     const list = '<ul class="hk-list">' + bags.map(b => {
-      const end = b.line.end === null ? null : date(rel(b, b.line.end));
+      // The same day as « Mes cafés » (js/ui-shelf.js), which rounds up.
+      const end = b.line.end === null ? null : new Date(BAGS.finishDay(b.line.left, b.pace.perDay, todayKey) + "T12:00");
       const w = b.win, dm = k => dayMonth(new Date(k + "T12:00"));
       const winText = w ? I18N.t("hc_win_line", { r: dm(w.roast), a: dm(w.from), z: dm(w.to) }) : "";
       return '<li><button type="button" class="hk-bag" data-sheet="' + titleAttr(b.id) + '"><i class="hc-dot c' + codes.colour(b.id) + '" aria-hidden="true"></i>' +

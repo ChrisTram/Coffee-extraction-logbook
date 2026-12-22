@@ -54,8 +54,9 @@
     let state = null;
     for (let k = 0; k <= i; k++) {
       const t = steps[k].text;
-      if (/ferm|closed/i.test(t)) state = "closed";
-      if (/ouvr|open/i.test(t)) state = "open";
+      // « Fermer », « fermée », "close", "CLOSED"; « ouvrir », « OUVERTE », "open".
+      if (/\bferm|\bclos/i.test(t)) state = "closed";
+      if (/\bouv(?:r|ert)|\bopen/i.test(t)) state = "open";
     }
     return state;
   }
@@ -328,5 +329,5 @@
   // The 4:6 options changed while the mode is open: its steps follow.
   function repaintBrew() { if ($("#modal-brew").open) paint(); }
 
-  Object.assign(UI, { wireBrew, pourTarget: targetOf, closeBrew, openBrew, repaintBrew });
+  Object.assign(UI, { valveAt, wireBrew, pourTarget: targetOf, closeBrew, openBrew, repaintBrew });
 })();

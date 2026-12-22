@@ -15,7 +15,7 @@
 }
 
 @media (max-width: 860px) {
-  .messages-vn { grid-template-columns: 1fr; }
+  .messages-vn { grid-template-columns: minmax(0, 1fr); }
   /* Above the bottom bar, which exists at every width below 1024 px. A
      bottom: 16px set here, AFTER the bar's rule, put the button back
      on top of it. And the closed sheet, set 82 px from the bottom, only went down by its
@@ -788,6 +788,8 @@ button.sh-to-count { white-space: nowrap; font: inherit; font-size: 0.78rem; fon
 .h-views button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .h-journal { display: grid; gap: 12px; }
 .h-journal[hidden] { display: none; }
+/* minmax(0, 1fr) down to the cards (v10.01): a long line of figures widened the whole page on a narrow phone. */
+.h-journal, .jn-chapter, .jn-body { grid-template-columns: minmax(0, 1fr); }
 .jn-chapter { border-left: 3px solid var(--lines); padding-left: 12px; display: grid; gap: 10px; }
 .jn-chapter.in-progress { border-left-color: var(--accent); }
 .jn-head {
@@ -815,7 +817,7 @@ button.sh-to-count { white-space: nowrap; font: inherit; font-size: 0.78rem; fon
 .jn-curve circle { fill: var(--accent-strong); }
 .jn-setting { margin: 0; font-size: 0.85rem; color: var(--text); }
 /* The cups of a chapter: the history cards, at every width. */
-.h-cards.jn-cups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.h-cards.jn-cups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
 .jn-all { justify-self: start; }
 
 /* ---------- L5 (v8.94): the Guide, a library ---------- */
@@ -1662,7 +1664,7 @@ tr.row-hist:focus-visible, tr.last-clickable:focus-visible { outline: 2px solid 
 @media (min-width: 1024px) { .kbd-chord { left: calc(50% + var(--rail-large) / 2); } }
 /* P3: the shortcuts help, « ? ». */
 .keys-help { max-width: 880px; }
-.keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px 30px; margin-top: 10px; }
+.keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 20px 30px; margin-top: 10px; }
 .keys-grid h3 { margin: 0 0 6px; font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .keys-list { margin: 0; }
 .keys-list div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--lines-soft); font-size: 0.88rem; }

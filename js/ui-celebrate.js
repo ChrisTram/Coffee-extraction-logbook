@@ -203,9 +203,12 @@
 
   /* The first time this device sees the logbook, everything already reached
      is seen: an old 100th cup must not burst at the next save. */
+  const away = () => (UI.awayPeriods ? UI.awayPeriods() : []);
+  // The demo's cups are not his (v10.01): they used up his own milestones.
+  const isDemo = () => !!(DATA.state && DATA.state.demoActive);
   function noteSeen(exts) {
-    if (readSeen() !== null) return;
-    writeSeen(MILESTONES.compute(exts).map(m => m.id));
+    if (isDemo() || readSeen() !== null) return;
+    writeSeen(MILESTONES.compute(exts, away()).map(m => m.id));
   }
 
   const capital = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -236,8 +239,8 @@
   /* What a save crosses, and the line that says it; null when nothing new.
      Remembers at once everything reached, whatever brought it. */
   function saveMoment(saved) {
-    if (!saved || !saved.id) return null;
-    const r = MILESTONES.forSave(DATA.state.extractions, saved.id, readSeen());
+    if (isDemo() || !saved || !saved.id) return null;
+    const r = MILESTONES.forSave(DATA.state.extractions, saved.id, readSeen(), away());
     writeSeen(r.seen);
     if (!r.celebrate.length) return null;
     const record = typeof DATA.bagRecord === "function" ? !!DATA.bagRecord(saved) : false;
@@ -249,8 +252,8 @@
      (MILESTONES.forEdit); a record on the bag alone says its line, without
      beans. One moment: the caller shows the line where the rating was given. */
   function editMoment(saved, before) {
-    if (!saved || !saved.id) return null;
-    const r = MILESTONES.forEdit(DATA.state.extractions, saved.id, before, readSeen());
+    if (isDemo() || !saved || !saved.id) return null;
+    const r = MILESTONES.forEdit(DATA.state.extractions, saved.id, before, readSeen(), away());
     writeSeen(r.seen);
     const record = typeof DATA.bagRecord === "function" ? !!DATA.bagRecord(saved) : false;
     if (!r.celebrate.length && !record) return null;
@@ -411,7 +414,7 @@
     if (!body) return;
     const exts = DATA.state.extractions || [];
     const s = MILESTONES.streaks(exts, new Date(), UI.awayPeriods());
-    const list = MILESTONES.compute(exts);
+    const list = MILESTONES.compute(exts, UI.awayPeriods());
     const next = MILESTONES.nextCups(exts);
     const year = String(new Date().getFullYear());
     const yearOf = k => String(k).slice(0, 4) !== year;

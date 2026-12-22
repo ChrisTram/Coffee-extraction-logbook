@@ -128,7 +128,7 @@
       keys.map(k => {
         const c = colOf(k);
         const sorted = c.sort && UI.sortState.column === c.sort;
-        return '<th class="tc-' + k + (c.num ? " tc-num" : "") + '"' + (c.sort ? ' data-grid-sort="' + c.sort + '"' : "") +
+        return '<th class="tc-' + k + (c.num ? " tc-num" : "") + '"' + (c.sort ? ' tabindex="0" data-grid-sort="' + c.sort + '"' : "") +
           (sorted ? ' aria-sort="' + (UI.sortState.dir > 0 ? "ascending" : "descending") + '"' : "") + ">" +
           escapeHtml(label(k)) + (sorted ? ' <span class="sort">' + (UI.sortState.dir > 0 ? "▲" : "▼") + "</span>" : "") + "</th>";
       }).join("") + "</tr></thead>";
@@ -248,6 +248,15 @@
         saveColumns(keys);
         UI.renderHistory();
       }
+    });
+    wrap.addEventListener("keydown", ev => {
+      if ((ev.key !== "Enter" && ev.key !== " ") || !ev.target.matches || !ev.target.matches("[data-grid-sort]")) return;
+      ev.preventDefault();
+      const col = ev.target.dataset.gridSort;
+      ev.target.click();
+      // The header was drawn again: the focus goes to the new one.
+      const th = wrap.querySelector('[data-grid-sort="' + col + '"]');
+      if (th) th.focus();
     });
     wrap.addEventListener("click", ev => {
       const th = ev.target.closest("[data-grid-sort]");

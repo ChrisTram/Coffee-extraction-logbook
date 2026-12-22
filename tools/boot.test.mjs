@@ -157,7 +157,7 @@ const PLACEHOLDERS = [
 /* Tooltips and screen reader labels: they are ATTRIBUTES, hence
    invisible to the text walk. Fourteen stayed French in English
    mode, including the one the screen reader announces first of all. */
-const TITLES = [attrField("title", "Gérer mes cafés")];
+const TITLES = [attrField("title", "Gérer les cafés")];
 const ARIAS = [attrField("aria-label", "Navigation principale")];
 const BY_ATTRIBUTE = { "[placeholder]": PLACEHOLDERS, "[title]": TITLES, "[aria-label]": ARIAS };
 
@@ -264,7 +264,7 @@ Chart.defaults = hollow();
 const SCRIPTS = ["js/legacy-names.js", "js/tools.js", "js/i18n.en.js", "js/i18n.fr.js", "js/i18n.fr2.js", "js/i18n.js", "js/grind.js", "js/recipes.js", "js/buy-list.js", "js/demo-data.js",
   "js/sync.js", "js/data-csv.js", "js/data-schema.js", "js/data-store.js", "js/data-calcs.js",
   "js/data-migrations.js", "js/data.js", "js/tuning.js", "js/bags.js", "js/charts.js",
-  "js/ui-core.js", "js/ui-accent.js", "js/ui-feel.js", "js/ui-morph.js", "js/ui-sync-bean.js", "js/ui-nav.js", "js/ui-scrub.js", "js/ui-pull.js", "js/ui-findings.js", "js/ui-last-cup.js", "js/ui-dashboard.js", "js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-time-field.js", "js/ui-cup.js", "js/ui-dial.js", "js/ui-rating-dial.js", "js/ui-dictate.js", "js/ui-entry.js", "js/ui-blend.js", "js/ui-entry-aside.js", "js/ui-recipe-source.js", "js/ui-pills.js", "js/ui-chrono.js", "js/ui-draft.js", "js/ui-quick.js", "js/ui-history.js", "js/ui-journal.js", "js/ui-table.js", "js/ui-compare.js", "js/ui-recipe-compare.js", "js/ui-guide.js", "js/ui-catalog.js", "js/ui-coffee-sheet.js", "js/ui-brew.js", "js/ui-drawings.js", "js/ui-bento.js", "js/ui-analytics.js", "js/ui-arrange.js", "js/ui-story.js", "js/ui-jar.js", "js/ui-moments.js", "js/ui-celebrate.js", "js/ui-roll.js", "js/ui-brewer.js", "js/ui-arrivals.js", "js/ui-scenes.js", "js/ui-empty.js", "js/ui-coffees.js", "js/ui-shelf.js", "js/ui-bag-end.js", "js/search.js", "js/compare.js", "js/milestones.js", "js/ui-panel.js", "js/ui-panel-edit.js", "js/ui-rate-sheet.js", "js/ui-palette.js", "js/ui-shortcuts.js", "js/ui-tuning.js", "js/ui-share.js", "js/ui-welcome.js", "js/app.js"];
+  "js/ui-core.js", "js/ui-accent.js", "js/ui-feel.js", "js/ui-morph.js", "js/ui-sync-bean.js", "js/ui-nav.js", "js/ui-scrub.js", "js/ui-pull.js", "js/ui-findings.js", "js/ui-last-cup.js", "js/ui-dashboard.js", "js/ui-home.js", "js/ui-home-open.js", "js/ui-home-charts.js", "js/ui-time-field.js", "js/ui-cup.js", "js/ui-dial.js", "js/ui-rating-dial.js", "js/ui-dictate.js", "js/ui-entry.js", "js/ui-blend.js", "js/ui-entry-aside.js", "js/ui-recipe-source.js", "js/ui-pills.js", "js/ui-chrono.js", "js/ui-draft.js", "js/ui-entry-cups.js", "js/ui-quick.js", "js/ui-history.js", "js/ui-journal.js", "js/ui-table.js", "js/ui-compare.js", "js/ui-recipe-compare.js", "js/ui-guide.js", "js/ui-catalog.js", "js/ui-coffee-sheet.js", "js/ui-brew.js", "js/ui-drawings.js", "js/ui-bento.js", "js/ui-analytics.js", "js/ui-arrange.js", "js/ui-story.js", "js/ui-jar.js", "js/ui-moments.js", "js/ui-celebrate.js", "js/ui-roll.js", "js/ui-brewer.js", "js/ui-arrivals.js", "js/ui-scenes.js", "js/ui-empty.js", "js/ui-coffees.js", "js/ui-shelf.js", "js/ui-bag-end.js", "js/search.js", "js/compare.js", "js/milestones.js", "js/ui-panel.js", "js/ui-panel-edit.js", "js/ui-rate-sheet.js", "js/ui-palette.js", "js/ui-shortcuts.js", "js/ui-tuning.js", "js/ui-share.js", "js/ui-welcome.js", "js/app.js"];
 const source = SCRIPTS.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n");
 
 // Intercepted console.error: that is where render errors come out.
@@ -403,7 +403,7 @@ check("a placeholder with no translation stays intact",
    mode, including "Navigation principale", that is the very first thing
    a screen reader announces. */
 check("tooltips get translated",
-  TITLES[0].attrValue === "Manage my coffees", TITLES[0].attrValue);
+  TITLES[0].attrValue === "Manage coffees", TITLES[0].attrValue);
 check("screen reader labels too",
   ARIAS[0].attrValue === "Main navigation", ARIAS[0].attrValue);
 
@@ -455,8 +455,10 @@ check("the temperature field no longer has a misleading placeholder", !tempField
 {
   const grind = String(document.querySelector("#f-grind").value);
   // v9.91: on the printed dial, 1.5.2.
-  check("the blank form takes the grinder setting, 1.5.2",
-    grind === "1.5.2", JSON.stringify(grind));
+  check("the default grinder setting is 1.5.2", api.UI.fallbacks.dial === "1.5.2", api.UI.fallbacks.dial);
+  // v10.01: the cups that arrived after startup move the grinder, and the form follows them.
+  check("the blank form takes the grinder where the newest cup left it",
+    grind === api.UI.grinderNow().dial, JSON.stringify(grind));
   // Chris asked on August 24 that ALL recipes carry his single
   // setting: he does not recount clicks every time he switches machines, so
   // a per recipe target described a gesture he never makes.
@@ -1716,7 +1718,7 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   ui.chooseMethod("Brikka");
   ui.resetEntry();
 
-  const entrySrc = readFileSync(join(ROOT, "js/ui-entry.js"), "utf8");
+  const entrySrc = readFileSync(join(ROOT, "js/ui-entry-cups.js"), "utf8");
   const others = readFileSync(join(ROOT, "js/ui-quick.js"), "utf8") + readFileSync(join(ROOT, "js/ui-cup.js"), "utf8");
   check("picking the cup by hand sets the flag",
     /\$\("#f-cup"\)\.addEventListener\("change", \(\) => \{ entry\.cupTouched = true;/.test(entrySrc));
@@ -1764,6 +1766,70 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   D.state.extractions = kept;
   D.notify();
   ui.resetEntry();
+}
+
+/* v10.01: the review of the display files. Each check is a defect that reached Chris. */
+{
+  const D = api.DATA, ui = api.UI, I = api.I18N, $ = s => document.querySelector(s);
+  const recipe = id => D.state.recipes.find(r => r.id === id);
+  const keptExts = D.state.extractions, keptCoffees = D.state.coffees;
+
+  // The steps are read in the language shown: stirring, the opening of the valve, its state.
+  const read = () => {
+    const out = {};
+    D.state.recipes.filter(r => r.method === "Switch").forEach(r => {
+      $("#f-recipe").value = r.name;
+      const steps = ui.stepsFor(r);
+      out[r.id] = [steps.some(e => ui.STIRS.test(e.text)), ui.openingTime(), steps.map((e, i) => ui.valveAt(steps, i)).join(",")].join(" | ");
+    });
+    return out;
+  };
+  const keptRecipe = $("#f-recipe").value;
+  const fr = read();
+  await I.toggleLanguage();
+  const en = read();
+  await I.toggleLanguage();
+  const differ = Object.keys(fr).filter(id => fr[id] !== en[id]);
+  check("v10.01: stirring, opening and valve read the same in French and in English", Object.keys(fr).length > 5 && differ.length === 0,
+    differ.map(id => id + ": " + fr[id] + " / " + en[id]).join("; "));
+  check("v10.01: some recipe stirs, some opens its valve", Object.values(fr).some(x => x.startsWith("true")) && Object.values(fr).some(x => /\| \d+ \|/.test(x)));
+
+  // « Pas à pas » from the Guide: the form holds another recipe, the pours stay the recipe's.
+  $("#f-recipe").value = "";
+  $("#f-water").value = "150";
+  check("v10.01: another recipe's water does not scale the steps", ui.waterFactor(recipe("one-and-done")) === 1, String(ui.waterFactor(recipe("one-and-done"))));
+  $("#f-recipe").value = keptRecipe;
+
+  // A blank form is no draft; one that Chris touched is.
+  const blank = { values: { "f-water": "150", "f-grind": "1.5.2" }, diagnostics: [], descriptors: [], ratingEmpty: true };
+  check("v10.01: a blank form with its prefilled water is no draft", ui.isDraftUseful(blank) === false);
+  check("v10.01: a form touched by hand is one", ui.isDraftUseful({ ...blank, touched: true }) === true);
+
+  // The history: đ, blends out of the average, text columns.
+  check("v10.01: « da lat » finds « Đà Lạt »", ui.withoutAccents("Đà Lạt").toLowerCase() === "da lat", ui.withoutAccents("Đà Lạt"));
+  check("v10.01: an empty text sorts as text", ui.sortValue({ recipe: "", _c: {} }, "recipe") === "");
+  D.state.coffees = [{ id: "zA", name: "A", active: 1, bag_size_g: 200, price_vnd: 200000 }, { id: "zB", name: "Đà Lạt B", active: 1, bag_size_g: 100, price_vnd: 200000 }];
+  const cup = (id, x) => ({ id, date_time: "2026-10-01T08:00", coffee_id: "zA", method: "Switch", recipe: "", dose_g: 15, water_g: 225, grind_dial: "1.5.2", score_10: 8, diagnostic: "", descriptors: "", comment: "", ...x });
+  const plain = cup("z1", {}), blend = cup("z2", { score_10: 4, blend_coffee_id: "zB", blend_g: 5 });
+  D.state.extractions = [plain, blend];
+  ui.renderSummary(ui.extsWithCalcs());
+  check("v10.01: a blend is out of the history's average", /8/.test($("#h-summary").innerHTML) && !/>6</.test($("#h-summary").innerHTML), $("#h-summary").innerHTML.slice(0, 300));
+  check("v10.01: a blend is found by its second coffee", ui.searchableText(blend).includes("da lat"));
+
+  // The quick entry writes what the full form writes.
+  const added = [], keptAdd = D.addExtraction;
+  D.addExtraction = async e => { added.push(e); return { ...e, id: "zq" }; };
+  $("#q-coffee").value = "zA";
+  $("#q-recipe").value = recipe("brikka-classique-bouillante").name;
+  try { await ui.saveQuick(); } catch (e) { /* the saved card needs a real page */ }
+  D.addExtraction = keptAdd;
+  check("v10.01: the quick entry keeps the heat and the preheated water", added.length === 1 && added[0].preheated_water === 1 && Number(added[0].heat_level) > 0, JSON.stringify(added[0]));
+
+  // A record of the demo is not Chris's.
+  D.state.demoActive = true;
+  check("v10.01: the demo celebrates nothing, and uses up no milestone", ui.saveMoment(plain) === null);
+  D.state.demoActive = false;
+  D.state.extractions = keptExts; D.state.coffees = keptCoffees;
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

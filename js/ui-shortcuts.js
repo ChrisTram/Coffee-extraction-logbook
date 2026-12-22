@@ -324,7 +324,7 @@
 
   // ---------- Running ----------
 
-  function run(action) {
+  async function run(action) {
     markShortcutsKnown();
     if (action === "help") { toggleShortcutsHelp(); return; }
     // R15 (v9.26): Escape folds the panel back into its row, like its Close button.
@@ -358,7 +358,13 @@
       return;
     }
     if (action === "new") { UI.closePanel(); UI.activateScreen("entry"); return; }
-    const cup = targetCup();
+    let cup = targetCup();
+    // What the panel has not written yet goes out first, then the cup is read again (v10.01).
+    if (cup && (action === "redo" || action === "edit") && UI.flushPanelEdits) {
+      const id = cup.id;
+      await UI.flushPanelEdits();
+      cup = DATA.state.extractions.find(e => e.id === id);
+    }
     if (action === "redo") {
       UI.closePanel();
       if (cup) { UI.redoCup(cup); toast(I18N.t("toast_duplicated")); }

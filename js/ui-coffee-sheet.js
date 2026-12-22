@@ -36,6 +36,7 @@
   // L4: the open tab, and whether opening pushed an entry into the browser history.
   let sheetTab = "setting";
   let historyEntry = false;
+  let openedOn = ""; // the screen the sheet was opened over
   // True when the card closes to open another screen: the history entry then becomes that screen's.
   let closingToNavigate = false;
   // The coffee on the other side in « Comparer avec… » (v8.56), reset on each card.
@@ -188,7 +189,7 @@
         '"><i style="width:' + pc.toFixed(1) + '%"></i></div>' +
         '<div class="sh-row"><span><b>' + fmtDecimal(left, 0) + " g</b> " + I18N.t("sheet_out_of", { f: stock.format }) +
           ' <button type="button" class="sh-correct" data-stock-edit>' + I18N.t("sheet_stock_correct") + "</button></span>" +
-        "<span>" + (stock.remaining <= 0 ? I18N.t("stock_empty") : I18N.t("sheet_cups", { n: cups })) + "</span></div>" +
+        "<span>" + (stock.remaining <= 0 ? I18N.t("stock_empty") : I18N.t("sheet_cups", { n: cups, s: cups > 1 ? "s" : "" })) + "</span></div>" +
         (stock.corrected ? '<p class="sh-quiet">' + I18N.t("sheet_stock_counted", {
           d: new Date(stock.corrected).toLocaleDateString(I18N.locale(), { day: "numeric", month: "long" }) }) + "</p>" : "");
       if (cups <= REORDER_CUPS) {
@@ -477,7 +478,7 @@
     rated.forEach(e => String(e.descriptors || "").split("|").filter(Boolean).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
     const topTaste = Object.keys(tags).sort((a, b) => tags[b] - tags[a])[0];
     return [
-      avg === null ? I18N.t("sheet_not_rated") : I18N.t("sheet_cmp_average", { m: fmtRating(avg), n: rated.length }),
+      avg === null ? I18N.t("sheet_not_rated") : I18N.t("sheet_cmp_average", { m: fmtRating(avg), n: rated.length, s: rated.length > 1 ? "s" : "" }),
       machine ? I18N.machine(machine) : "·",
       m ? [I18N.tr(m.recipe || ""), m.grind || ""].filter(Boolean).join(" · ") + ", " + fmtRating(m.average) : I18N.t("sheet_cmp_no_setting"),
       f ? I18N.t("sheet_cmp_days", { a: f.start + 1, b: f.end + 1 }) : I18N.t("sheet_cmp_no_window"),
@@ -512,6 +513,7 @@
        opening pushes an entry into the browser history (without touching
        the address, which drives the screens). */
     if (!m.open) {
+      openedOn = UI.nav.screenName;
       try { history.pushState({ sheet: coffeeId }, ""); historyEntry = true; } catch (e) { historyEntry = false; }
       // v9.13: on a wide screen, beside the screen instead of over it (js/ui-panel.js).
       if (!UI.showInSidePanel(m, coffeeId)) m.showModal();
@@ -644,8 +646,9 @@
     $("#modal-sheet").addEventListener("close", () => {
       /* Simply closing removes the entry pushed on opening. Closing to go
          elsewhere (Brew, Edit) leaves it: activateScreen rewrites it to its
-         address, and going back now would cancel that screen change. */
-      if (historyEntry && !closingToNavigate) { try { history.back(); } catch (e) { /* nothing to remove */ } }
+         address, and going back now would cancel that screen change. The same
+         when the screen changed by itself under a sheet open at the side (v10.01). */
+      if (historyEntry && !closingToNavigate && UI.nav.screenName === openedOn) { try { history.back(); } catch (e) { /* nothing to remove */ } }
       historyEntry = false;
       closingToNavigate = false;
     });
@@ -695,8 +698,9 @@
       ev.preventDefault();
       // Enter in the scale field weighs; it does not save the grams field above it.
       if (document.activeElement && document.activeElement.id === "sh-weigh-g") { applyWeighing(); return; }
-      const g = Number(String($("#sh-stock-g").value).replace(",", "."));
-      if (!Number.isFinite(g) || g < 0) { $("#sh-stock-g").focus(); return; }
+      // An empty field is not zero gram (v10.01): it emptied the bag.
+      const raw = String($("#sh-stock-g").value).trim(), g = Number(raw.replace(",", "."));
+      if (raw === "" || !Number.isFinite(g) || g < 0) { $("#sh-stock-g").focus(); return; }
       await DATA.correctStock(openId, g);
       toast(I18N.t("toast_stock_corrected", { g: fmtDecimal(g, 0) }));
     });
@@ -751,7 +755,7 @@
       if (!b) return;
       const ext = DATA.state.extractions.find(e => e.id === b.dataset.redo);
       if (!ext) return;
-      $("#modal-sheet").close();
+      closeSheetToNavigate();
       UI.redoCup(ext);
       toast(I18N.t("setting_prefilled"));
     });
@@ -778,7 +782,8 @@
       const b = ev.target.closest && ev.target.closest("[data-sheet]");
       if (b) openSheet(b.dataset.sheet);
     });
-    DATA.subscribe(renderOpenSheet);
+    // Not on the sync's own notices: they wiped what was being typed in « Corriger ».
+    DATA.subscribe(kind => { if (kind !== "sync") renderOpenSheet(); });
   }
 
   // Under names that say what they are outside this file: the dashboard shelf uses them.

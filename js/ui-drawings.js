@@ -545,8 +545,12 @@
       const laterBags = DATA.state.purchases.filter(b => b.coffee_id === a.coffee_id && b !== a &&
         dayOf(b.opened_date || b.purchase_date) > start).map(b => dayOf(b.opened_date || b.purchase_date)).sort((x, y) => x - y);
       const limit = laterBags[0] || null;
-      const cups = (byCoffee[a.coffee_id] || []).filter(e => new Date(e.date_time) >= start &&
-        (!limit || new Date(e.date_time) < limit));
+      // By day, like DATA.bagAtDate: a cup of the opening morning is from the new bag.
+      const from = UI.localDateKey(start), to = limit ? UI.localDateKey(limit) : "";
+      const cups = (byCoffee[a.coffee_id] || []).filter(e => {
+        const d = String(e.date_time).slice(0, 10);
+        return d >= from && (!to || d < to);
+      });
       const last = cups.reduce((m, e) => (new Date(e.date_time) > m ? new Date(e.date_time) : m), start);
       const stock = limit ? null : DATA.bagStock(a.coffee_id, fallbacks.dose);
       const recent = (today - last) / 86400000 <= DORMANT_BAG_DAYS;
@@ -643,8 +647,7 @@
     const action = a.dataset.bubble;
     closeBubble();
     if (!ext || action === "close") return;
-    const sheet = $("#modal-sheet");
-    if (sheet && sheet.open) sheet.close();
+    UI.closeSheetToNavigate();
     if (action === "edit") UI.loadExtractionIntoEntry(ext, false);
     else UI.redoCup(ext);
   }
@@ -746,7 +749,7 @@
     // On the page itself (v9.70): the shelf may stand on the home, pinned.
     document.addEventListener("keydown", ev => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
-      const b = ev.target.closest ? ev.target.closest(".an-drawing [data-sheet]") : null;
+      const b = ev.target.closest ? ev.target.closest(".an-drawing [data-sheet], .cf-frise [data-sheet]") : null;
       if (b && b.tagName !== "BUTTON") { ev.preventDefault(); UI.openSheet(b.dataset.sheet); }
     });
     // No subscription here (v8.75): renderCurrentScreen already redraws the drawings with the Analyses page.

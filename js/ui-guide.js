@@ -10,7 +10,7 @@
 
   // Borrowed from the core, loaded before us.
   const { $, $$, debounce, titleAttr, setPressed, saveFallbacks, analyzableExts, fmtDecimal, fmtDuration, average,
-    paintSlider, recipeWithVariants, liveRecipes, fallbacks, toast } = UI;
+    paintSlider, signatureTable, recipeWithVariants, liveRecipes, fallbacks, toast } = UI;
 
   // ---------- Reference: recipes ----------
 
@@ -615,6 +615,8 @@
 
     $$("[data-var-fam]").forEach(b => b.addEventListener("click", () => {
       familySelection[b.dataset.varFam] = b.dataset.varId;
+      // The card stays open on its other version.
+      if (!b.closest(".recipe-card").classList.contains("collapsed")) toggleRecipe(b.dataset.varId, true);
       renderRecipes();
     }));
     $$("[data-toggle]").forEach(b => b.addEventListener("click", () => {
@@ -787,7 +789,8 @@
      not always the recipe's: Settings changes the one, not the others. */
   function waterFactor(recipe) {
     const targetWater = parseFloat($("#f-water").value);
-    if (!recipe || !(targetWater > 0)) return 1;
+    // The form's water is that of ITS recipe: another one, opened from the Guide, keeps its own pours (v10.01).
+    if (!recipe || !(targetWater > 0) || $("#f-recipe").value !== recipe.name) return 1;
     return pourFactor(recipe, targetWater);
   }
 
@@ -829,7 +832,9 @@
     walkthrough.startedAt = null;
     $("#wt-title").textContent = r.name + (r.has_variants ? " · " + variantLabel(variantCode()) : "");
     $("#wt-chrono").textContent = "0:00";
-    $("#wt-params").textContent = r.dose + " g / " + r.water + " g, " + I18N.tr(r.tempText) + ", " + I18N.t("dial") + " " + r.dial + ", " + I18N.tr(r.totalText);
+    // The water the steps pour, when the form asks for another amount than the recipe.
+    const water = waterFactor(r) === 1 ? r.water : parseFloat($("#f-water").value);
+    $("#wt-params").textContent = (water === r.water ? r.dose : parseFloat($("#f-dose").value) || r.dose) + " g / " + water + " g, " + I18N.tr(r.tempText) + ", " + I18N.t("dial") + " " + r.dial + ", " + I18N.tr(r.totalText);
     $("#wt-start").textContent = I18N.t("walkthrough_start");
     $("#wt-next").disabled = true;
     renderWalkthroughSteps();
@@ -1041,7 +1046,21 @@
     }));
   }
 
-  Object.assign(UI, { updateVideoAside, guideSearchIndex, goToGuideEntry, brewRecipe, startVideo,
+  /* The Guide's figures drawn from the logbook (« Chez toi », the map, the
+     table, the converter's own setting): followed when the Guide is shown and
+     when a cup or a bag arrives (v10.01), not only when a recipe moves. Only
+     when something moved, and never under a video being played. */
+  let figuresFor = "";
+  function refreshGuideFigures() {
+    const s = DATA.state;
+    const now = [s.extractions, s.coffees, s.purchases].map(signatureTable).join("|") + "|" + fallbacks.dial + "|" + I18N.locale();
+    if (now === figuresFor || $("#grid-recipes iframe")) return;
+    figuresFor = now;
+    renderRecipes();
+    renderConverter();
+  }
+
+  Object.assign(UI, { refreshGuideFigures, updateVideoAside, guideSearchIndex, goToGuideEntry, brewRecipe, startVideo,
     wireGuide, recipeCard, showBuy, renderBuyList, atHome, grindAdvice, showGuide, showRecipe, recipeProfiles, stepsFor, waterFactor, familySelection, openWalkthrough,
     walkthrough, startWalkthrough, nextWalkthroughStep, walkthroughTick, renderConverter, renderConverterDeferred,
     renderWalkthroughSteps, renderRecipes, renderGrindMarkers, renderRangeTable, renderTetsu,

@@ -71,7 +71,7 @@
              in a big number reads as a minus, and the project rules forbid
              the em dash anyway. */
           (e.score_10 !== ""
-            ? '<span class="big-rating">' + e.score_10 + "</span>" +
+            ? '<span class="big-rating">' + fmtRating(Number(e.score_10)) + "</span>" +
               '<span class="big-rating-scale">' + I18N.t("dash_out_of_10") + "</span>"
             : '<span class="big-rating-none">' + I18N.t("not_rated_yet") + "</span>" + UI.rateAction(e)) +
           (e.diagnostic ? '<span class="dot-diag">' + displayedDiags(e.diagnostic) + "</span>" : "") +
@@ -258,19 +258,7 @@
       (rest > 0 ? '<span class="last-tag last-tag-plus">+' + rest + "</span>" : "") + "</div>";
   }
 
-  /* THE CARD MEASUREMENTS, short version: dose, water and time. Dial,
-     degrees and heat are in the history, which exists to compare them;
-     here they made the row wrap onto three levels. */
-  function shortMeasures(e) {
-    const parts = [];
-    if (e.dose_g > 0 && e.water_g) parts.push(e.dose_g + " → " + e.water_g + " g");
-    const t = fmtDuration(e.total_time_s);
-    if (t) parts.push(t);
-    if (!parts.length) return "";
-    return '<span class="d-figures">' + parts.join(" · ") + "</span>";
-  }
-
   Object.assign(UI, {
-    LATEST_SHOWN, LATEST_MORE, lastTastes, shortMeasures, renderLastCup, timeSince, rankAmongSiblings,
+    LATEST_SHOWN, LATEST_MORE, lastTastes, renderLastCup, timeSince, rankAmongSiblings,
   });
 })();

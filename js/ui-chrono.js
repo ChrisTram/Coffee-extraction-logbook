@@ -32,6 +32,8 @@
     if (screenWakeLock || !("wakeLock" in navigator)) return;
     try {
       const lock = await navigator.wakeLock.request("screen");
+      // Paused while the lock was being granted: given back at once.
+      if (stopwatch.state !== "running" || screenWakeLock) { lock.release().catch(() => { /* already released */ }); return; }
       lock.addEventListener("release", () => { if (screenWakeLock === lock) screenWakeLock = null; });
       screenWakeLock = lock;
     } catch (e) { /* refused, or hidden tab: never mind */ }
@@ -61,7 +63,8 @@
   }
 
   function openingTime() {
-    const step = currentMilestones().find(e => /ouvr|open/i.test(e.text));
+    // "Valve OPEN" at the start is a state, not the moment it opens (v10.01).
+    const step = currentMilestones().find(e => /\bouvr|\bopen\b/i.test(e.text.replace(/valve open/i, "")));
     return step ? step.t : null;
   }
 

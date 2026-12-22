@@ -133,7 +133,7 @@
   function maybeOpenStory() {
     let seen = null;
     try { seen = localStorage.getItem(SEEN_KEY); } catch (e) { return; }
-    if (!storyDue(new Date(), seen) || hidden() || nav.screenName !== "analytics") return;
+    if (DATA.state.demoActive || !storyDue(new Date(), seen) || hidden() || nav.screenName !== "analytics") return;
     if (document.querySelector("dialog[open]")) return;
     const s = current || currentStory();
     if (!s) return;
@@ -286,8 +286,9 @@
     });
     /* The finger: a press holds the card, a sideways swipe changes it, a
        swipe down closes. A tap is left to the two halves' buttons. */
-    let start = null;
+    let start = null, swallowClick = false;
     d.addEventListener("pointerdown", ev => {
+      swallowClick = false;
       if (ev.target.closest("button:not(.story-nav)")) return;
       start = { x: ev.clientX, y: ev.clientY, t: performance.now() };
       hold(true);
@@ -303,7 +304,6 @@
         if (dx < 0) { if (play.index < 3) show(play.index + 1); } else show(play.index - 1, "back");
       } else if (dy > 80 && dy > Math.abs(dx)) { swallowClick = true; closeStory(); }
     };
-    let swallowClick = false;
     d.addEventListener("pointerup", end);
     d.addEventListener("pointercancel", () => { start = null; hold(false); });
     // The click that ends a swipe must not also change the card.

@@ -18,7 +18,8 @@
   /* Strips diacritics so that "brule" finds "brûlé" and "cafe" finds
      "café". Without it a search in French is unusable from the keyboard. */
   function withoutAccents(s) {
-    return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    // « đ » is a letter of its own, not a d with an accent (as js/search.js).
+    return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
   }
 
   /* Everything a search makes sense in: what Chris WROTE, plus what he
@@ -28,6 +29,8 @@
     return withoutAccents([
       e.comment, e.descriptors, e.diagnostic, e.recipe, e.method,
       coffee ? coffee.name : "",
+      // The other coffees of a blend, that the coffee filter already matches.
+      ...TOOLS.blendParts(e).map(p => (DATA.state.coffees.find(c => c.id === p.id) || {}).name),
     ].filter(Boolean).join(" ").toLowerCase());
   }
 
@@ -75,7 +78,8 @@
     if (col === "ratio") return e._c.ratio === "" ? -1 : e._c.ratio;
     if (col === "grind") return e._c.clicks === "" ? -1 : e._c.clicks;
     if (col === "score_10") return e.score_10 === "" ? -1 : e.score_10;
-    return e[col] === "" ? -1 : e[col];
+    // Text stays text: a -1 among names compared as neither before nor after, and jumbled the list.
+    return e[col] === undefined || e[col] === null ? "" : e[col];
   }
 
   /* Deferred version for the FILTERS only. The other calls (deletion, sort,
@@ -139,6 +143,10 @@
       : "";
 
     $$("#h-table th .sort").forEach(s => s.textContent = "");
+    $$("#h-table th[data-sort]").forEach(th => {
+      if (th.dataset.sort === sortState.column) th.setAttribute("aria-sort", sortState.dir > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
     const th = $('#h-table th[data-sort="' + sortState.column + '"] .sort');
     if (th) th.textContent = sortState.dir > 0 ? "▲" : "▼";
 
@@ -282,7 +290,7 @@
     const target = $("#h-summary");
     if (!list.length) { target.innerHTML = ""; target.hidden = true; return; }
     target.hidden = false;
-    const rated = list.filter(e => e.score_10 !== "" && !isFailed(e));
+    const rated = list.filter(e => e.score_10 !== "" && !isFailed(e) && !TOOLS.isBlend(e));
     const best = rated.slice().sort((a, b) => b.score_10 - a.score_10)[0];
     const failed = list.filter(isFailed).length;
     const block = (value, label, rating) =>
@@ -396,7 +404,7 @@
       /* The complement (microns, ratio in the cup or in the drink) goes UNDER
          the value, small: on one line, "1.2.0 (499 µm)" was truncated to
          "1.2.0 (49…" in its column. */
-      '<td class="td-num">' + (e.grind_dial ? e.grind_dial + '<small class="sub">' + e._c.microns + " µm</small>"
+      '<td class="td-num">' + (e.grind_dial ? e.grind_dial + (e._c.microns !== "" ? '<small class="sub">' + e._c.microns + " µm</small>" : "")
         : e._c.ground ? "<small>" + I18N.t("bag_default") + "</small>" : "") + "</td>" +
       '<td class="td-num" title="' + titleAttr(detailRatio(e._c.ratioBase, e.dose_g, e.water_g)) + '">' +
       e._c.ratioText +
@@ -437,11 +445,11 @@
        clicked most often after the fact, and its state shows without hover. */
     { action: "failed", icon: "failed", pressed: e => isFailed(e), state: e => (isFailed(e) ? " on-failed" : ""),
       title: e => I18N.t(isFailed(e) ? "history_unmark_botched" : "history_mark_botched") },
-    { action: "dupliquer", icon: "dupliquer", title: () => "Dupliquer pour refaire la même" },
-    { action: "modifier", icon: "modifier", title: () => "Modifier" },
+    { action: "dupliquer", icon: "dupliquer", title: () => I18N.t("btn_duplicate") },
+    { action: "modifier", icon: "modifier", title: () => I18N.t("btn_edit") },
     { action: "partager", svg: () => (UI.shareIcon ? UI.shareIcon() : icon("dupliquer")), title: () => I18N.t("share_action"),
       run: ext => UI.shareCup(ext) },
-    { action: "supprimer", icon: "supprimer", title: () => "Supprimer", state: () => " danger" },
+    { action: "supprimer", icon: "supprimer", title: () => I18N.t("btn_delete"), state: () => " danger" },
   ];
   function actionsExtraction(e) {
     return '<div class="actions-row">' + CUP_ACTIONS.map(a =>
@@ -708,6 +716,7 @@
     Object.entries(values).forEach(([id, v]) => { $("#" + id).value = v; });
     UI.activateScreen("history");
     renderHistory();
+    updateMethodSegment();
   }
 
   function wireHistory() {
@@ -736,6 +745,15 @@
       else { sortState.column = th.dataset.sort; sortState.dir = -1; }
       renderHistory();
     }));
+    // The headers from the keyboard too (v10.01): Enter or Space, as a button.
+    $$("#h-table th[data-sort]").forEach(th => {
+      th.tabIndex = 0;
+      th.addEventListener("keydown", ev => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        th.click();
+      });
+    });
     /* BOTH CONTAINERS, table and cards: the same handler serves both
        renders. Attached to #h-body alone, it left the six card actions
        rendered but dead. */

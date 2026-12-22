@@ -52,7 +52,7 @@ const MILESTONES = (() => {
         String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
   }
 
-  // The runs of consecutive days, oldest first: { from, to, len }.
+  // The runs of consecutive days, oldest first: { from, to, len, days }.
   /* Whether every day strictly between two day keys is an away day (v9.37):
      a trip leaves a gap that does not break a streak. */
   const isAwayDay = (away, k) => typeof TOOLS === "object" && TOOLS && TOOLS.isAway ? TOOLS.isAway(away, k) : false;
@@ -65,8 +65,8 @@ const MILESTONES = (() => {
     const runs = [];
     [...new Set(list.map(e => dayOf(e.date_time)))].sort().forEach(k => {
       const last = runs[runs.length - 1];
-      if (last && (shiftDay(last.to, 1) === k || bridged(last.to, k, away))) { last.to = k; last.len += 1; }
-      else runs.push({ from: k, to: k, len: 1 });
+      if (last && (shiftDay(last.to, 1) === k || bridged(last.to, k, away))) { last.to = k; last.len += 1; last.days.push(k); }
+      else runs.push({ from: k, to: k, len: 1, days: [k] });
     });
     return runs;
   }
@@ -89,7 +89,7 @@ const MILESTONES = (() => {
   }
 
   /* Every milestone reached, by day (the most telling first on the same day). */
-  function compute(exts) {
+  function compute(exts, away) {
     const list = chronological(exts);
     const out = [];
     const at = (e, extra) => Object.assign({ date: dayOf(e.date_time), cupId: e.id }, extra);
@@ -117,10 +117,11 @@ const MILESTONES = (() => {
        a week. Once per run, whatever it becomes after: a record that grows
        by a day is not a new one every morning. */
     let before = 0;
-    runsOf(list).forEach(r => {
+    runsOf(list, away).forEach(r => {
       const k = Math.max(before + 1, STREAK_MIN);
       if (r.len >= k) {
-        const day = shiftDay(r.from, k - 1);
+        // The k-th day WITH a cup: an absence may stand in between (v10.01).
+        const day = r.days[k - 1];
         const cup = list.find(e => dayOf(e.date_time) === day);
         out.push({ id: "streak-" + r.from, kind: "streak", n: r.len, reached: k, from: r.from, to: r.to, date: day, cupId: cup ? cup.id : null });
       }
@@ -148,10 +149,10 @@ const MILESTONES = (() => {
      celebrated or knew, null the very first time: then everything before
      the save counts as known. Returns the milestones to celebrate, in order,
      and the ids to remember now (everything reached, whatever brought it). */
-  function forSave(exts, savedId, seen) {
+  function forSave(exts, savedId, seen, away) {
     const all = exts || [];
-    const before = compute(all.filter(e => e.id !== savedId));
-    const after = compute(all);
+    const before = compute(all.filter(e => e.id !== savedId), away);
+    const after = compute(all, away);
     const known = new Set(Array.isArray(seen) ? seen : before.map(m => m.id));
     const celebrate = lead(crossed(before, after).filter(m => !known.has(m.id)));
     after.forEach(m => known.add(m.id));
@@ -162,11 +163,11 @@ const MILESTONES = (() => {
      its « ratée » mark changes afterwards (the side panel, the phone's rating
      sheet). Only the score milestones can move with a score: the first 9, the
      first 10. `before` is the cup as it was; the rest is forSave's rule. */
-  function forEdit(exts, editedId, before, seen) {
+  function forEdit(exts, editedId, before, seen, away) {
     const all = exts || [];
     const old = before ? all.map(e => (e.id === editedId ? before : e)) : all;
-    const was = compute(old);
-    const after = compute(all);
+    const was = compute(old, away);
+    const after = compute(all, away);
     const known = new Set(Array.isArray(seen) ? seen : was.map(m => m.id));
     const celebrate = lead(crossed(was, after).filter(m => (m.kind === "score9" || m.kind === "score10") && !known.has(m.id)));
     after.forEach(m => known.add(m.id));

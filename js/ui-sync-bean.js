@@ -93,7 +93,8 @@
   }
 
   function updateSyncStatus() {
-    const syncState = DATA.state.syncState;
+    // The demo never syncs: the hour of the last one was the real logbook's.
+    const syncState = DATA.state.demoActive ? "demo" : DATA.state.syncState;
     let text;
     if (syncState === "ok") {
       text = I18N.t("sync_ok", {

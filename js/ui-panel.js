@@ -334,13 +334,16 @@
     if (d.spBrew) UI.brewRecipe(d.spBrew, b.closest(".recipe-card"));
   }
 
-  function onPanelClick(ev) {
+  async function onPanelClick(ev) {
     const stepper = ev.target.closest("[data-panel-step]");
     if (stepper) { step(Number(stepper.dataset.panelStep)); return; }
     if (ev.target.closest("#side-panel-close")) { closePanel(true); return; }
     const inCard = ev.target.closest(".sp-recipe [data-sp-brew], .sp-recipe [data-sp-walkthrough], .sp-recipe [data-sp-recipe-edit]," +
       " .sp-recipe [data-sp-video], .sp-recipe [data-sp-toggle], .sp-recipe [data-sp-var-id]");
     if (inCard) { onRecipeCardClick(inCard); return; }
+    // The buying block of the recipe card (v9.99) leads to the Guide's list.
+    const buy = ev.target.closest(".sp-recipe [data-buy]");
+    if (buy) { closePanel(); UI.activateScreen("guide"); UI.showBuy(buy.dataset.buy); return; }
     // v9.27: a twin cup, « Brasser avec » of the next cup (js/ui-panel-edit.js).
     if (UI.onPanelMoreClick(ev)) return;
     const a = ev.target.closest("[data-sp]");
@@ -355,9 +358,11 @@
       UI.showRecipe(id);
       return;
     }
-    const ext = DATA.state.extractions.find(x => x.id === panel.id);
+    // What waits is written first, THEN the cup is read: the entry opened on the row from before it.
+    const id = panel.id;
+    if (UI.flushPanelEdits) await UI.flushPanelEdits();
+    const ext = DATA.state.extractions.find(x => x.id === id);
     if (!ext) return;
-    if (UI.flushPanelEdits) UI.flushPanelEdits();
     if (action === "redo") { closePanel(); UI.redoCup(ext); toast(I18N.t("toast_duplicated")); }
     else if (action === "edit") { closePanel(); UI.loadExtractionIntoEntry(ext, false); }
     else if (action === "compare") compareCup(ext.id);

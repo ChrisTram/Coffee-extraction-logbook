@@ -342,8 +342,14 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   check("each bar counts its cups and averages its rated ones", w7.bars[6].n === 2 && w7.bars[6].mean === 7 && w7.bars[3].n === 1 && w7.bars[3].mean === null);
   check("30 days: thirty bars", UI.timeBars(exts, exts, "30", now).bars.length === 30);
   const w90 = UI.timeBars(exts, exts, "90", now);
-  check("3 months: thirteen weeks, Monday to Sunday, this one last", w90.unit === "week" && w90.bars.length === 13 &&
+  const from90 = TOOLS.localDateKey(UI.periodStart("90", now));
+  check("3 months: whole weeks, Monday to Sunday, this one last", w90.unit === "week" && w90.bars.length === 13 &&
     w90.bars[12].from === "2026-09-28" && w90.bars[12].to === "2026-10-04" && w90.bars[12].n === 3);
+  check("3 months: the bars cover the period from its first day, whatever today is", [0, 1, 2, 3, 4, 5, 6].every(k => {
+    const day = new Date(2026, 9, 5 + k, 9), bars = UI.timeBars([], [], "90", day).bars;
+    const first = TOOLS.localDateKey(UI.periodStart("90", day));
+    return bars[0].from <= first && bars[0].to >= first;
+  }) && w90.bars[0].from <= from90);
   const all = UI.timeBars(exts, exts, "all", now);
   check("« Tout »: a bar per month from the first cup", all.unit === "month" && all.bars.length === 3 && all.bars[0].from === "2026-08-01" &&
     all.bars[0].to === "2026-08-31" && all.bars[0].n === 1 && all.bars[2].n === 3, all.bars.map(b => b.from + ":" + b.n).join());

@@ -110,7 +110,7 @@
     const cell = (key, cls, body) => '<td class="' + cls + '" data-label="' + titleAttr(I18N.t(key)) + '">' + body + "</td>";
     const body = shown.map(({ row, r, s }) => {
       const name = UI.recipeChoiceText(r), mine = suited(r, open);
-      const figures = ["1:" + fmtDecimal(Number(r.water) / Number(r.dose), 1), r.temp ? r.temp + " °C" : "", I18N.t("rc_dial", { d: r.dial })].filter(Boolean).join(" · ");
+      const figures = [Number(r.dose) > 0 && Number(r.water) > 0 ? "1:" + fmtDecimal(Number(r.water) / Number(r.dose), 1) : "", r.temp ? r.temp + " °C" : "", I18N.t("rc_dial", { d: r.dial })].filter(Boolean).join(" · ");
       return '<tr><th scope="row"><button type="button" class="rc-name" data-rc-recipe="' + titleAttr(r.id) + '">' + esc(name) + "</button>" +
         courseSvg(row, name) + "<p>" + esc(I18N.t("rc_" + row.k + "_how")) + '</p><small class="rc-figures">' + esc(figures) + "</small></th>" +
         cell("rc_col_cup", "rc-cup", "<p>" + esc(I18N.t("rc_" + row.k + "_cup")) + "</p>" + levelsHtml(row.levels)) +

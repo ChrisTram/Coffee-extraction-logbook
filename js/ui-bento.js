@@ -229,5 +229,5 @@
     [...grid.children].forEach(el => { if (el.classList.contains("an-tile")) observer.observe(el); });
   }
 
-  Object.assign(UI, { bentoSpan, bentoWidth, bentoPlace, packBento, watchBento, BENTO_COLS: COLS });
+  Object.assign(UI, { bentoSpan, bentoWidth, bentoPlace, packBento, watchBento });
 })();

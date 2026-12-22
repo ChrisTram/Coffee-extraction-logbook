@@ -845,7 +845,8 @@ input:focus, select:focus, textarea:focus {
    the controls sit at the same height despite different labels. */
 .entry-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  /* 204px: the drawn brewer and its two buttons, "Switch" ran out of its key at 1440 (v10.01). */
+  grid-template-columns: minmax(0, 1.2fr) minmax(204px, 1fr) minmax(0, 1.2fr);
   gap: 14px;
   align-items: end;
 }
@@ -1077,6 +1078,12 @@ input:focus, select:focus, textarea:focus {
    onto the next, which created a gap in the MIDDLE of the form. All its
    cells are one column wide, so gaps are always at the end. */
 .field-double { grid-column: span 2; }
+/* Phone (v10.01): one 220px column fits, and a field spanning two created a second one
+   outside the screen. Two columns that share the card, like the entry form. */
+@media (max-width: 560px) {
+  .grid-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-numbers > *, .grid-numbers input, .grid-numbers select { min-width: 0; }
+}
 
 /* Checkbox options, outside the numeric grid. They have no label
    above their control, so mixed with the number fields they
@@ -1864,7 +1871,7 @@ input[type="range"]::-moz-range-thumb {
 /* Recipes */
 .grid-recipes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 10px;
   /* v9.54: a closed card keeps its own height next to an open one (it used
@@ -2207,7 +2214,7 @@ p.vp-when { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
 /* Taste diagnosis */
 .grid-diagnostic {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 14px;
   margin-bottom: 10px;
 }

@@ -146,7 +146,11 @@
       // The water of the latest cup (v9.63): the quick entry asks nothing.
       water_name: TOOLS.lastWater(DATA.state.extractions),
       grind_dial: quickCoffee && Number(quickCoffee.pre_ground) === 1 ? "" : r.dial,
-      temperature_c: r.temp,
+      // What the full form writes for the same recipe (v10.01): two ways in, one same cup.
+      temperature_c: r.method === "Switch" ? temperatureForCoffee(r, quickCoffee) : "",
+      heat_level: r.method === "Brikka" ? (r.heat_level || fallbacks.fire) : "",
+      preheated_water: PREHEATED_WATER_RECIPES.includes(r.id) ? 1 : "",
+      stir_count: r.method === "Switch" && UI.stepsFor(r).some(e => UI.STIRS.test(e.text)) ? 1 : "",
       total_time_s: "",
       flow_time_s: "",
       yield_ml: "",

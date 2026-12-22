@@ -107,6 +107,10 @@
      0.4 points of gap. On Chris's current data, none passes yet, and that is
      the right behaviour: the best gap per coffee comes out at 0.17. */
   function insightsByCoffee(exts) {
+    /* TUNING answers with codes for the bag's age and the preheated water
+       (« median », « oui »): they get words here (v10.01). */
+    const WORDS = { frais: "lever_bag_fresh", median: "lever_bag_middle", vieux: "lever_bag_old", oui: "lever_preheat_yes", non: "lever_preheat_no" };
+    const lever = c => (WORDS[c.value] ? I18N.t(WORDS[c.value]) : I18N.t("lever_" + c.lever) + " " + I18N.tr(String(c.value)));
     return TUNING.findingsByCoffee(DATA.state.coffees, exts, {
       minBatch: MIN_SAMPLE * 2,
       minPerGroup: MIN_SAMPLE,
@@ -115,13 +119,12 @@
       I18N.t("finding_coffee_lever", {
         coffee: c.coffee ? c.coffee.name : "",
         machine: I18N.machine(c.method),
-        lever: I18N.t("lever_" + c.lever),
-        value: I18N.tr(String(c.value)),
+        lever: lever(c),
         high: fmtRating(c.high),
         low: fmtRating(c.low),
         n: c.n,
       }),
-      { label: I18N.t("lever_" + c.lever) + " " + I18N.tr(String(c.value)), note: c.high, n: c.n },
+      { label: lever(c), note: c.high, n: c.n },
       { label: I18N.t("finding_rest"), note: c.low, n: c.nRest }));
   }
 
@@ -309,7 +312,6 @@
     currentInsight = (i + items.length) % items.length;
     items.forEach((li, k) => {
       li.classList.toggle("current", k === currentInsight);
-      li.setAttribute("aria-hidden", String(k !== currentInsight));
     });
     const pos = $("#insights-nav .insights-pos");
     if (pos) pos.textContent = (currentInsight + 1) + " / " + items.length;

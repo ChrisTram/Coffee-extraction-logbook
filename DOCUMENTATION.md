@@ -298,6 +298,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-time-field.js` | le temps tapé « 3:50 » (v9.59, à la place des roues de la v9.13) : temps total, écoulement, boutons rapides |
 | `js/ui-dictate.js` | dicter le commentaire, mot à mot (v8.43, R13 en v9.22) : `wireDictation`, et `mergeDictation`, `revealStep` purs. Chargé AVANT ui-entry.js, qui l'emprunte |
 | `js/ui-entry.js` | formulaire, chronomètre |
+| `js/ui-entry-cups.js` | les menus tasse et eau de la saisie, et le petit éditeur des tasses (sortis de ui-entry.js en v10.01) |
 | `js/ui-blend.js` | les autres cafés d'une tasse mélangée (v9.56, un troisième en v9.60) : les deux lignes du formulaire, ce qu'elles proposent, ce que l'enregistrement lit |
 | `js/ui-entry-aside.js` | panneau latéral de la saisie, tasses jumelles |
 | `js/ui-recipe-source.js` | la fiche recette face à sa source (v9.29) : tableau tasse, recette, source, « Essayer la source », « Garder pour cette recette », ligne « Source » du Guide et du panneau, et `UI.patchHtml` (les chiffres `data-live` roulent au lieu de redessiner) |

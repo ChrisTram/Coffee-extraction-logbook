@@ -140,5 +140,12 @@ const { BAGS } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { BAGS };
   check("the visible words say « tu », never « vous »", block.length > 100 && !/\bvous\b|\bvotre\b|\bvos\b/i.test(block));
 }
 
+// v10.01: the average of a bag leaves the failed cups out, the count keeps them.
+{
+  const cups = [{ coffee_id: "c", date_time: "2026-10-01T08:00", score_10: 8 }, { coffee_id: "c", date_time: "2026-10-02T08:00", score_10: 2, failed: 1 }];
+  const r = BAGS.bagCups(cups, "c", "", () => null);
+  check("a failed cup counts in the bag, not in its average", r.n === 2 && r.average === 8, JSON.stringify(r));
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

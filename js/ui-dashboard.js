@@ -14,10 +14,10 @@
 
   // Borrowed from the core, loaded before us.
   const { $, $$, titleAttr, localDateKey, displayedDiags,
-    isFailed, analyzableExts, extsWithCalcs, fmtDecimal, fmtHour, average, nav, fallbacks, findRecipe } = UI;
+    isFailed, analyzableExts, extsWithCalcs, fmtDecimal, fmtHour, average, fallbacks, findRecipe } = UI;
   // And from the two pieces moved out of here in v8.78, loaded just before.
-  const { MIN_GAP, MIN_SAMPLE, fmtRating, wireFindings, renderInsights,
-    LATEST_SHOWN, LATEST_MORE, shortMeasures, renderLastCup } = UI;
+  const { MIN_GAP, MIN_SAMPLE, fmtRating, wireFindings,
+    LATEST_SHOWN, LATEST_MORE, renderLastCup } = UI;
 
   // ---------- Activity calendar ----------
   // 18 weeks and not 26: at one or two cups a day, six months of grid are
@@ -60,7 +60,8 @@
     const end = new Date();
     end.setHours(0, 0, 0, 0);
     const start = new Date(end);
-    start.setDate(start.getDate() - (windowWeeks * 7 - 1));
+    // From the grid's first Monday (js/charts.js, heatmap): the same days as its cells.
+    start.setDate(start.getDate() - ((end.getDay() + 6) % 7) - (windowWeeks - 1) * 7);
 
     const days = [];
     const day = new Date(start);
@@ -374,13 +375,15 @@
        last known value, so that it does not break on days without a cup. */
     const rolling = TUNING.rollingAverage(analyzable, 5);
     let iRoll = 0, latest = null, lastDate = null;
+    // The day's average leaves the failed cups and the blends out, like the trend.
+    const ok = new Set(analyzable.map(e => e.id));
     for (let i = 29; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const key = localDateKey(d);
       const dayCups = exts.filter(e => e.date_time.slice(0, 10) === key);
       labels.push(d.toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" }));
       counts.push(dayCups.length);
-      const dayRatings = dayCups.filter(e => e.score_10 !== "").map(e => e.score_10);
+      const dayRatings = dayCups.filter(e => e.score_10 !== "" && ok.has(e.id)).map(e => e.score_10);
       averages.push(dayRatings.length ? +average(dayRatings).toFixed(1) : null);
       if (!dayCups.length) { details.push(""); continue; }
       const g = dayCups.reduce((a, e) => a + (e.dose_g || 0), 0);
@@ -420,7 +423,7 @@
     });
     const ratingsPerDay = {};
     analyzable.forEach(e => { if (e.score_10 !== "") (ratingsPerDay[e.date_time.slice(0, 10)] = ratingsPerDay[e.date_time.slice(0, 10)] || []).push(e.score_10); });
-    Object.keys(perDay).forEach(key => { if (ratingsPerDay[key]) infoPerDay[key] = I18N.t("detail_score") + " " + average(ratingsPerDay[key]).toFixed(1); });
+    Object.keys(perDay).forEach(key => { if (ratingsPerDay[key]) infoPerDay[key] = I18N.t("an_kpi_mean") + " " + fmtRating(average(ratingsPerDay[key])); });
     /* As many weeks as the card can show, without scrolling. The same number
        goes to the five figures below: the grid and its summary describe the
        same window. */
@@ -456,9 +459,9 @@
 
   // « En détail »: the analyses in tabs, on the cups of the period (alone since v9.70: its tile can be pinned to the home).
   function renderAnalysesTabs(exts, analyzable) {
-    // Average rating per coffee
+    // Average rating per coffee, on the same cups as its card on the home (v10.01)
     const byCoffee = {};
-    exts.forEach(e => {
+    analyzable.forEach(e => {
       if (e.score_10 === "") return;
       (byCoffee[e._c.coffee_name] = byCoffee[e._c.coffee_name] || []).push(e.score_10);
     });
@@ -482,9 +485,9 @@
     const nS = swtch.filter(e => e.score_10 !== "").map(e => e.score_10);
     $("#duel-machines").innerHTML =
       '<div class="duel-col brikka"><b>' + brikka.length + "</b><span>" + I18N.t("dash_brikka_brews") + "</span><b>" +
-      (nB.length ? average(nB).toFixed(1) : "...") + "</b><span>" + I18N.t("detail_score") + "</span></div>" +
+      (nB.length ? fmtRating(average(nB)) : "...") + "</b><span>" + I18N.t("an_kpi_mean") + "</span></div>" +
       '<div class="duel-col switch"><b>' + swtch.length + "</b><span>" + I18N.t("dash_switch_brews") + "</span><b>" +
-      (nS.length ? average(nS).toFixed(1) : "...") + "</b><span>" + I18N.t("detail_score") + "</span></div>";
+      (nS.length ? fmtRating(average(nS)) : "...") + "</b><span>" + I18N.t("an_kpi_mean") + "</span></div>";
 
     // Coffees brewed in both brewers
     const bothCoffees = DATA.state.coffees.filter(c => {

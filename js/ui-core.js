@@ -756,7 +756,7 @@ const UI = (() => {
        as silent as the bug it fixes. Nothing is lost in storage, the modified
        extraction had not been saved and can still be opened from the history. */
     if (nameKey === "entry" && UI.entry.editId && !forEditing) {
-      UI.resetEntry();
+      UI.endEdit();
       toast(I18N.t("toast_edit_dropped"));
     }
     /* Arriving on Entry for a NEW cup must show the current time. Here and
@@ -765,6 +765,8 @@ const UI = (() => {
        arrival, once, is what we want. */
     if (nameKey === "entry" && !UI.entry.editId) UI.refreshEntryDate();
     nav.screenName = nameKey;
+    // Before the switch: showRecipe and showBuy then point at what is on the page.
+    if (nameKey === "guide" && UI.refreshGuideFigures) UI.refreshGuideFigures();
     // Only the VISUAL switch goes into the transition. The edit abandonment
     // above is business logic: it happens in every case.
     withTransition(() => {

@@ -245,7 +245,8 @@
     $$("#modal-welcome [data-gear]").forEach(b => setPressed(b, true));
     $$("#modal-welcome .wl-brewer-art").forEach((el, i) => UI.paintBrewer(el, i === 0 ? "Brikka" : "Switch"));
     const dial = $("#welcome-dial");
-    if (dial && !dial.value) { dial.value = fallbacks.dial; dial.dispatchEvent(new Event("input", { bubbles: true })); }
+    // The setting of now: the one left from a first opening was put back on closing.
+    if (dial) { dial.value = fallbacks.dial; dial.dispatchEvent(new Event("input", { bubbles: true })); }
     storeSubtitle();
     chooseStore(DATA.state.dirHandle ? "folder" : wl.store);
     // Seen again on purpose, over real cups: the demo would replace them, its button goes.

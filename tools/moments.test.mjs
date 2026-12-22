@@ -301,5 +301,17 @@ const ids = list => list.map(m => m.id);
   check("the first cup back carries the streak on, trip days not counted", after.current === 4, String(after.current));
 }
 
+// v10.01: a record streak that spans a declared absence is a milestone too, on a day that has a cup.
+{
+  const cup = (id, day) => ({ id, date_time: day + "T08:00", score_10: 6, coffee_id: "c", recipe: "r" });
+  const days = ["2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01"];
+  const cups = days.map((d, i) => cup("s" + i, d));
+  const away = TOOLS.awayParse(TOOLS.awaySerialize([{ from: "2026-10-14", to: "2026-10-28" }]));
+  const streak = MILESTONES.compute(cups, away).find(m => m.kind === "streak");
+  check("the streak across the trip is reached", !!streak && streak.n === 9, JSON.stringify(streak));
+  check("on a day with a cup, never an away day", !!streak && days.includes(streak.date) && !!streak.cupId, JSON.stringify(streak));
+  check("without the absence, no streak", !MILESTONES.compute(cups).some(m => m.kind === "streak"));
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

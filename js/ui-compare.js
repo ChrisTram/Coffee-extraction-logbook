@@ -275,7 +275,7 @@
       else if (typeof history.replaceState === "function") history.replaceState(null, "", "#history");
     }
     const y = view.scrollY;
-    if (typeof window.scrollTo === "function") requestAnimationFrame(() => window.scrollTo({ top: y }));
+    if (typeof window.scrollTo === "function") requestAnimationFrame(() => { if (UI.nav.screenName === "history") window.scrollTo({ top: y }); });
   }
 
   /* Called at the end of every history render: the page follows the data

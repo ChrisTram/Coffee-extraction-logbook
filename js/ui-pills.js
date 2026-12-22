@@ -40,6 +40,7 @@
       if (entry.descriptors.has(t)) entry.descriptors.delete(t);
       else entry.descriptors.add(t);
       setPressed(b, entry.descriptors.has(t));
+      UI.scheduleDraft();
     });
   }
 

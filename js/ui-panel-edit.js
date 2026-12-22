@@ -96,8 +96,8 @@
     if (value === "" || value === undefined || value === null) return "";
     if (key === "grind") return String(value);
     if (key === "time") {
-      const s = Number(value);
-      return Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0") : "";
+      const s = Math.round(Number(value));
+      return Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "";
     }
     const n = Number(value);
     return Number.isFinite(n) ? n.toLocaleString(locale || "fr-FR", { maximumFractionDigits: 1, useGrouping: false }) : String(value);
@@ -205,7 +205,8 @@
     const row = rowOf(id);
     if (!row) return null;
     const keys = changedFields(row, changes);
-    if (!keys.length) return null;
+    // Back to what is stored: nothing to write, and the dial follows the stored score again.
+    if (!keys.length) { if (ed && shown === id) ed.ratingDirty = false; return null; }
     const saved = await DATA.editExtraction(id, editedRow(row, changes));
     if (!saved) return null;
     if (keys.includes("score_10") || keys.includes("failed")) ratingSaved(saved, before);
@@ -324,7 +325,8 @@
     if (!ed || !shown) return;
     ed.ratingDirty = true;
     paintRating();
-    queue(shown, ratingPayload(rowOf(shown), UI.isRatingEmpty(ed.slider) ? "" : ed.slider.value, ed.failed.checked), RATING_MS);
+    // Against the cup with what waits to be written: put back in time, a score must cancel the one waiting.
+    queue(shown, ratingPayload(viewOf(rowOf(shown)), UI.isRatingEmpty(ed.slider) ? "" : ed.slider.value, ed.failed.checked), RATING_MS);
   }
 
   /* Saved: the line, its « Annuler », and the moment of a first 9 or 10
@@ -529,14 +531,14 @@
     const r = ed.root;
     ed.failed.addEventListener("change", () => {
       if (!shown) return;
-      queue(shown, ratingPayload(rowOf(shown), UI.isRatingEmpty(ed.slider) ? "" : ed.slider.value, ed.failed.checked), 0);
+      queue(shown, ratingPayload(viewOf(rowOf(shown)), UI.isRatingEmpty(ed.slider) ? "" : ed.slider.value, ed.failed.checked), 0);
     });
     ed.clear.addEventListener("click", () => {
       if (!shown) return;
       ed.slider.value = "5";
       UI.markRating(ed.slider, true);
       paintRating();
-      queue(shown, ratingPayload(rowOf(shown), "", ed.failed.checked), 0);
+      queue(shown, ratingPayload(viewOf(rowOf(shown)), "", ed.failed.checked), 0);
       UI.focusRating(ed.slider);
     });
     ed.undoBtn.addEventListener("click", undoRating);
@@ -549,6 +551,8 @@
       ev.stopPropagation();
       flush();
       if (UI.panelStep) UI.panelStep(ev.key === "ArrowDown" ? 1 : -1);
+      // The next cup may be rated already: the dial keeps the focus all the same.
+      if (shown) focusDial();
     }, true);
     // A drag ends: the score goes out now.
     ed.host.addEventListener("pointerup", () => { if (pending.id) { clearTimeout(pending.timer); pending.timer = setTimeout(flush, 120); } });

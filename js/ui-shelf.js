@@ -30,7 +30,6 @@
     const [a, m, j] = String(s || "").slice(0, 10).split("-").map(Number);
     return a && m && j ? new Date(a, m - 1, j).toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" }) : "";
   }
-  const grams = e => Number(e.dose_g) || fallbacks.dose;
   const newest = (a, b) => String(b.date_time || "").localeCompare(String(a.date_time || ""));
 
   // ---------- The strip at the top ----------
@@ -42,8 +41,14 @@
     const coffees = new Map(DATA.state.coffees.map(c => [c.id, c]));
     return BAGS.cupCost(DATA.state.extractions.filter(e => String(e.date_time).slice(0, 10) >= since && String(e.date_time).slice(0, 10) <= t)
       .map(e => {
-        const bag = DATA.bagAtDate(e.coffee_id, e.date_time), c = coffees.get(e.coffee_id) || {};
-        return { grams: grams(e), price: bag ? bag.price_vnd : c.price_vnd, size: bag ? bag.bag_size_g : c.bag_size_g };
+        // A blend pays each coffee at its own price; one unknown price, and the cup has none (as js/data-calcs.js).
+        const parts = [{ id: e.coffee_id, g: TOOLS.gramsFrom(e, e.coffee_id, fallbacks.dose) }].concat(TOOLS.blendParts(e));
+        const costs = parts.map(p => {
+          const bag = DATA.bagAtDate(p.id, e.date_time), c = coffees.get(p.id) || {};
+          const price = Number(bag ? bag.price_vnd : c.price_vnd), size = Number(bag ? bag.bag_size_g : c.bag_size_g);
+          return price > 0 && size > 0 ? price / size * p.g : null;
+        });
+        return costs.includes(null) ? {} : { grams: 1, size: 1, price: costs.reduce((a, b) => a + b, 0) };
       }));
   }
 

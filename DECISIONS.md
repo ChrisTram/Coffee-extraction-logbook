@@ -3624,3 +3624,42 @@ d'achat, barrés, pour qu'on sache pourquoi on ne les prend pas.
 AU CARNET. Un café déjà bu ou commandé est relié à sa fiche du carnet par un
 bout de son nom : la pastille dit les grammes qui restent, comme partout
 ailleurs.
+
+### v10.01 : la relecture des fichiers d'affichage
+
+Chris : « relis aussi les fichiers d'affichage que t'as pas relus ». Tous les
+fichiers js/ui-*.js et les feuilles de style, lus en entier. Ce qui change une
+règle, et pas seulement un défaut :
+
+LA TASSE MODIFIÉE EST UN FAIT. Elle a été brassée comme ça : sa recette, sa
+tasse et son lait restent, même retirés des listes depuis (une ligne est
+ajoutée au menu le temps de l'édition). Changer son café ne la passe plus aux
+réglages que ce café recommande : c'est une correction, pas une nouvelle tasse.
+
+UNE ÉDITION N'EFFACE PAS LA TASSE EN COURS. Le brouillon est écrit à
+l'ouverture de l'édition et rendu à la fin, enregistrée ou abandonnée
+(`endEdit`). Le chrono, lui, repart de zéro.
+
+UN BROUILLON, C'EST CE QUE CHRIS A TOUCHÉ. L'eau préremplie par la recette
+suffisait à faire passer un formulaire vierge pour un brouillon. `entry.touched`
+devient vrai à la première saisie dans le formulaire, et lui seul (avec la
+note, les goûts, les temps, le commentaire) fait un brouillon. Ce qui a été
+réglé à la main (molette, tasse, lait, eau) revient avec son drapeau : changer
+de recette après une reprise n'écrase pas la molette.
+
+LES ÉTAPES SE LISENT DANS LA LANGUE AFFICHÉE. Remuer, ouvrir la vanne, son
+état : le code cherche ces mots dans le texte de l'étape, traduit ou non. Un
+test compare les deux langues sur toutes les recettes Switch.
+
+LE FORMULAIRE EST `novalidate`. Le navigateur refusait une valeur entre deux
+pas (92,5 °C, possible dans le panneau). Les bornes restent vérifiées à
+l'enregistrement, avec le message du navigateur.
+
+LA DÉMO NE TOUCHE À RIEN DE PERSONNEL, paliers et histoire du mois compris.
+
+LAISSÉ TEL QUEL. La saisie rapide écrit la mouture de la recette, affichée
+dans le panneau, et non l'endroit où est resté le moulin (v9.82) : elle ne
+montre pas de cadran, donc rien pour dire de tourner.
+
+js/ui-entry-cups.js : les menus tasse et eau, sortis de js/ui-entry.js qui
+dépassait les 1200 lignes admises.

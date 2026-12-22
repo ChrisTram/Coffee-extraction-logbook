@@ -104,10 +104,11 @@ const BAGS = (() => {
   }
 
   /* The cups of a bag: those whose bag at their date is this one. `bagOf`
-     is DATA.bagAtDate. Returns { n, average } over the rated ones too. */
+     is DATA.bagAtDate. Returns { n, average }: n counts them all, the average
+     leaves the failed cups and the blends out, like the coffee's own. */
   function bagCups(extractions, coffeeId, bagId, bagOf) {
     const own = (extractions || []).filter(e => e.coffee_id === coffeeId && (!bagId || (bagOf(coffeeId, e.date_time) || {}).id === bagId));
-    const scores = own.filter(rated).map(e => num(e.score_10));
+    const scores = own.filter(e => rated(e) && !failed(e)).map(e => num(e.score_10));
     return { n: own.length, rated: scores.length, average: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null };
   }
 

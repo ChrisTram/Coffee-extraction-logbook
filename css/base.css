@@ -571,7 +571,7 @@ button { font-family: inherit; }
 /* My best settings screen: one card per coffee. */
 #tuning-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: var(--gap-cards);
 }
 .setting { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }

@@ -160,6 +160,13 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && DATA.syncPossible()) DATA.synchronize(false);
     });
+    /* The home speaks in « il y a 3 min » and in days (v10.01): reopened hours
+       later, it said the same until something else redrew it. */
+    let leftAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") { leftAt = Date.now(); return; }
+      if (leftAt && Date.now() - leftAt > 60000 && UI.nav.screenName === "dashboard") UI.renderDashboard();
+    });
     /* A failed local write no longer goes unnoticed (v8.71). */
     let storageWarned = false;
     window.addEventListener("carnet-storage-failed", () => {
@@ -280,7 +287,7 @@
       UI.updateSyncStatus();
       // The rest is only redone if its table moved (a cup changes neither coffees, nor recipes, nor cups).
       const coffees = DATA.state.coffees, recipes = DATA.state.recipes;
-      ifChanged("coffees", coffees, () => { UI.fillCoffeeSelect(); fillRecommendedRecipeSelect(); });
+      ifChanged("coffees", coffees, () => { UI.fillCoffeeSelect(); fillRecommendedRecipeSelect(); UI.fillFilters(); });
       ifChanged("filtres", DATA.state.extractions, UI.fillFilters);
       ifChanged("recipes", recipes, () => {
         UI.fillRecipeSelect();
@@ -288,7 +295,10 @@
       });
       ifChanged("cups", DATA.state.cups, UI.fillCupSelect);
       UI.fillWaterSelect();
+      // After loadFallbacks above: without any cup, the grinder stands where Settings says.
+      if (UI.nav.screenName === "entry") UI.refreshEntryGrind();
       if (UI.isQuickOpen()) UI.updateQuickPanel();
+      if (UI.nav.screenName === "guide") UI.refreshGuideFigures();
       renderCurrentScreen();
     });
   }

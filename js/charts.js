@@ -373,7 +373,7 @@ const CHARTS = (() => {
             label: ctx => {
               const it = items[ctx.dataIndex];
               const extra = it.extra ? " (" + it.extra + ")" : "";
-              return " " + ctx.parsed.x.toFixed(1) + extra;
+              return " " + ctx.parsed.x.toLocaleString(I18N.locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + extra;
             },
           } },
         },
@@ -417,7 +417,7 @@ const CHARTS = (() => {
         plugins: {
           tooltip: { callbacks: { label: ctx => {
             const p = ctx.raw;
-            return " " + (p.name || "") + " : " + p.x + " " + unit + ", note " + p.y;
+            return " " + (p.name || "") + " : " + p.x + " " + unit + ", " + I18N.t("detail_score").toLowerCase() + " " + Number(p.y).toLocaleString(I18N.locale());
           } } },
         },
         scales: {
@@ -451,7 +451,7 @@ const CHARTS = (() => {
             labels: { generateLabels: ch => Chart.defaults.plugins.legend.labels
               .generateLabels(ch).map(l => ({ ...l, text: shortLabel(l.text) })) },
           },
-          tooltip: { callbacks: { title: ctx => labels[ctx[0].dataIndex] || "" } },
+          tooltip: { callbacks: { title: ctx => I18N.diag(labels[ctx[0].dataIndex] || "") } },
         },
       },
     });
@@ -488,7 +488,7 @@ const CHARTS = (() => {
     // the legend useful: 1, 2, 3, 4 and more.
     const levelOf = v => (v <= 0 ? 0 : Math.min(4, v));
 
-    let svg = '<svg viewBox="0 0 ' + width + " " + height + '" class="heatmap-svg" role="img" aria-label="' + I18N.t("heatmap_aria") + '">';
+    let svg = '<svg viewBox="0 0 ' + width + " " + height + '" class="heatmap-svg" role="group" aria-label="' + I18N.t("heatmap_aria") + '">';
     [0, 2, 4, 6].forEach(j => {
       svg += '<text x="0" y="' + (high + j * (cell + gap) + cell - 4) + '" class="hm-label">' + DAY_NAMES[j] + "</text>";
     });
@@ -519,7 +519,7 @@ const CHARTS = (() => {
         const isToday = key === todayKey;
         svg += '<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell +
           '" rx="3" class="hm-cell hm-n' + level + (off ? " hm-away" : "") + (isToday ? " hm-today" : "") +
-          '" tabindex="0" data-tip="' +
+          '" role="img" tabindex="0" data-tip="' +
           localDate + " : " + count + (info ? ", " + info : "") + '"></rect>';
         d.setDate(d.getDate() + 1);
       }
@@ -698,7 +698,7 @@ const CHARTS = (() => {
 
   // ---------- Home-made tooltip for the SVGs ----------
 
-  let tipEl = null;
+  let tipEl = null, tipTimer = 0;
   function attachTooltips(root) {
     if (!tipEl) {
       tipEl = document.createElement("div");
@@ -727,8 +727,22 @@ const CHARTS = (() => {
         tipEl.removeAttribute("hidden");
         tipEl.style.left = Math.min(e.clientX + 10, window.innerWidth - 220) + "px";
         tipEl.style.top = (e.clientY + 10) + "px";
-        setTimeout(() => tipEl.setAttribute("hidden", ""), 2500);
+        // One timer: the one of the previous cell closed this bubble early.
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => tipEl.setAttribute("hidden", ""), 2500);
       });
+      // From the keyboard: the cells take the focus, so they must say something.
+      n.setAttribute("aria-label", n.getAttribute("data-tip"));
+      n.addEventListener("focus", () => {
+        if (!n.matches(":focus-visible")) return;
+        const r = n.getBoundingClientRect();
+        clearTimeout(tipTimer);
+        tipEl.textContent = n.getAttribute("data-tip");
+        tipEl.removeAttribute("hidden");
+        tipEl.style.left = Math.min(r.left, window.innerWidth - 220) + "px";
+        tipEl.style.top = (r.bottom + 8) + "px";
+      });
+      n.addEventListener("blur", () => tipEl.setAttribute("hidden", ""));
     });
   }
 
