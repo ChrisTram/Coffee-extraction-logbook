@@ -227,11 +227,6 @@ const CHARTS = (() => {
     return registry[idCanvas];
   }
 
-  function destroyAll() {
-    Object.keys(registry).forEach(k => { registry[k].destroy(); delete registry[k]; });
-    pending.clear();
-  }
-
   // Bars of the number of extractions per day, the day's average rating as a
   // line, grams of coffee as a dotted line, caffeine and detail in the tooltip.
   /* Three visible series and not four. The coffee grams curve was a fourth
@@ -854,7 +849,7 @@ const CHARTS = (() => {
 
   return {
     C_BRIKKA, C_SWITCH, C_BOTH, C_DIAG, aromaWheel,
-    applyDefaults, destroyAll, loadChart,
+    applyDefaults, loadChart,
     barsAndLine30d, horizontalBars, machineComparison, scatter, diagnosticsRing,
     heatmap, diagram,
   };

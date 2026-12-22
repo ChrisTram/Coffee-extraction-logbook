@@ -197,13 +197,17 @@ function quantifiedCorrection(ext, steps, ground) {
   });
   const num = v => (v === "" || v === undefined || v === null || !Number.isFinite(Number(v)) ? null : Number(v));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* A setting already outside the usual range (v10.00) is a choice of the
+     recipe (the Neo Brew at 2.8.2): pulled back to the edge, « two clicks
+     coarser » became 40 clicks finer. The range only stops one inside it. */
+  const within = (from, to, a, b) => (from < a || from > b ? to : clamp(to, a, b));
   const levers = [];
   if (direction.grind && !ground) {
     const d = GRIND.parseDial(String(ext.grind_dial || ""));
     const range = GRIND.METHODS.find(m => m.id === String(ext.method || "").toLowerCase());
     if (d) {
       let c = d.clicks + direction.grind * p.step_clicks;
-      if (range) c = clamp(c, range.minC, range.maxC);
+      if (range) c = within(d.clicks, c, range.minC, range.maxC);
       c = clamp(c, 0, GRIND.MAX_CLICKS);
       if (c !== d.clicks) {
         levers.push({ lever: "grind", field: "grind_dial", from: ext.grind_dial, to: GRIND.dialFromClicks(c),
@@ -213,7 +217,7 @@ function quantifiedCorrection(ext, steps, ground) {
   }
   if (direction.heat) {
     if (ext.method === "Switch" && num(ext.temperature_c) !== null) {
-      const t = clamp(num(ext.temperature_c) + direction.heat * p.step_degrees, 80, 100);
+      const t = Math.min(100, within(num(ext.temperature_c), num(ext.temperature_c) + direction.heat * p.step_degrees, 80, 100));
       if (t !== num(ext.temperature_c)) levers.push({ lever: "temperature", field: "temperature_c", from: num(ext.temperature_c), to: t });
     } else if (ext.method === "Brikka" && num(ext.heat_level) !== null && direction.heat < 0) {
       // On the Brikka, never more heat (v8.74): it overheats the aluminium.

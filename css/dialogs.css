@@ -43,13 +43,6 @@
 .dw-plank { stroke: var(--lines); stroke-width: 2; }
 .dw-jar { cursor: pointer; }
 .dw-jar:focus-visible { outline: none; }
-.dw-jar:focus-visible .dw-glass, .dw-jar:hover .dw-glass { stroke-width: 2.5; }
-.dw-glass { fill: var(--panel-3); stroke: var(--lines); stroke-width: 1.5; }
-.dw-inside .dw-glass { stroke: var(--accent); }
-.dw-after .dw-glass { stroke: var(--danger); }
-.dw-before .dw-glass { stroke: var(--muted); }
-.dw-grains { fill: var(--accent); }
-.dw-lid { fill: var(--bar-neutral); }
 .dw-dial { fill: none; stroke: var(--lines); }
 .dw-dial-mid { fill: none; stroke: var(--lines-soft); stroke-dasharray: 3 3; }
 .dw-point-brikka { fill: var(--brikka); fill-opacity: 0.85; }
@@ -261,7 +254,6 @@ button.rc-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 
   display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem;
   padding: 3px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--lines);
 }
-.sh-chip-alert { color: var(--danger); }
 .sh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .sh-block { background: var(--panel-2); border-radius: var(--radius-small); padding: 14px 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
 .sh-h { margin: 0; font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

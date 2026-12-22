@@ -423,8 +423,8 @@
         temp: vals.temp,
         dial: vals.dial.replace(/,/g, "."),
         heat_level: r.method === "Brikka" ? vals.heat_level : "",
-        // The displayed text followed the old target, it becomes wrong without this.
-        tempText: vals.temp ? vals.temp + " °C" : (r.method === "Brikka" ? I18N.t("param_temp_heat") : ""),
+        // The displayed text followed the old target. Another field changed (v10.00): it keeps its words.
+        tempText: String(r.temp === "" ? "" : r.temp) === vals.temp ? r.tempText : vals.temp ? vals.temp + " °C" : (r.method === "Brikka" ? I18N.t("param_temp_heat") : ""),
       });
       touched++;
     }

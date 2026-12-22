@@ -60,6 +60,10 @@ const DATA = (() => {
   /* Lays a tombstone. The date is used to decide against a possible rewrite
      of the same row on the other device. */
   function markDeleted(table, id) {
+    /* NEVER IN DEMO (v10.00). The demo's cups are e1 to e62, ids that real
+       cups from before v8.71 carry too: deleting one, or leaving the demo with
+       "empty", sent tombstones that erased those real cups everywhere. */
+    if (state.demoActive) return;
     if (!state.tombstones[table]) state.tombstones[table] = {};
     state.tombstones[table][id] = clockNow();
   }
@@ -203,12 +207,18 @@ const DATA = (() => {
   }
 
   let pendingWrite = null;
+  let writeWaiters = [];
   async function saveFiles() {
     if (!state.dirHandle) return false;
     // Groups writes that come close together.
     if (pendingWrite) clearTimeout(pendingWrite);
-    return new Promise(resolve => {
+    return new Promise(settle => {
+      // Every grouped caller gets the answer (v10.00): the earlier ones waited forever.
+      writeWaiters.push(settle);
       pendingWrite = setTimeout(async () => {
+        const waiters = writeWaiters;
+        writeWaiters = [];
+        const resolve = ok => waiters.forEach(done => done(ok));
         try {
           /* WITHOUT ASKING (v8.72). The permission request, made here from a
              timer, outside any gesture, was silently refused after a restart:
@@ -228,17 +238,21 @@ const DATA = (() => {
     });
   }
 
+  /* Leaving the demo with real data coming in, a linked folder (v8.71) or an
+     import (v10.00): the 62 demo cups would have become real data, then gone
+     to the server. */
+  function dropDemoRows() {
+    if (!state.demoActive) return;
+    state.extractions = []; state.purchases = [];
+    state.coffees = STARTER_COFFEES.map(normalizeCoffee);
+    state.recipes = defaultRecipes(); state.cups = defaultCups();
+  }
+
   async function linkFolder(create) {
     const handle = await window.showDirectoryPicker({ mode: "readwrite" });
     if (!await checkPermission(handle)) throw new Error("Permission refusée");
     state.dirHandle = handle;
-    /* Linking a folder while leaving the demo (v8.71): the 62 demo cups
-       would have become real data, then gone to the server. */
-    if (state.demoActive) {
-      state.extractions = []; state.purchases = [];
-      state.coffees = STARTER_COFFEES.map(normalizeCoffee);
-      state.recipes = defaultRecipes(); state.cups = defaultCups();
-    }
+    dropDemoRows();
     if (create) {
       if (!state.coffees.length) state.coffees = STARTER_COFFEES.map(normalizeCoffee);
       if (!state.recipes.length) state.recipes = defaultRecipes();
@@ -328,7 +342,8 @@ const DATA = (() => {
     const table = detectTable(rows);
     if (!table) throw new Error(I18N.t("import_unknown"));
     const def = IMPORT[table];
-    const currentRows = state[table];
+    // In demo, what is on screen is not his: the file is compared with nothing.
+    const currentRows = state.demoActive ? [] : state[table];
     const byId = new Map();
     let withoutId = 0, duplicates = 0;
     rows.map(def.norm).forEach(l => {
@@ -350,6 +365,7 @@ const DATA = (() => {
 
   async function importCsvText(text) {
     const p = prepareImport(text);
+    dropDemoRows();
     if (p.table === "all") {
       const merged = SYNC.mergeStates(localPayload(), p.doc);
       adoptTables(merged);
@@ -372,9 +388,7 @@ const DATA = (() => {
       "application/json;charset=utf-8");
   }
 
-  function exportCoffees() { download(csvFileName("coffees"), CSV_TEXT.coffees()); }
   function exportExtractions(list) { download(csvFileName("extractions"), CSV_TEXT.extractions(list)); }
-  function exportRecipes() { download(csvFileName("recipes"), CSV_TEXT.recipes()); }
 
   // ---------- Demo ----------
 
@@ -564,6 +578,8 @@ const DATA = (() => {
     const sentGeneration = generation;
     try {
       const received = await SYNC.exchange(localPayload());
+      // The demo was opened during the exchange (v10.00): nothing real mixes with it.
+      if (state.demoActive) { state.syncState = "demo"; return state.syncState; }
       tablesBefore = JSON.stringify(localPayload().tables);
       // The cups this device has on return, its own included (Q13).
       const cupsBefore = new Set(state.extractions.map(e => e.id));
@@ -714,20 +730,30 @@ const DATA = (() => {
 
   async function addRecipe(recipe) {
     const r = stampRow(normalizeRecipe(recipe));
-    let n = 1;
-    let id = "r" + n;
-    while (state.recipes.some(x => x.id === id)) { n++; id = "r" + n; }
-    r.id = id;
+    // Like every other row (v10.00): "r1" made on two devices was one recipe for the sync.
+    r.id = newId("r", state.recipes);
     state.recipes.push(r);
     await persist();
     return r;
+  }
+
+  /* A renamed recipe is followed by its cups and its coffees. STAMPED
+     (v10.00): without a new date, the sync saw two versions of the same age and
+     could bring the old name back, leaving the cups without their recipe. */
+  function followRecipeName(oldName, newName) {
+    if (!oldName || oldName === newName) return;
+    state.extractions.forEach(e => { if (e.recipe === oldName) { e.recipe = newName; stampRow(e); } });
+    state.coffees.forEach(c => { if (c.recommended_recipe === oldName) { c.recommended_recipe = newName; stampRow(c); } });
   }
 
   async function editRecipe(id, recipe) {
     const idx = state.recipes.findIndex(x => x.id === id);
     if (idx < 0) return null;
     const oldName = state.recipes[idx].name;
-    const r = stampRow(normalizeRecipe(recipe));
+    /* What the caller does not name stays (v10.00): the recipe form has no field
+       for the family, the variant, the milk nor the typical volume, and
+       saving it erased them. */
+    const r = stampRow(normalizeRecipe({ ...state.recipes[idx], ...recipe }));
     r.id = id;
     // An original recipe keeps its structural markers (4:6 variants).
     if (isOriginalRecipe(id)) {
@@ -735,11 +761,7 @@ const DATA = (() => {
       r.has_variants = originalRecipe.has_variants;
     }
     state.recipes[idx] = r;
-    // If the name changes, follow it in the extractions and the coffees.
-    if (oldName && r.name !== oldName) {
-      state.extractions.forEach(e => { if (e.recipe === oldName) e.recipe = r.name; });
-      state.coffees.forEach(c => { if (c.recommended_recipe === oldName) c.recommended_recipe = r.name; });
-    }
+    followRecipeName(oldName, r.name);
     await persist();
     return r;
   }
@@ -758,10 +780,7 @@ const DATA = (() => {
     else {
       const oldName = state.recipes[idx].name;
       state.recipes[idx] = r;
-      if (oldName && oldName !== r.name) {
-        state.extractions.forEach(e => { if (e.recipe === oldName) e.recipe = r.name; });
-        state.coffees.forEach(c => { if (c.recommended_recipe === oldName) c.recommended_recipe = r.name; });
-      }
+      followRecipeName(oldName, r.name);
     }
     await persist();
     return r;
@@ -778,9 +797,7 @@ const DATA = (() => {
   // ---------- Cups: mutations ----------
 
   async function addCup(label, capacity) {
-    let n = 1, id = "tp" + n;
-    while (state.cups.some(x => x.id === id)) { n++; id = "tp" + n; }
-    state.cups.push(stampRow(normalizeCup({ id, name: label, capacity_ml: capacity })));
+    state.cups.push(stampRow(normalizeCup({ id: newId("t", state.cups), name: label, capacity_ml: capacity })));
     await persist();
   }
 
@@ -869,7 +886,7 @@ const DATA = (() => {
     usualDose, bagGauge, bagRecord, weighJar: DATA_CALCS.weighJar,
     calcs, coffeeOf,
     linkFolder, unlinkFolder, reauthorizeFolder, saveFiles,
-    importCsvText, analyzeImport, exportAll, exportCoffees, exportExtractions, exportRecipes,
+    importCsvText, analyzeImport, exportAll, exportExtractions,
     loadDemo, clearData,
     addExtraction, editExtraction, deleteExtraction, restoreExtraction,
     addCoffee, editCoffee,

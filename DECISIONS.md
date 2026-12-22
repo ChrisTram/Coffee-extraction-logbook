@@ -3505,6 +3505,23 @@ CELLES QU'IL BRASSE D'ABORD, dès trois recettes brassées ; les autres sont à
 un bouton. La Brikka n'y est pas : pas de vanne, pas de versées, rien à
 comparer sur ce dessin.
 
+### v10.00 : la relecture du code, ce qui perdait des données
+
+- **L'écriture du serveur compare avant d'écrire.** D1 n'a pas de transaction
+  entre un SELECT et un UPSERT séparés par du JavaScript. Le téléphone et le
+  connecteur qui partaient ensemble lisaient le même document, et le second
+  effaçait la tasse du premier. `updated_at` sert de révision, il avance toujours.
+- **Aucune suppression ne sort de la démo.** Ses ids sont ceux de vraies tasses
+  d'avant la v8.71 : quitter la démo pouvait effacer ces tasses partout. Changer
+  les ids de la démo n'aurait pas protégé un onglet déjà ouvert dessus.
+- **Un renommage de recette est une modification des tasses.** Sans date, la
+  fusion à égalité pouvait rendre l'ancien nom, et la tasse perdait sa recette.
+- **Le formulaire de recette complète la recette, il ne la remplace plus.** Il n'a
+  pas de champ pour la famille, le lait et le volume : les enregistrer les
+  effaçait. Le rattrapage ne touche qu'une valeur vide d'une recette d'origine.
+- **Une réponse perdue n'est pas un échec.** Le connecteur disait « réessaie »
+  alors que l'ajout avait pu passer : un second sachet, ou une seconde tasse.
+
 ## Tests
 
 ### Ce que chaque suite couvre, et le bug qui l'a motivée

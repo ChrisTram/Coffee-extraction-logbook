@@ -1,13 +1,12 @@
 # DOCUMENTATION technique : Carnet d'extraction
 
-Doc de référence, à lire EN ENTIER avant de toucher au code : elle décrit ce qui
-existe et comment ça tient. Elle est courte à dessein. Le POURQUOI de chaque
+Doc de référence : elle décrit ce qui existe et comment ça tient. Avant de
+toucher au code, lire les sections 1, 2, 11 et 12 et celles de la zone concernée
+(données : 3, 4 et 9 en plus). Le POURQUOI de chaque
 choix, les bugs trouvés et le raisonnement qui a mené là vivent dans
 `DECISIONS.md`, classés par thème : on n'y lit que la partie qui concerne la zone
 qu'on touche. L'historique des versions est dans `CHANGELOG.md`. Commencer par
 `START-HERE.md` si tu arrives sans contexte.
-
-Dernière mise à jour : v8.31, 2026-09-19.
 
 ## 1. Vue d'ensemble
 
@@ -17,9 +16,9 @@ dépendance réseau : Chart.js 4.4.4 est embarqué dans `js/vendor/chart.umd.js`
 et chargé à la demande, les deux polices de la direction artistique sont dans
 `css/fonts/` (jamais un CDN, voir section 10). Les scripts sont des scripts classiques (pas de modules
 ES, ils ne marchent pas en `file://`), tous en `defer`, dans l'ordre de
-`index.html`. Chaque fichier expose un objet global (`OUTILS`, `I18N`, `GRIND`,
-`DATA_*`, `DATA`, `SYNC`, `REGLAGES`, `CHARTS`, `UI`) ou des constantes globales
-(`RECETTES_DEPART`, etc.).
+`index.html`. Chaque fichier expose un objet global (`TOOLS`, `I18N`, `GRIND`,
+`DATA_*`, `DATA`, `SYNC`, `TUNING`, `CHARTS`, `UI`) ou des constantes globales
+(`STARTER_RECIPES`, etc.).
 
 HUIT écrans dans une page unique, bascule par nav et hash. La liste fait foi dans
 `SCREEN_NAMES` (`js/ui-core.js`) : dashboard, entry, history, analytics, coffees,
@@ -51,16 +50,16 @@ NAVIGATION (refonte Comptoir, v8.1). **Un seul élément `.rail` dans le DOM, de
 mises en page.** À partir de 1024 px c'est un rail fixe à gauche de 232 px qui
 porte tous les écrans, la marque, le bouton « Nouvelle tasse », l'état de synchro,
 les bascules langue et thème et le bouton Données. En dessous, le même élément
-devient la feuille « Plus » qui monte du bas, et `.barre-bas` prend les trois
+devient la feuille « Plus » qui monte du bas, et `.bottom-bar` prend les trois
 écrans quotidiens plus l'entrée « Plus ». Le CSS masque alors les entrées en
 double, la marque et « Nouvelle tasse ».
 
 Le rail et la feuille sont le MÊME élément parce que `app.js` adresse
-`#btn-lang`, `#btn-theme` et `#btn-donnees` par identifiant : deux exemplaires
+`#btn-lang`, `#btn-theme` et `#btn-data` par identifiant : deux exemplaires
 et le second serait muet. Un test refuse que ces identifiants apparaissent deux
 fois.
 
-Toutes les entrées portent `.nav-btn` et `data-ecran` : `activerEcran()` et le
+Toutes les entrées portent `.nav-btn` et `data-screen` : `activateScreen()` et le
 câblage d'`app.js` les traitent déjà toutes, la navigation n'a rien appris de
 nouveau. Les icônes sont des SVG en trait de 1,8 px, jamais des emoji, et un
 test le vérifie. Sur ordinateur « Nouvelle tasse » ouvre la saisie complète.
@@ -122,33 +121,33 @@ d'identifiant bat la classe, et c'est ainsi que l'historique s'est retrouvé cal
 LES INSIGHTS (« Ce que tes données disent »). Dix règles dans `ui-findings.js`
 (dont, depuis la v8.42, la température de l'eau du Switch par tranches, l'eau
 préchauffée de la Brikka et l'agitation du Switch, chacune limitée à sa machine),
-chacune rendant `{ text, haut, bas, confiance }` ou `null` via `constat()`,
-où `haut` et `bas` sont `{ libelle, note, n }`. `rendreInsights()` en fait une
+chacune rendant `{ text, high, low, confidence }` ou `null` via `makeFinding()`,
+où `high` et `low` sont `{ label, note, n }`. `renderInsights()` en fait une
 phrase et une ligne de preuve : réglette de 0 à 10, les deux moyennes, la confiance et les effectifs. Les seuils
 d’affichage (0,4 point, 3 tasses par groupe) sont dans `MIN_GAP` et
-`MIN_SAMPLE`, ceux du « solide » dans `GAP_SOLIDE` et `N_SOLIDE`.
+`MIN_SAMPLE`, ceux du « solide » dans `SOLID_GAP` et `SOLID_N`.
 
 LES CHAMPS NOMBRE ÉTROITS. Chrome n’affiche ses flèches natives qu’à partir
 d’une certaine largeur : le champ Température (66 px) n’en avait aucune. Le
-sélecteur maison est `.champ-pas` + `.pas` dans la feuille de style, et
-`brancherPas()` dans `ui-entry.js` : tout champ nombre peut l’avoir en posant
-deux boutons `data-pas="1|-1" data-pas-champ="<id>"` à côté de lui.
+sélecteur maison est `.field-incr` + `.pas` dans la feuille de style, et
+`wireSteppers()` dans `ui-entry.js` : tout champ nombre peut l’avoir en posant
+deux boutons `data-incr="1|-1" data-incr-field="<id>"` à côté de lui.
 
-LES THÈMES. Trois palettes dans `css/base.css` (v8.34) : `html[data-theme="clair"]`,
-`html[data-theme="sombre"]` (Graphite, le sombre par défaut) et
-`html[data-theme="sombre"][data-sombre="nuit"]` (Nuit, qui ne redéfinit que ce qui
-change). `data-theme` dit la famille, `data-sombre` la palette ; les deux sont
-posés par le script en ligne du `<head>` (clés `theme` et `sombre` du
+LES THÈMES. Trois palettes dans `css/base.css` (v8.34) : `html[data-theme="light"]`,
+`html[data-theme="dark"]` (Graphite, le sombre par défaut) et
+`html[data-theme="dark"][data-palette="night"]` (Nuit, qui ne redéfinit que ce qui
+change). `data-theme` dit la famille, `data-palette` la palette ; les deux sont
+posés par le script en ligne du `<head>` (clés `theme` et `palette` du
 localStorage), et le bouton de thème fait le tour clair, Graphite, Nuit. La carte
 du chrono prend ses sous-surfaces dans `--cs-*`. Quatre surfaces par thème
-(`--fond`, `--panneau`, `--panneau-2`, `--panneau-3` pour le survol), des filets
-en alpha en sombre, et le relief par `--ombre-carte` et `--ombre-haut`, vides en
+(`--bg`, `--panel`, `--panel-2`, `--panel-3` pour le survol), des filets
+en alpha en sombre, et le relief par `--shadow-card` et `--shadow-top`, vides en
 clair. La couleur de fond du sombre vit à CINQ endroits à changer
 ensemble : la feuille de style, la balise `theme-color` d'`index.html`, la table
-`TEINTES` d'`ui-core.js` (une par palette), `manifest.json` et la page de
+`TINTS` d'`ui-core.js` (une par palette), `manifest.json` et la page de
 connexion de `worker/index.js` (ces deux derniers en Graphite). Les icônes en
-trait des boutons d'action viennent de `UI.icone(nom)`, la piste des curseurs
-de `UI.peindreCurseur(curseur)` (à appeler après toute écriture de `.value`).
+trait des boutons d'action viennent de `UI.icon(nom)`, la piste des curseurs
+de `UI.paintSlider(curseur)` (à appeler après toute écriture de `.value`).
 
 L'ACCENT DE TON CAFÉ (R3, v9.24, `js/ui-accent.js`). Le cuivre suit le café en
 cours : celui de la dernière tasse notée tant qu'il est sur l'étagère (pas
@@ -264,8 +263,8 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 
 | Fichier | Rôle |
 | --- | --- |
-| `js/tools.js` | fonctions pures partagées par toutes les couches : `moyenne`, `cleLocale`, version du site. Se charge en premier. |
-| `js/i18n.fr.js`, `js/i18n.js`, `js/i18n.en.js` | traduction : gabarits français (T), mécanisme et cartes, paquet anglais chargé à la demande |
+| `js/tools.js` | fonctions pures partagées par toutes les couches : `average`, `localDateKey`, version du site. Se charge en premier. |
+| `js/i18n.fr.js`, `js/i18n.fr2.js`, `js/i18n.js`, `js/i18n.en.js` | traduction : gabarits français (T) en deux fichiers (`fr2` : les écrans de la v9.18 et après), mécanisme et cartes, paquet anglais chargé à la demande |
 | `js/grind.js` | moulin : conversions, plages, validation |
 | `js/recipes.js` | semences : recettes, cafés, tasses, descripteurs, diagnostics, règles d'avertissement |
 | `js/buy-list.js` | la liste d'achat (v9.99) : chaque café de la recherche du 6 décembre, ses recettes conseillées ; `buyForRecipe` donne les cafés d'une recette, dessinés par js/ui-guide.js |
@@ -273,7 +272,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/data-csv.js` | format CSV, pur |
 | `js/data-schema.js` | colonnes, normalisation, semences des tables, pur |
 | `js/data-store.js` | IndexedDB, File System Access, téléchargement : primitives |
-| `js/data-calcs.js` | champs dérivés et lecture des sachets, lecture seule, lié à l'état par `pour(state)` |
+| `js/data-calcs.js` | champs dérivés et lecture des sachets, lecture seule, lié à l'état par `forState(state)` |
 | `js/data-migrations.js` | version de schéma et rattrapages de l'existant, même mécanisme |
 | `js/data.js` | POSSÈDE l'état ; mutations, import et export, démo, synchro, démarrage. La façade `DATA` expose le même nom pour chaque fonction, où qu'elle vive. |
 | `js/tuning.js` | meilleurs réglages par café, moyenne glissante, constats : calcul pur |
@@ -318,8 +317,8 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-shelf.js` | « Mes cafés », ce qui entoure les bocaux (v9.31) : le bandeau du stock, la frise des sachets, la carte de chaque sachet ouvert, l'origine d'un sachet à racheter, les tuiles des finis |
 | `js/ui-bag-end.js` | la fin d'un sachet (v9.18, Q9) : le bocal qui penche, le tampon, le sachet neuf, la reprise |
 | `css/stock.css` | la feuille du stock (v9.18), chargée après finishing.css |
-| `js/ui-coffee-sheet.js` | la fiche d'un café (v8.46), dialogue `#modale-fiche` |
-| `js/ui-brew.js` | le mode Brassage (v8.47), dialogue plein écran `#modale-brassage` |
+| `js/ui-coffee-sheet.js` | la fiche d'un café (v8.46), dialogue `#modal-sheet` |
+| `js/ui-brew.js` | le mode Brassage (v8.47), dialogue plein écran `#modal-brew` |
 | `js/ui-drawings.js` | les dessins en SVG maison (v8.49) : étagère, horloge, spectre, carte du moulin |
 | `js/ui-jar.js` | le bocal au gramme près (v9.13, Q8) : son dessin, et son mouvement quand les grammes changent |
 | `js/ui-moments.js` | l'arrivée du matin (v9.13, Q7) et le record qui brille (J6) |
@@ -337,7 +336,10 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-rate-sheet.js` | noter plus tard (v9.27) : « à noter » des listes, « Noter » de l'accueil, la feuille de note du téléphone |
 | `js/ui-home-charts.js` | les graphiques de l'accueil (v9.44, v9.45) : quelle recette pour quel café, tes sachets jusqu'à quand, tes 30 derniers jours ; SVG et HTML maison, parties pures `homeCodes`, `lastDays`, `cupX`, `scoreScale`, `recipeMatrix`, `bagLine` |
 | `js/ui-shortcuts.js` | les raccourcis clavier : la table SHORTCUTS, la décision, l'aide générée, l'astuce (v9.13, v9.19) |
+| `js/search.js` | le classement de « Chercher et agir » (v9.13), calcul pur : ce qui correspond, et dans quel ordre |
+| `js/ui-palette.js` | « Chercher et agir », Ctrl K (v9.13) : la palette, ses entrées et ses actions |
 | `js/app.js` | démarrage, navigation, thème, langue, modale de données, abonnement aux données |
+| `css/base.css`, `css/screens.css`, `css/dialogs.css`, `css/finishing.css` | les quatre premières feuilles, dans cet ordre : jetons, thèmes et navigation ; les écrans ; dialogues, Guide et saisie rapide ; responsive et écrasements |
 | `css/extras.css` | les styles de la v9.19 (O4, raccourcis, F2, O3), chargés après finishing.css |
 | `css/journal.css` | les styles du journal v9.20 (table, page de comparaison, scènes), chargée après `extras.css` |
 | `css/home.css` | la navigation N1, l'accueil L1, la page Analyses O1, l'histoire du mois O6 (v9.21), chargée après `journal.css` |
@@ -358,14 +360,14 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 commence par `const { $, $$, toast, ... } = UI;`. C'est une liaison de valeur,
 mais les noms empruntés sont des fonctions et des objets : ils ne changent jamais
 d'identité. **Ne jamais emprunter un `let`** : la déstructuration fige la valeur
-du chargement. L'état partagé est un OBJET muté en place (`saisie`, `chrono`,
-`tri`, `replis`, `nav`).
+du chargement. L'état partagé est un OBJET muté en place (`entry`,
+`sortState`, `fallbacks`, `nav`).
 
-**Les écrans s'appellent par `UI.`, jamais directement.** `UI.rendreHistorique()`
+**Les écrans s'appellent par `UI.`, jamais directement.** `UI.renderHistory()`
 est résolu au moment de l'appel, pas au chargement, ce qui autorise deux écrans à
 s'appeler mutuellement. Le noyau n'emprunte rien et ne connaît aucun écran.
 
-**Chaque écran câble ses propres contrôles** dans une fonction `cablerX()`
+**Chaque écran câble ses propres contrôles** dans une fonction `wireX()`
 exposée sur `UI` et appelée par `app.js`. Un identifiant d'écran (`#f-`, `#h-`,
 `#q-`, `#conv-`, `#param-`...) dans `app.js` est une régression, le test de
 frontières le refuse.
@@ -380,8 +382,8 @@ frontières le refuse.
   `tools.js`. Pas avant : un nom placé là est un engagement.
 - Un nouveau fichier JS : le déclarer dans `index.html` (avec `?v=`), `sw.js`,
   `tools/boot.test.mjs` (SCRIPTS), `tools/data.test.mjs` (SCRIPTS ou
-  FICHIERS_DATA ou SOURCE_UI) et `tools/modules.test.mjs` (FICHIERS ou
-  AUTRES_COUCHES). Les tests comparent ces listes entre elles et hurlent au
+  DATA_FILES ou SOURCE_UI) et `tools/modules.test.mjs` (FILES ou
+  OTHER_LAYERS). Les tests comparent ces listes entre elles et hurlent au
   premier oubli.
 - Aucun fichier JS ne dépasse 1 200 lignes, `app.js` ne dépasse pas 450. Ce sont
   des tests, pas des conseils.
@@ -490,7 +492,7 @@ blend_coffee_id, blend_g, blend2_coffee_id, blend2_g, water_name`
   écoulement de 5 secondes, la conduite de la flamme est devenue LA variable à
   régler, et elle n'était mesurée nulle part.
 - `descriptors` : tags séparés par `|`, valeurs françaises (la traduction EN
-  est purement d'affichage). La liste vit dans DESCRIPTEURS_GROUPES
+  est purement d'affichage). La liste vit dans DESCRIPTOR_GROUPS
   (recipes.js), 69 tags en 10 familles. Chaque tag a une définition
   courte dans TAGS_INFO (i18n.js, fr et en), affichée dans une bulle CSS au
   survol ou au focus (attribut data-info, styles « [data-info] » dans
@@ -508,16 +510,16 @@ blend_coffee_id, blend_g, blend2_coffee_id, blend2_g, water_name`
   le point : rangé avec les réglages il passait pour un raccourci redondant des
   deux valeurs acide et amer, alors qu'il nomme la CAUSE et pas les symptômes.
   Cocher acide et amer séparément empile deux corrections qui s'annulent, moudre
-  plus fin ET moudre plus grossier; `majCorrectionDiagnostic()` détecte cette
+  plus fin ET moudre plus grossier; `updateDiagnosticCorrection()` détecte cette
   combinaison et affiche une alerte qui renvoie vers la valeur combinée. `DIAGNOSTICS` reste
   la liste à plat, dérivée des groupes, et garde son rôle pour l'ordre de
   stockage, le filtre de l'historique et l'anneau. Chaque axe va du léger au
   franc, avec un "un peu" partout : sans nuance on coche le cran du dessus par
   défaut et le diagnostic devient faux. Les noms de groupe passent par
-  `I18N.groupe()`, donc par la carte GROUPES.
+  `I18N.group()`, donc par la carte GROUPES.
   Chaque diagnostic porte DEUX textes, assemblés par `infoDiagnostic()` en une
   bulle de deux lignes (`white-space: pre-line` sur la bulle) : QUAND le cocher
-  (`DIAGNOSTIC_QUAND`, une sensation en bouche à reconnaître) puis QUOI faire
+  (`DIAGNOSTIC_WHEN`, une sensation en bouche à reconnaître) puis QUOI faire
   (`DIAGNOSTIC_CORRECTIONS`). La correction seule disait quoi faire sans dire
   dans quel cas on se trouve, et une bonne correction appliquée au mauvais
   diagnostic empire la tasse suivante. Comme pour TAGS_INFO, aucun guillemet
@@ -525,7 +527,7 @@ blend_coffee_id, blend_g, blend2_coffee_id, blend2_g, water_name`
   Chaque diagnostic a sa correction dans DIAGNOSTIC_CORRECTIONS (fr,
   traduite via I18N.tr donc la phrase exacte doit exister comme clé dans
   UI); les corrections des diagnostics cochés s'empilent sous les pilules
-  (majCorrectionDiagnostic) et chaque pilule porte la sienne en bulle au
+  (updateDiagnosticCorrection) et chaque pilule porte la sienne en bulle au
   survol. À l'enregistrement l'ordre stocké suit celui de DIAGNOSTICS. Le
   filtre de l'historique matche si la valeur fait partie de la liste.
   Ajouter une valeur ne casse rien; en retirer une casserait l'historique
@@ -556,19 +558,21 @@ has_variants, active`. Seul le CSV aplatit en snake_case.
   tasse moins volume de café estimé.
 - `has_variants` 0/1 : active le bloc Tetsu (versements pilotables) : réservé au
   Tetsu 4:6, préservé à l'édition.
-- Les 11 recettes d'origine (RECETTES_DEPART dans recipes.js) sont
+- Les 15 recettes d'origine (STARTER_RECIPES dans recipes.js) sont
   restaurables une par une via "Rétablir la version d'origine".
 
-Recettes d'origine (v7.92) : trois Brikka, Brikka classique et sa variante
-(eau préchauffée), famille brikka-classique, et Brikka au lait ; huit Switch,
+Recettes d'origine : trois Brikka, Brikka classique et sa variante
+(eau préchauffée), famille brikka-classique, et Brikka au lait ; douze Switch,
 dans l'ordre d'affichage : The Coffee Chronicler's Recipe et (Sweet), famille
 chronicler, 15 g / 240 g ; Better 1 Cup (Hoffmann), 15 g / 250 g, percolation
 pure en cinq versements ; One and Done (Lance Hedrick), 15 g / 225 g, deux
 blooms puis un versement ; Le Costaud (Bloom) et (Immersion), famille costaud ;
-Tetsu 4:6 (variantes ; « The Tetsu Devil » jusqu'à la v8.65, pas de schéma v17) ; La Sherrycipe. Toutes portent la molette 1.5.0,
-la mouture que leur source recommandait est dans leur `note`. L'ordre
-d'affichage suit `RECETTES_DEPART` pour les recettes d'origine, les personnelles
-viennent après : `migrerDonnees` le rétablit à chaque chargement.
+Tetsu 4:6 (variantes ; « The Tetsu Devil » jusqu'à la v8.65, pas de schéma v17) ; La Sherrycipe ; Tetsu Neo Brew ;
+Tetsu Devil ; Emi Fukahori (MAME) ; Le Sandwich (Bøen). Toutes portent la molette
+1.5.2, sauf la Neo Brew (2.8.2) et l'Emi (1.7.0) ; la mouture que leur source
+recommandait est dans leur `note`. L'ordre
+d'affichage suit `STARTER_RECIPES` pour les recettes d'origine, les personnelles
+viennent après : `migrateData` le rétablit à chaque chargement.
 
 ### cups.csv (tasses.csv avant la v9.06)
 `id, name, capacity_ml`. Quatre par défaut (TASSES_DEPART) : Flat White Egg
@@ -604,14 +608,17 @@ plus importante :
    tout premier paquet. La fraîcheur affichée était donc fausse pour toujours dès
    le deuxième sachet. Chaque sachet porte maintenant la sienne.
 
-- `DATA.sachetCourant(cafeId)` : le dernier acheté, par `purchase_date`.
-- `DATA.stockSachet(cafeId, doseDefaut)` : `{format, consomme, restant, depuis,
-  dateTorrefaction, sachets}`, ou `null` si aucun format n'est connu (on
-  préfère ne rien afficher qu'un badge faux). Ne comptent QUE les extractions
-  postérieures à `purchase_date` : c'est tout l'intérêt de la table. Une extraction
+- `DATA.currentBag(coffeeId)` : le dernier ouvert, par `opened_date`. Un sachet sans
+  date d'ouverture attend au placard : il n'est le sachet en cours que si aucun
+  n'est ouvert, le dernier acheté d'abord.
+- `DATA.bagStock(coffeeId, defaultDose)` : `{format, consumed, remaining, since,
+  waiting, opened, roastDate, bags, corrected}`, ou `null` si aucun format n'est
+  connu (on préfère ne rien afficher qu'un badge faux). Ne comptent que les
+  extractions depuis l'ouverture (l'achat si elle est inconnue), ou après le
+  dernier comptage manuel (`remaining_g`, `remaining_at`). Une extraction
   sans dose compte pour la dose par défaut, sinon un oubli de saisie ferait croire
   à un sachet intact. Un dépassement s'affiche en NÉGATIF, on ne le masque pas.
-- `DATA.ajouterAchat()` recopie format, prix et date de torréfaction sur la fiche
+- `DATA.addPurchase()` recopie format, prix et date de torréfaction sur la fiche
   café, pour que tout ce qui lit encore la fiche reste cohérent avec le sachet en
   cours.
 - Dans « Mes cafés » (v9.18) : le verre du bocal rougit sous trois tasses, et un
@@ -925,7 +932,7 @@ IndexedDB, `cafe-tracker`.
 
 ## 4. Migrations : une version de schéma
 
-`migrerDonnees()` (dans `js/data-migrations.js`, lié à l'état par `pour(state)`)
+`migrateData()` (dans `js/data-migrations.js`, lié à l'état par `forState(state)`)
 fait deux choses de nature différente :
 
 - **Les rattrapages IDEMPOTENTS**, en tête de fonction : renommages de recettes,
@@ -933,16 +940,16 @@ fait deux choses de nature différente :
   feu des extractions historiques, sachet implicite. Ils se reconnaissent à leur
   condition (« si le champ est vide », « si le tag est absent »), donc les rejouer
   ne fait rien. Ils tournent à chaque démarrage.
-- **Les rattrapages À USAGE UNIQUE**, dans `PAS_DE_SCHEMA`. Ils changent une
+- **Les rattrapages À USAGE UNIQUE**, dans `SCHEMA_STEPS`. Ils changent une
   valeur SEMÉE vers une autre, donc les rejouer écraserait un réglage choisi
   entre temps. Leur mémoire est `schema_version`, rangée dans la ligne `settings`,
-  donc synchronisée avec les données. `appliquerSchema()` exécute les pas dont le
-  numéro dépasse la version du document, puis écrit `SCHEMA_ACTUEL`.
+  donc synchronisée avec les données. `applySchema()` exécute les pas dont le
+  numéro dépasse la version du document, puis écrit `CURRENT_SCHEMA`.
 
-POUR AJOUTER UNE MIGRATION : un pas de plus à la FIN de `PAS_DE_SCHEMA`, avec le
-numéro suivant, et `SCHEMA_ACTUEL` incrémenté. **Ne jamais renuméroter, ne
+POUR AJOUTER UNE MIGRATION : un pas de plus à la FIN de `SCHEMA_STEPS`, avec le
+numéro suivant, et `CURRENT_SCHEMA` incrémenté. **Ne jamais renuméroter, ne
 jamais insérer au milieu** : le numéro déjà écrit chez Chris est une promesse.
-Chaque pas ne touche QUE la valeur semée d'avant. Modifier `RECETTES_DEPART` ne
+Chaque pas ne touche QUE la valeur semée d'avant. Modifier `STARTER_RECIPES` ne
 change rien pour une installation existante : tout changement de valeur par
 défaut passe par un pas de schéma. Les tests font tourner le moteur sur quatre
 scénarios (sans version, déjà migré, en retard, rejeu après réglage manuel).
@@ -979,14 +986,14 @@ Trois mécanismes :
    grind.js passe par là.
 3. Cartes d'affichage pour les VALEURS DE DONNÉES : `I18N.diag()`,
    `I18N.tag()`, `I18N.tagInfo()` (définition courte d'un descripteur,
-   carte TAGS_INFO {fr, en}), `I18N.groupe()`, `I18N.tr()` (phrases
+   carte TAGS_INFO {fr, en}), `I18N.group()`, `I18N.tr()` (phrases
    mémorisées comme les corrections de diagnostic ou les variantes du
    Tetsu). Les valeurs stockées restent françaises, seul l'affichage change.
 
-À la bascule, app.js `rafraichirLangue()` re-rend tout ce qui est généré.
-`I18N.mol()` traduit le "à" des plages de molette ("0.8.3 à 1.5.4").
+À la bascule, app.js `refreshLanguage()` re-rend tout ce qui est généré.
+`I18N.dialRange()` traduit le "à" des plages de molette ("0.8.3 à 1.5.4").
 
-**Les attributs suivent la même règle que le texte.** `scanner()` enregistre
+**Les attributs suivent la même règle que le texte.** `scan()` enregistre
 `placeholder`, `title` et `aria-label`, mais SEULEMENT s'ils ont une entrée au
 dictionnaire `UI` de `js/i18n.en.js`. Toute nouvelle chaîne visible, texte ou
 attribut, doit donc exister en anglais ; deux tests le refusent sinon. Les zones
@@ -995,19 +1002,21 @@ régénère traduit déjà ce qu'il écrit. Détail et pièges : `DECISIONS.md`.
 
 ## 6. Le moulin (js/grind.js)
 
-Base officielle Timemore : 8,32 µm par cran, 50 crans par rotation, butée
-150 crans = 1248 µm. `parseDial("1.5.0")` retourne {rotation, numero, cran,
-crans, microns} ou null. 13 méthodes officielles (GRIND.METHODES) avec bornes
-en microns ET en crans (Espresso 178 à 380, Moka Pot 358 à 659, Steep 447 à
-825...). La notation molette est calculée, bornée à 3.0.0.
-`verifierPlage(methode, dial)` valide contre Moka Pot (Brikka) ou
+Une seule unité partout, le cadran imprimé sur le moulin (v9.91). Base officielle
+Timemore : 8,32 µm par cran, 50 crans par rotation, butée à 3.0.0 (150 crans). Les
+microns partent du point de contact des meules, réglé dans Paramètres, « Mon
+moulin » (`GRIND.setZero`, 0.0.2 chez Chris) : ce point ne change aucun réglage
+affiché. `parseDial("1.5.2")` retourne {rotation, number, click, clicks, microns}
+ou null. 13 méthodes officielles (GRIND.METHODS) avec bornes en microns ET en
+crans depuis le contact (Espresso 178 à 380, Moka Pot 358 à 659, Steep 447 à
+832...). La notation molette est calculée, bornée à 3.0.0.
+`checkRange(method, dial)` valide contre Moka Pot (Brikka) ou
 Steep-and-release (Switch), messages non bloquants.
-GRIND.REFERENCES : 1.2.0 Brikka bleu, 1.5.0 commun vert, 1.6.0 et 2.0.0
-Switch orange. Note : les microns affichés statiquement sont des "environ"
-recalculés en base 8,32 (500, 624, 666, 832).
+GRIND.REFERENCES : 1.2.2 Brikka bleu, 1.5.2 commun rose, 1.6.2 et 2.0.2
+Switch orange.
 
 Dans l'écran Guide, le moulin est un RÉGLAGE, pas un convertisseur : curseur en
-crans, repères cliquables, conseil vivant, bouton qui pose `replis.molette` (la
+crans, repères cliquables, conseil vivant, bouton qui pose `fallbacks.dial` (la
 même source que l'écran Paramètres). Raisons et pièges : `DECISIONS.md`.
 
 ## 6 bis. Accueil (js/ui-dashboard.js, js/ui-home.js) et Analyses (js/ui-analytics.js)
@@ -1130,7 +1139,7 @@ semaine (`#home-week`, `UI.weekSummary`) a quitté l'accueil en v9.45.
   point de sa cafetière, la recette et ses mesures, la note. Plus d'intertitre de
   jour, plus de goûts ni de commentaire (ils sont dans la tasse, à un toucher).
   Les règles sont dans css/home.css (`.home .table-latest`), deux lignes au
-  téléphone ; les petites cartes de la v8.82 (`@container dernieres`) sont
+  téléphone ; les petites cartes de la v8.82 (`@container latest`) sont
   parties.
 - **La dernière tasse, en petit** (v9.46) : la rangée de tête, le record, les
   goûts, le commentaire sur deux lignes au plus, et UNE ligne `.last-rank`
@@ -1314,7 +1323,7 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
 
 - **Dernière tasse** : le café en serif, la ligne de contexte (machine, recette,
   dose, temps, température, feu), les goûts, le commentaire, puis un pied avec
-  ratio, mouture, écoulement et coût (`piedDerniere`), et la note en gros à
+  ratio, mouture, écoulement et coût, et la note en gros à
   droite derrière un filet. Cliquer la carte ouvre l'extraction. LE RECORD QUI BRILLE
   (v9.13, J6) : quand cette tasse est la meilleure jamais notée sur le sachet EN COURS
   de son café (`DATA.bagRecord`, au moins deux tasses notées avant elle sur ce sachet,
@@ -1353,17 +1362,17 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
   tasse, la fiche d'un café sans tasse, « Mes cafés » vide.
 - **Chiffres clés** : quatre tuiles (aujourd'hui, cette semaine, note sur
   7 jours, régularité) plus trois lignes alignées en bas de carte pour le total,
-  la note globale et la caféine (`#kpis-secondaires`, un `<ul>`).
+  la note globale et la caféine (`#kpis-secondary`, un `<ul>`).
 - **Graphe 30 jours** : Chart.js, deux bandes sur le même axe des jours (v8.39), la
   note en haut, les tasses dessous. Depuis la v8.58 les tasses sont UN PAVÉ PAR TASSE :
   un jeu de barres empilées par rang de tasse (`pave: 1, 2, …`), séparées par un
   filet de la couleur de la carte ; l'échelle s'arrête au plus gros jour (au moins 2)
   avec un repère par tasse. L'infobulle ne montre que le premier pavé, qui porte le
   total du jour. Depuis la v8.61 chaque pavé a la couleur de SON café (jetons
-  `--cafe-1` à `--cafe-5`, les cinq cafés les plus bus du mois, gris pour le reste) :
-  `UI.rendreCafes30j(exts)` (ui-drawings.js) calcule le rang de couleur de chaque
-  tasse et écrit la légende `#legende-30j`, une pastille par café qui ouvre sa fiche
-  (`data-fiche`). Les pavés sortent de la légende Chart.js.
+  `--coffee-1` à `--coffee-5`, les cinq cafés les plus bus du mois, gris pour le reste) :
+  `UI.renderCoffees30d(exts)` (ui-drawings.js) calcule le rang de couleur de chaque
+  tasse et écrit la légende `#legend-30d`, une pastille par café qui ouvre sa fiche
+  (`data-sheet`). Les pavés sortent de la légende Chart.js.
 - **Ce que tes données disent** : les insights, sur carte sombre.
 - **Les 5 dernières** : une table, une ligne par tasse plus le commentaire
   tronqué sur une seconde ligne. Largeurs imposées par `<colgroup>`.
@@ -1374,63 +1383,63 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
   redemande un rendu au redimensionnement.
 - **Arranger** (v8.57, retiré en v9.69 avec la carte des dessins ; `drawingOrder()`
   lit encore l'ancien choix) : quels dessins voir et
-  dans quel ordre. Chaque dessin porte `data-dessin` ; le choix vit dans la colonne
-  `drawings` de la ligne de réglages (« etagere,!horloge,… », « ! » = masqué), donc se
-  synchronise. `UI.ordreDessins()` y ajoute en fin de liste, visible, tout dessin
+  dans quel ordre. Chaque dessin porte `data-drawing` ; le choix vit dans la colonne
+  `drawings` de la ligne de réglages (« shelf,!clock,… », « ! » = masqué), donc se
+  synchronise. `UI.drawingOrder()` y ajoute en fin de liste, visible, tout dessin
   inconnu du choix enregistré ; un dessin masqué n'est pas calculé.
 - **Chaque point est une tasse** (v8.55) : tout point de dessin qui représente une
   tasse porte `data-cup="<id>"` (horloge, spectre, carte du moulin, trajectoire,
-  courbe de la fiche). Un clic, capté en phase de capture sur `#carte-dessins` et
-  `#fiche-contenu`, ouvre `#bulle-tasse` : date, café, recette, réglages, goûts,
-  note, et « Modifier » (`chargerExtractionDansSaisie`) ou « Refaire »
-  (`refaireTasse`). La bulle est déplacée dans le `<dialog>` ouvert s'il y en a un,
+  courbe de la fiche). Un clic, capté en phase de capture sur les dessins et
+  `#sheet-content`, ouvre `#bubble-cup` : date, café, recette, réglages, goûts,
+  note, et « Modifier » (`loadExtractionIntoEntry`) ou « Refaire »
+  (`redoCup`). La bulle est déplacée dans le `<dialog>` ouvert s'il y en a un,
   sinon elle passerait sous la couche du dessus. Elle se ferme au clic ailleurs, à
   Échap et au défilement.
-- **Récap de la semaine** (v8.51, `#carte-recap`, `UI.donneesRecap()` dans
+- **Récap de la semaine** (v8.51, `#card-recap`, `UI.recapData()` dans
   js/ui-drawings.js) : la semaine passée, lundi à dimanche, en tête du tableau de bord
-  pendant la semaine suivante, jusqu'à « Refermer » (localStorage `recap-ferme`, clé
+  pendant la semaine suivante, jusqu'à « Refermer » (localStorage `recap-closed`, clé
   = le lundi de la semaine résumée). Tasses, moyenne, meilleure tasse, barres par
   jour, et des FAITS seulement s'ils sont vrais : écart avec la semaine d'avant (0,4
   point, trois notées de chaque côté), café qui fait la moitié des tasses, sachets
   ouverts. Rien sous deux tasses.
-- **Tes cafés en dessins** (v8.49, `#carte-dessins`, js/ui-drawings.js) : quatre
-  dessins, chacun raccourci vers la page qu'il résume (`data-raccourci` : cafes,
+- **Tes cafés en dessins** (v8.49, js/ui-drawings.js ; la carte est devenue des tuiles en v9.69) : quatre
+  dessins, chacun raccourci vers la page qu'il résume (`data-shortcut` : cafes,
   historique, diagnostics, moulin). L'étagère (un bocal par café actif avec sachet,
   le moins rempli d'abord, liseré selon la fenêtre de fraîcheur de la fiche ; un bocal
-  porte `data-fiche` et ouvre la fiche), l'horloge (tasses notées des 90 derniers
+  porte `data-sheet` et ouvre la fiche), l'horloge (tasses notées des 90 derniers
   jours à leur heure, rayon selon la note, couleur de la machine), le spectre (position
-  d'un diagnostic = le sens de mouture de `DIAGNOSTIC_LEVIERS`, « Équilibré » au
+  d'un diagnostic = le sens de mouture de `DIAGNOSTIC_LEVERS`, « Équilibré » au
   centre, une rangée par recette dès trois tasses), la carte du moulin (microns sur la
-  plage `GRIND.METHODES`, zone dorée = les trois crans à la meilleure moyenne dès
-  trois tasses). Rendus par `UI.rendreDessins()`, appelé par `rendreEcranCourant` et
+  plage `GRIND.METHODS`, zone dorée = les trois crans à la meilleure moyenne dès
+  trois tasses). Rendus par `UI.renderDrawings()`, appelé par `renderCurrentScreen` et
   à chaque notification de données sur le tableau de bord.
-  Depuis la v8.53, trois de plus : la frise des sachets (`UI.donneesFrise()` : un ruban
+  Depuis la v8.53, trois de plus : la frise des sachets (`UI.timelineData()` : un ruban
   par sachet des 90 derniers jours, de l'ouverture ou l'achat à la dernière tasse de
   ce café avant le sachet suivant, ou à aujourd'hui s'il est en cours et pas vide ;
   teinte = note moyenne ; un ruban ouvre la fiche), le podium des recettes
   (retiré en v9.68, avec la carte du moulin en double de la tuile « Le moulin »), et
-  ta progression (`REGLAGES.moyenneGlissante` sur cinq tasses, jalons = sachets
+  ta progression (`TUNING.rollingAverage` sur cinq tasses, jalons = sachets
   ouverts et premières tasses de chaque recette, les trois derniers nommés).
 - **Analyses** : note par café, Brikka contre Switch, goûts, arômes, diagnostics,
   note contre mouture, note par recette. L'onglet Arômes (v8.45) est la roue
-  `CHARTS.roueAromes()`, SVG maison : familles de `DESCRIPTEURS_GROUPES` au centre,
+  `CHARTS.aromaWheel()`, SVG maison : familles de `DESCRIPTOR_GROUPS` au centre,
   goûts autour, arc proportionnel au nombre de coches, opacité de l'accent selon la
   note moyenne (5 pâle, 8,5 plein). La famille choisie est gardée par roue, entre
   deux rendus. Rend le nombre de goûts dessinés, zéro montre la carte vide.
 
 ## 6 ter. Le Guide en bibliothèque (js/ui-guide.js, v8.52)
 
-Le sommaire (`.guide-onglets`) est la barre d'onglets du Guide : chaque section
-est enveloppée dans un `.guide-panneau` (`#gp-recipes`, `#gp-moulin`,
-`#gp-diagnostic`, `#gp-regles`, `#gp-vocabulaire`, `#gp-boutiques` qui porte aussi
-Quoi acheter et Règles d'achat, `#gp-materiel`, `#gp-messages`), un seul visible.
-`UI.montrerGuide(idCible)` montre le panneau qui contient la cible et y défile si
-elle n'est pas son titre ; l'onglet est retenu (localStorage `guide-onglet`),
+Le sommaire (`.guide-tabs`) est la barre d'onglets du Guide : chaque section
+est enveloppée dans un `.guide-panel` (`#gp-recipes`, `#gp-grinder`,
+`#gp-diagnostic`, `#gp-rules`, `#gp-vocabulary`, `#gp-shops` qui porte aussi
+Quoi acheter et Règles d'achat, `#gp-gear`, `#gp-messages`), un seul visible.
+`UI.showGuide(idCible)` montre le panneau qui contient la cible et y défile si
+elle n'est pas son titre ; l'onglet est retenu (localStorage `guide-tab`),
 Recettes par défaut. L'ordre du HTML ne change pas, un test le garde.
 
-Les recettes ont des filtres (`#biblio-filtres` : machine, cafés lavés, naturels et
-fermentés, localStorage `guide-filtre`). Le profil d'une recette
-(`UI.profilsRecette`) se lit dans son « Pour qui », la première phrase d'abord ;
+Les recettes ont des filtres (`#library-filters` : machine, cafés lavés, naturels et
+fermentés, localStorage `guide-filter`). Le profil d'une recette
+(`UI.recipeProfiles`) se lit dans son « Pour qui », la première phrase d'abord ;
 sans profil lisible elle paraît sous les deux. Chaque carte porte « Chez toi » :
 la moyenne des tasses notées de cette recette, et depuis la v9.19 (D2, `UI.recipeAtHome`,
 js/ui-tuning.js) la courbe de ses notes dans le temps, qui se dessine à l'ouverture et ouvre
@@ -1502,8 +1511,8 @@ maison via data-tip. Les couleurs de thème sont lues des variables CSS à la
 création : à chaque changement de thème ou de langue, les graphes sont
 re-créés.
 
-Chart.js est chargée à la demande par `chargerChart()` : toutes les fonctions
-Chart.js passent par `creer()`, point d'entrée unique avec file d'attente (le
+Chart.js est chargée à la demande par `loadChart()` : toutes les fonctions
+Chart.js passent par `create()`, point d'entrée unique avec file d'attente (le
 dernier appel par canvas gagne). Le SVG maison ne passe jamais par cette file.
 Les couleurs des séries : trois jetons protégés pour les machines (`--brikka`,
 `--switch`, `--deux`), et une série qui ne parle pas d'une machine ne les
@@ -1518,11 +1527,10 @@ couleur, une série ».
   restent visibles dans le panneau latéral (fiche recette complète : chips,
   étapes, pour quels cafés, cafés associés, note, pas à pas) et la fiche du
   café (profil, pastilles, prix au gramme, fraîcheur).
-- Avertissements non bloquants (recommandations, plage de mouture) et
-  BLOQUANTS (café non pur ou rang bơ en Switch : `cafeInterditSwitch`,
-  `avertissementsCombinaison` retourne {msgs, bloque}).
+- Avertissements, jamais bloquants : plage de mouture, café non pur ou rang bơ en
+  Switch, recommandations (`combinationWarnings` retourne `{ msgs }`).
 - Mise en page : le formulaire à gauche, une colonne fixe de 360 px à droite.
-  Le CHRONO est un enfant direct de `.saisie-layout`, placé AVANT le formulaire
+  Le CHRONO est un enfant direct de `.entry-layout`, placé AVANT le formulaire
   dans le DOM et remis en haut de la colonne de droite par la grille
   (`grid-row: 1`). Sous 1024 px la mise en page passe en bloc et il devient un
   bandeau collé en haut. Il vit replié, s'ouvre au démarrage et refuse de se
@@ -1532,7 +1540,7 @@ couleur, une série ».
   réglages (avec le pied ratio, microns, coût, caféine), en bouche. Les familles
   de goûts se replient : deux visibles plus celles qui contiennent un goût
   coché, le reste derrière un bouton, choix en localStorage.
-- Champs hors du `<form>` (date, chrono) : ils portent `form="form-saisie"`.
+- Champs hors du `<form>` (date, chrono) : ils portent `form="form-entry"`.
 - Chrono unique (`js/ui-chrono.js`) : Démarrer / Pause / Reprendre (cycles
   illimités) / Arrêter et reporter / RAZ. Paliers minutés extraits de la recette sélectionnée,
   étape courante en gros, suivante avec décompte, bip WebAudio doux (880 Hz)
@@ -1552,16 +1560,16 @@ Points fixés depuis, chacun expliqué dans `DECISIONS.md` :
 
 - Le blocage des cafés non purs en Switch a été RETIRÉ (v7.34) : le carnet ne
   refuse jamais une saisie, il informe.
-- La note est FACULTATIVE : le curseur part SANS POUCE (classe `curseur-inactif`,
-  lue par `UI.noteVide()`, posée par `UI.marquerNote()`, v8.40), et un curseur
+- La note est FACULTATIVE : le curseur part SANS POUCE (classe `slider-inactive`,
+  lue par `UI.isRatingEmpty()`, posée par `UI.markRating()`, v8.40), et un curseur
   sans pouce enregistre une note vide, qui ne devient jamais 0. Le premier
   toucher sur la piste note ; « Effacer la note » y ramène.
-- Le champ mouture préremplit le RÉGLAGE RÉEL du broyeur (`replis.molette`), pas
-  la cible de la recette.
+- Le champ mouture préremplit le RÉGLAGE RÉEL du broyeur (`UI.grinderNow()` :
+  la dernière tasse moulue, sinon Paramètres), pas la cible de la recette.
 - Pas d'estimation de volume extrait sur la Brikka ; le Switch garde
   `water - 2,1 x dose`.
 - Les paliers d'une recette suivent l'eau réellement saisie
-  (`echelleVersements`, seuil 30 g), divisée par l'eau pour laquelle les étapes
+  (`scalePours`, seuil 30 g), divisée par l'eau pour laquelle les étapes
   sont ÉCRITES (`stepsWater`, v9.29) : celle de la recette d'origine tant que ses
   étapes n'ont pas bougé, même si « Mes réglages par défaut » a changé l'eau.
 - LA RECETTE FACE À SA SOURCE (v9.29, `js/ui-recipe-source.js`) : la fiche de la
@@ -1580,48 +1588,49 @@ Points fixés depuis, chacun expliqué dans `DECISIONS.md` :
 - Arriver sur Saisie par la navigation abandonne toute édition en cours, avec un
   toast.
 - Une extraction peut être marquée RATÉE : elle compte dans ce qui décrit ce qui
-  s'est passé, pas dans ce qui conseille (`extAnalysables()`). La bascule qui
+  s'est passé, pas dans ce qui conseille (`analyzableExts()`). La bascule qui
   les réintègre vit dans Paramètres, section Cet appareil (préférence locale).
-- Chaque recette porte un lien `video` (v8.64, colonne de `RECETTE_COLS`, http ou https seulement). Dans le Guide, un lien YouTube donne « Voir la vidéo », qui remplace le bouton par un lecteur youtube-nocookie au clic, et « Ouvrir sur YouTube » ; tout autre lien donne « Voir la source ». Le pas de schéma v16 donne leur vidéo aux recettes d'origine déjà stockées, sans écraser un lien posé à la main.
+- Chaque recette porte un lien `video` (v8.64, colonne de `RECIPE_COLS`, http ou https seulement). Dans le Guide, un lien YouTube donne « Voir la vidéo », qui remplace le bouton par un lecteur youtube-nocookie au clic, et « Ouvrir sur YouTube » ; tout autre lien donne « Voir la source ». Le pas de schéma v16 donne leur vidéo aux recettes d'origine déjà stockées, sans écraser un lien posé à la main.
 - La température du SWITCH se déduit du temps passé par la bouilloire sur le
-  feu (`f-chauffe-min` et `-sec`, stocké dans `heating_s`) : une courbe de
+  feu (stocké dans `heating_s` ; plus demandé depuis la v9.35, une ancienne tasse
+  garde le sien) : une courbe de
   28 à 100 °C (v8.59, montée qui ralentit près de l'ébullition) calée sur deux
   repères de la carte Ma bouilloire, les premières bulles qui remontent à 88 °C
   (`settings.bubbles_s`, 1:30 par défaut) et le gros bouillon à 100 °C
   (`settings.boil_s`, 2:00 par défaut ; le pas de schéma v11 recale le
   4:00 inventé des premières versions sur 2:00, le pas v15 fait passer sur la
   courbe les degrés estimés sous l'ancienne droite et jamais retouchés). Fonctions pures
-  `temperatureDepuisChauffe` et `chauffePourTemperature` dans `recipes.js`. Le
+  `temperatureFromHeating` et `heatTimeForTemperature` dans `recipes.js`. Le
   degré estimé s'écrit dans `f-temp`, reste modifiable et reste la valeur
   stockée ; l'aide sous le champ dit combien de temps viser pour la cible de la
   recette. Le temps d'ébullition vaut ZÉRO tant qu'il n'est pas chronométré, et
   alors rien n'est estimé. Rien de tout ça pour la Brikka : le champ Température
-  ENTIER est masqué (`#champ-temp`, v7.94) et rien n'est enregistré, l'eau
+  ENTIER est masqué (`#field-temp`, v7.94) et rien n'est enregistré, l'eau
   chauffe dans la chaudière. Sa seule option est la case « eau préchauffée »,
   toujours visible sur la Brikka, décochée par défaut ; sur la famille
   brikka-classique elle et la variante de recette se pilotent l'une l'autre
-  (`surPrechauffe`). L'ancien menu de méthodes de chauffe a disparu en v7.93.
-- Le formulaire est découpé en trois `<section class="saisie-bloc">` titrées
-  (v7.95) : café et recette sur une rangée (`.saisie-tete`), réglages avec la
+  (`onPreheat`). L'ancien menu de méthodes de chauffe a disparu en v7.93.
+- Le formulaire est découpé en trois `<section class="entry-block">` titrées
+  (v7.95) : café et recette sur une rangée (`.entry-header`), réglages avec la
   ligne live en pied, en bouche. Les identifiants de champs n'ont pas changé.
 - Les cinq dernières extractions du tableau de bord montrent, sous les mesures,
   les goûts cochés (quatre au plus, puis « +n ») et le commentaire tronqué à
   110 caractères ; le texte complet reste au survol (v7.94).
-- CORRECTION CHIFFRÉE (v8.48) : `REGLAGES.correctionChiffree(ext, replis.pas, moulu)`
+- CORRECTION CHIFFRÉE (v8.48) : `TUNING.quantifiedCorrection(ext, fallbacks.stepSizes, moulu)`
   transforme les diagnostics cochés en réglages. Trois sources, aucune en dur dans le
-  calcul : le SENS de chaque levier dans `DIAGNOSTIC_LEVIERS` (recipes.js, à côté
+  calcul : le SENS de chaque levier dans `DIAGNOSTIC_LEVERS` (recipes.js, à côté
   des phrases qu'il traduit ; un test vérifie qu'ils disent la même chose), les PAS
   dans la ligne de réglages (`step_clicks`, `step_degrees`, `step_heat`, `step_water_g`,
   `step_dose_g`, carte Paramètres « Mes pas de correction », doublés pour un
   diagnostic franc), et la valeur de départ de la tasse, la molette bornée à la
-  plage de sa machine (`GRIND.METHODES`). Leviers dans l'ordre mouture, chaleur
+  plage de sa machine (`GRIND.METHODS`). Leviers dans l'ordre mouture, chaleur
   (degrés au Switch, feu à la Brikka), ratio (eau au Switch, dose à la Brikka).
-  Affichée en direct sous les corrections (`.corr-chiffree`), et proposée après
+  Affichée en direct sous les corrections (`.corr-numeric`), et proposée après
   l'enregistrement par un message à action « Préparer la prochaine », qui charge les
   réglages corrigés dans la saisie (brouillon). Rien ne change sans ce clic.
-- TASSES JUMELLES (v8.44) : `#aside-jumelles`, entre la fiche recette et la fiche
+- TASSES JUMELLES (v8.44) : `#aside-twins`, entre la fiche recette et la fiche
   café, montre les trois tasses notées les plus proches du formulaire, calculées par
-  `REGLAGES.jumelles()` : même recette et molette à `JUMELLE_CRANS` (3) crans près,
+  `TUNING.twins()` : même recette et molette à `TWIN_CLICKS` (3) crans près,
   même café devant ; pour un café déjà moulu, même recette sur le même café. PAS de
   critère de température ni de dose, à la demande de Chris. Chaque ligne dit en quoi
   elle diffère (autre café, molette, température du Switch, feu de la Brikka). Sous
@@ -1639,13 +1648,13 @@ Points fixés depuis, chacun expliqué dans `DECISIONS.md` :
   ligne `#f-dictate-live` dit « J'écoute… » ou une erreur calme (micro refusé,
   silence, pas de micro, réseau).
 - La saisie rapide enregistre SANS note par défaut, comme le formulaire complet :
-  curseur sans pouce à chaque ouverture, même mécanisme (`UI.brancherNote`).
+  curseur sans pouce à chaque ouverture, même mécanisme (`UI.wireRating`).
 
 ## 8 quater. Le mode Brassage (js/ui-brew.js)
 
-Le chrono de la saisie en plein écran, ouvert par `#btn-brassage` dans le widget du
-chrono. PAS un second chrono : il lit `UI.chrono` et appelle `chronoPrincipal`,
-`chronoArreter`, `chronoRaz` ; bips, vibration (Android) et verrou d'écran sont ceux
+Le chrono de la saisie en plein écran, ouvert par `#btn-brew` dans le widget du
+chrono. PAS un second chrono : il lit `UI.stopwatch` et appelle `stopwatchPrimary`,
+`stopStopwatch`, `resetStopwatch` ; bips, vibration (Android) et verrou d'écran sont ceux
 du chrono. Fermer le mode laisse le chrono tourner. Un minuteur de 250 ms repeint tant
 qu'il est ouvert.
 
@@ -1657,9 +1666,9 @@ ferment d'un coup (`closeBrew(true)`), le second mène à la saisie. Sans carte
 (`brewRecipe(id)`), la saisie s'ouvre comme avant.
 
 - La cible du palier courant est le volume CUMULÉ lu dans le texte de l'étape
-  (`UI.cibleVersement` : « jusqu'à N g », « à N g », sinon le premier « N g »),
-  affiché en g par défaut depuis la v8.74 (Chris a une balance), en ml par la bascule `.br-unite`, retenue
-  en localStorage (`brassage-unite`). Le texte des recettes n'est jamais réécrit. Une
+  (`UI.pourTarget` : « jusqu'à N g », « à N g », sinon le premier « N g »),
+  affiché en g par défaut depuis la v8.74 (Chris a une balance), en ml par la bascule `.br-unit`, retenue
+  en localStorage (`brew-unit`). Le texte des recettes n'est jamais réécrit. Une
   étape sans volume met sa consigne en grand.
 - Badge de vanne au Switch, déduit des étapes passées (« OUVERTE », « FERMÉE »,
   « Ouvrir »).
@@ -1671,7 +1680,7 @@ ferment d'un coup (`closeBrew(true)`), le second mène à la saisie. Sans carte
   (`container-type: inline-size`, `min(..., 33cqi)`) : 1000 ou 59:59 restent dedans à
   toutes les largeurs. `#br-in` est masqué depuis la v9.01.
 - Arrêter depuis le mode reporte temps et écoulement comme le chrono, puis montre la
-  note (`#br-note`, même curseur sans pouce) qui écrit dans `#f-note`, et deux boutons :
+  note (`#br-rating`, même curseur sans pouce) qui écrit dans `#f-rating`, et deux boutons :
   Enregistrer la tasse (soumet le formulaire) ou Compléter la saisie.
 - La tasse (v9.13, J2) : la barre du total est devenue la tasse choisie dans la
   saisie (`UI.paintBrewCup`, js/ui-cup.js), remplie jusqu'à la cible du palier
@@ -1768,9 +1777,9 @@ qu'avant.
 
 ## 8 ter. La fiche d'un café (js/ui-coffee-sheet.js)
 
-Dialogue `#modale-fiche`, ouvert par tout bouton `data-fiche="<id café>"` (clic
+Dialogue `#modal-sheet`, ouvert par tout bouton `data-sheet="<id café>"` (clic
 délégué sur le document) : les cartes de « Mes meilleurs réglages » et les lignes de
-« Mes cafés » en portent un. `UI.ouvrirFiche(id)` rend `#fiche-contenu`, re-rendu à
+« Mes cafés » en portent un. `UI.openSheet(id)` rend `#sheet-content`, re-rendu à
 chaque notification de données et à la bascule de langue tant qu'il est ouvert.
 
 - **Les badges** (v9.67) : sous le nom, après le torréfacteur et l'origine tels
@@ -1790,31 +1799,31 @@ chaque notification de données et à la bascule de langue tant qu'il est ouvert
   `other`). Les mêmes badges sont sous les jours du sachet dans chaque carte
   ouverte de « Mes cafés ». Les traits sont faits pour regrouper les cafés
   dans un tableau ou un graphique (par procédé, par espèce).
-- **Sachet en cours** : `DATA.stockSachet`, tasses restantes à la dose moyenne du
-  café, « Réachat conseillé » sous `REACHAT_TASSES` (3) avec le lien de la boutique du
-  Guide retrouvé par le torréfacteur (`.boutique h3`).
-- **Fenêtre de fraîcheur APPRISE** (`UI.fenetreFraicheur`) : les tasses notées par
-  tranche de jours depuis l'ouverture (`TRANCHES_SACHET`, jours_ouvert de
-  `DATA.calculs`), les tranches d'au moins `MIN_TRANCHE` (3) tasses au-dessus de la
+- **Sachet en cours** : `DATA.bagStock`, tasses restantes à la dose moyenne du
+  café, « Réachat conseillé » sous `REORDER_CUPS` (3) avec le lien de la boutique du
+  Guide retrouvé par le torréfacteur (`.shop h3`).
+- **Fenêtre de fraîcheur APPRISE** (`UI.freshnessWindow`) : les tasses notées par
+  tranche de jours depuis l'ouverture (`BANDS`, jours_ouvert de
+  `DATA.calcs`), les tranches d'au moins `MIN_PER_BAND` (3) tasses au-dessus de la
   moyenne du café, de la première à la dernière, bornées au dernier jour goûté. Il faut
   deux tranches documentées et au moins une en dessous, sinon pas de fenêtre. Les jours
   s'affichent à partir de 1 (jours_ouvert + 1).
 - **Courbe** SVG maison : chaque tasse en point, la moyenne par tranche en ligne, la
   fenêtre en fond, aujourd'hui en pointillé.
-- **Goûts** : la roue `CHARTS.roueAromes` en petit, sur les tasses de ce café.
+- **Goûts** : la roue `CHARTS.aromaWheel` en petit, sur les tasses de ce café.
 - **Dessins** (v8.50, js/ui-drawings.js) : l'empreinte (radar des familles de goûts,
   part de chaque famille sur ce café contre tous les cafés, chaque profil ramené à
   sa famille la plus cochée), la trajectoire (molette contre degrés au Switch ou feu
   à la Brikka, dans l'ordre des tasses, sur la recette la plus faite de ce café) et
   la carte du moulin restreinte à ce café.
-- **Meilleur réglage** : `UI.carteReglage` sur `REGLAGES.pourCafe`, son entête masqué.
+- **Meilleur réglage** : `UI.tuningCard` sur `TUNING.forCoffee`, son entête masqué.
 - **Dernières tasses** : les cinq plus récentes, ratées comprises.
-- **Comparer avec un autre café** (v8.56) : un menu en pied de fiche (`#fiche-comparer`,
+- **Comparer avec un autre café** (v8.56) : un menu en pied de fiche (`#sheet-compare`,
   les cafés qui ont au moins une tasse). Le choix, gardé tant que la fiche reste sur
-  ce café, rend `#fiche-comparaison` : les deux empreintes superposées
-  (`UI.dessinerEmpreinte(id, a, b)`) et un tableau face à face, moyenne, machine,
+  ce café, rend la comparaison : les deux empreintes superposées
+  (`UI.drawFingerprint(id, a, b)`) et un tableau face à face, moyenne, machine,
   meilleur réglage, fenêtre de fraîcheur, coût par tasse, goût qui revient.
-- Pied : Brasser ce café (saisie neuve sur ce café, `surChoixCafe`), Modifier le café,
+- Pied : Brasser ce café (saisie neuve sur ce café, `onCoffeeChoice`), Modifier le café,
   Fermer.
 - **Le bocal au gramme près** (v9.13, Q8, js/ui-jar.js) : en tête, le vrai bocal du
   sachet en cours (`DATA.bagGauge`) : couvercle, tas de grains bosselé, une graduation
@@ -1851,7 +1860,7 @@ chaque notification de données et à la bascule de langue tant qu'il est ouvert
   `UI.closeSheetToNavigate()` ferme pour aller ailleurs (l'entrée d'historique devient
   celle de l'écran suivant).
 
-La démo ouvre chaque sachet le jour de son achat (`chargerDemo`) : sans date
+La démo ouvre chaque sachet le jour de son achat (`loadDemo`) : sans date
 d'ouverture aucune tasse n'avait de jour du sachet.
 
 ## 8 sexies. Mes cafés (js/ui-coffees.js, js/ui-bag-end.js, v9.18)
@@ -1917,7 +1926,7 @@ encore (dessins, écrans vides).
 
 ## 8 bis. Historique (js/ui-history.js)
 
-DEUX rendus de la meme liste, choisis a 1024 px par `enCartes()` :
+DEUX rendus de la meme liste, choisis a 1024 px par `asCards()` :
 
 - **Ordinateur** : une table de DIX colonnes (date, cafe, machine, recette, dose
   et eau, mouture, ratio, note, gouts et diagnostic, actions). Largeurs par
@@ -1926,7 +1935,7 @@ DEUX rendus de la meme liste, choisis a 1024 px par `enCartes()` :
   a la ligne au lieu de se tronquer (un test verifie cette repartition). Microns
   et ratio en tasse sur une seconde ligne (`small.sous`). Le commentaire prend sa
   propre ligne en pleine largeur sous sa tasse. Le temps, les degres, le feu et
-  le reste vivent dans la FICHE AU SURVOL (`brancherFiche()`, souris seulement),
+  le reste vivent dans la FICHE AU SURVOL (`wireHoverSheet()`, souris seulement),
   qui ne repete pas le commentaire. Plus de fleche de depliage (v8.33). PAS
   d'intertitre de jour : la date complete est
   au debut de chaque ligne (v8.29, demande de Chris).
@@ -1934,16 +1943,16 @@ DEUX rendus de la meme liste, choisis a 1024 px par `enCartes()` :
   survol au doigt : le detail s'y deplie par le bouton texte « Voir le detail ».
 
 Les cinq actions viennent de `actionsExtraction()` et le detail de
-`detailContenu()`, appeles par les DEUX rendus : c'est ce qui garantit qu'un
+`detailContent()`, appeles par les DEUX rendus : c'est ce qui garantit qu'un
 geste disponible sur ordinateur l'est aussi sur telephone, et un test le
 verifie. Le clic est delegue sur `data-action` et `data-id`, attache aux deux
-conteneurs (`#h-corps` et `#h-cartes`).
+conteneurs (`#h-body` et `#h-cards`).
 
 Au dessus : une tete de page (total et depuis quand, recherche, export), les
 filtres en pastilles (des `<select>` natifs habilles), et un bandeau resume du
 filtre courant en quatre chiffres. Depuis la v9.25 chaque pastille a la largeur de
 ce qu'elle montre (`field-sizing: content`) et les deux dates n'en font qu'une
-(`.h-dates`, « Du … au … ») : une rangée à 1600 px, deux à 1280 px. Les cinq actions sont des icones en trait (`UI.icone`), avec les memes `data-action` qu'avant.
+(`.h-dates`, « Du … au … ») : une rangée à 1600 px, deux à 1280 px. Les cinq actions sont des icones en trait (`UI.icon`), avec les memes `data-action` qu'avant.
 Depuis la v9.20 elles sont SIX, « Partager » (js/ui-share.js) en plus, dans UNE liste, `CUP_ACTIONS` (`UI.CUP_ACTIONS`) : une action de plus est une entrée de plus,
 et une entrée qui porte `run(ext, bouton)` est exécutée par le clic délégué.
 
@@ -1992,7 +2001,7 @@ se fait, rien ne vole, le cercle reste plein.
 ## 9. Synchronisation entre appareils
 
 Active UNIQUEMENT sur le site déployé, et seulement si une base D1 est liée. En
-`file://`, ou sans base, `SYNC.disponible()` est faux et tout se comporte comme
+`file://`, ou sans base, `SYNC.isAvailable()` est faux et tout se comporte comme
 avant. La démo n'est JAMAIS synchronisée (`syncPossible()` teste `demoActive`).
 
 Modèle : tout l'état dans UN document JSON, une ligne D1. Fusion ligne par ligne,
@@ -2005,25 +2014,25 @@ Pourquoi D1 et pas KV, pourquoi un document et pas des tables : `DECISIONS.md`.
 La liste des tables synchronisées est écrite DEUX FOIS, dans `worker/sync.js`
 (`TABLES`) et dans `js/sync.js` (`TABLES`). Oublier l'une des deux fait que la
 table ne se synchronise pas, EN SILENCE, sans erreur ni message. Il faut aussi
-l'ajouter à `chargeUtileLocale()`, à l'adoption dans `synchroniser()`, à
-`sauverLocal()` et à `init()` dans data.js. Les suites de tests comptent les
+l'ajouter à `localPayload()`, à l'adoption dans `synchronize()`, à
+`saveLocal()` et à `init()` dans data.js. Les suites de tests comptent les
 tables présentes, donc elles échouent si un oubli traîne : ne pas se contenter de
 mettre le compte à jour sans vérifier la cause.
 
 ### updated_at (maj_le avant la v9.06), le piège à ne pas défaire
 
-`updated_at` est ajouté par les `normaliserX` mais **préservé tel quel**, pas
-restampé. `normaliserX` est appelé au CHARGEMENT comme à l'écriture : restamper
+`updated_at` est ajouté par les `normalizeX` mais **préservé tel quel**, pas
+restampé. `normalizeX` est appelé au CHARGEMENT comme à l'écriture : restamper
 au chargement ferait croire à chaque appareil qu'il est le plus récent et la
 fusion ne voudrait plus rien dire. Ce sont les MUTATIONS qui estampillent, via
 `estampiller()`, explicitement.
 
 `updated_at` n'est JAMAIS dans les CSV : les colonnes exportées sont listées à la
-main (`CAFE_COLS` et compagnie), donc les fichiers restent identiques à avant et
+main (`COFFEE_COLS` et compagnie), donc les fichiers restent identiques à avant et
 lisibles au tableur.
 
 Comme les CSV ne transportent pas `updated_at`, relire le dossier lié remettrait
-tous les horodatages à zéro. `reporterHorodatage()` l'empêche : il reporte
+tous les horodatages à zéro. `carryTimestamps()` l'empêche : il reporte
 l'horodatage déjà connu en mémoire sur la ligne relue, et n'estampille à
 maintenant que si le CONTENU a changé (édition au tableur : geste délibéré, elle
 doit gagner) ou si la ligne est nouvelle.
@@ -2044,14 +2053,14 @@ la synchro.
 
 ### Mécanique
 
-`persister()` planifie une synchro débouncée à 1,5 s : une rafale d'édition ne
-produit qu'une requête. `synchroniser()` envoie l'état local, le serveur
+`persist()` planifie une synchro débouncée à 1,5 s : une rafale d'édition ne
+produit qu'une requête. `synchronize()` envoie l'état local, le serveur
 fusionne et renvoie le résultat. Depuis la v8.71 le client FUSIONNE cette
-réponse avec son état tel qu'il est au retour (`SYNC.fusionner`, la même règle
+réponse avec son état tel qu'il est au retour (`SYNC.mergeStates`, la même règle
 que le serveur, un test compare les deux) : une tasse saisie pendant l'échange
 n'est plus perdue. Un compteur de génération relance une synchro si quelque
 chose a bougé pendant le vol, et une synchro demandée pendant une autre repart
-à la fin. Elle ne rappelle PAS `persister()`, ce qui bouclerait. Au retour, elle note les
+à la fin. Elle ne rappelle PAS `persist()`, ce qui bouclerait. Au retour, elle note les
 tasses que la fusion apporte et que cet appareil n'avait pas (`arrivedIds`, les ids pris
 juste avant la fusion, donc une tasse saisie ici pendant l'échange n'en est jamais une ; rien
 sur un appareil vide) : `DATA.lastArrivals()` les rend, en mémoire seulement, jamais écrites
@@ -2063,9 +2072,19 @@ téléphone le geste « tirer pour synchroniser » (v9.22, section 1), qui passe
 deux par `DATA.synchronize(true)`.
 
 **Garde-fous de la v8.71.**
-- Identifiants : `nouvelId` produit l'heure en base 36 et quatre caractères au
+- Identifiants : `newId` produit l'heure en base 36 et quatre caractères au
   hasard. « Longueur + 1 » faisait créer « e124 » aux deux appareils, et la
-  fusion écrasait l'une des deux tasses.
+  fusion écrasait l'une des deux tasses. Les recettes et les contenants ajoutés
+  aussi depuis la v10.00 (ils étaient restés à « r1 », « tp1 »).
+- Écriture du document (v10.00) : elle ne passe que si `updated_at` est encore
+  celui qui a été lu (`writeDocument`), sinon le serveur relit, refusionne et
+  réessaie, cinq fois au plus, puis rend 500 `busy` sans rien écrire. Avant,
+  deux envois simultanés (téléphone et connecteur) : le second effaçait le premier.
+- Démo (v10.00) : `markDeleted` n'y pose aucune pierre tombale, un import en
+  part d'un carnet vide, et une démo ouverte pendant un échange n'en adopte pas
+  la réponse. Ses tasses s'appellent e1 à e62, comme d'anciennes vraies tasses.
+- Renommer une recette (`followRecipeName`) horodate ses tasses et ses cafés.
+- Délai de 15 s d'un échange : il couvre aussi la lecture de la réponse (v10.00).
 - À égalité de `updated_at`, union des champs (le JSON le plus grand l'emporte sur
   un conflit, pour rester commutatif) : un onglet sur une ancienne version ne
   peut plus effacer une colonne récente.
@@ -2073,12 +2092,12 @@ deux par `DATA.synchronize(true)`.
   plus haute ; un onglet plus ancien reçoit un 409 `outdated-version` et
   l'appli propose de recharger.
 - Horloges : le serveur ramène tout horodatage de plus de 5 min dans le futur à
-  son heure, et le client corrige son écart (`reglerDecalage`, `maintenant()`).
+  son heure, et le client corrige son écart (`setClockOffset`, `clockNow()`).
 - Erreurs : `handleSync` rend un code JSON (500 `unreadable-document` ou
   `server`, 413 `too-large`), et un document illisible n'est jamais écrasé.
 
 **Sauvegarde quotidienne et restauration.** Le cron de `wrangler.jsonc`
-(20:00 UTC) appelle `sauvegarderDocument` : copie du document sous
+(20:00 UTC) appelle `saveDocument` : copie du document sous
 `state@AAAA-MM-JJ`, trente jours gardés. Pour revenir à une copie :
 
     npx wrangler d1 execute coffee-extraction-logbook --remote --command "SELECT name, updated_at FROM documents ORDER BY name"
@@ -2092,7 +2111,7 @@ En dernier recours, Time Travel de D1 restaure toute la base :
 
 `init()` ne synchronise plus (v8.72) : il chargeait les données locales puis
 attendait la synchro avant le premier affichage, jusqu'à 15 s d'écran vide en
-réseau faible. `demarrer()` (app.js) affiche d'abord les données locales, lance
+réseau faible. `start()` (app.js) affiche d'abord les données locales, lance
 la synchro, et n'ouvre la première ouverture (`UI.welcomeAfterStart`, js/ui-welcome.js) que si, APRÈS la synchro, il n'y a
 toujours rien : un téléphone neuf reçoit ses données avant qu'on lui propose la
 démo.
@@ -2150,14 +2169,14 @@ double clic sur `index.html` marche exactement comme avant.
   2. `/login` et `/logout` ne passent jamais par le service worker, sinon la
      connexion et la déconnexion cessent de fonctionner.
 - Verrou d'écran : `syncWakeLock()` dans app.js est appelé depuis
-  `majBoutonsChrono()`, qui tourne à CHAQUE transition du chrono. Un seul point
+  `updateStopwatchButtons()`, qui tourne à CHAQUE transition du chrono. Un seul point
   de vérité, donc pas de branche oubliée. Le système relâche le verrou dès que
   l'onglet passe en arrière plan, d'où la reprise sur `visibilitychange`.
 
 ### La version, et le cache d'un an
 
 La version du site vit à UN endroit : `<meta name="app-version">` dans
-`index.html`. `app.js` la lit pour le pied de page, `OUTILS.urlVersionnee()`
+`index.html`. `app.js` la lit pour le pied de page, `TOOLS.versionedUrl()`
 l'ajoute en `?v=` aux fichiers chargés à la demande, et chaque balise script et la
 feuille de style la portent en `?v=`. Le Worker sert tout `/js/*` et `/css/*` qui
 porte un `?v=` avec `Cache-Control: private, max-age=31536000, immutable` ; tout
@@ -2173,10 +2192,10 @@ version à la main.
 Le manifeste porte un `id` stable (`./`) et trois raccourcis d'appui long (Saisie,
 Refaire ma dernière tasse, Historique). Le deuxième ouvre `./#refaire`, une ACTION
 et non un écran : `app.js` la traite au démarrage et au changement de hash, par
-`UI.refaireDerniere()`, qui charge dans la saisie les RÉGLAGES de la tasse la plus
-récente (`reglagesSeuls()` vide note, goûts, diagnostics, commentaire et temps
+`UI.redoLast()`, qui charge dans la saisie les RÉGLAGES de la tasse la plus
+récente (`settingsOnly()` vide note, goûts, diagnostics, commentaire et temps
 mesurés ; le bouton Dupliquer de l'historique passe par le même chemin). Un test
-vérifie que chaque raccourci vise un écran de `ECRANS` ou une action traitée. Les
+vérifie que chaque raccourci vise un écran de `SCREEN_NAMES` ou une action traitée. Les
 raccourcis s'affichent sur Android, pas sur iPhone.
 
 ## 11. Pièges connus
@@ -2220,28 +2239,28 @@ raccourcis s'affichent sur Android, pas sur iPhone.
   veulent dire "un dollar littéral", et un dollar suivi d'une esperluette
   réinjecte TOUT le texte trouvé. `String.replace` réécrit donc le contenu sans
   rien signaler. Le fichier se parse, tous les tests passent, et le tableau de
-  bord lève une TypeError à l'exécution : arrivé le 14 août sur `rendreTableau`.
+  bord lève une TypeError à l'exécution : arrivé le 14 août sur `renderDashboard`.
   Le même piège a dupliqué CE fichier trois fois le 15 août, ce qui l'avait fait
   passer de 1 100 à 2 129 lignes sans que rien ne le signale. Utiliser
   `split().join()` plutôt que `replace()` sur tout code ou texte porteur de
   dollars, et
   lancer `node tools/boot.test.mjs` après toute modification de l'interface.
 - UNE VALEUR POSÉE À L'INITIALISATION VIEILLIT AVEC LA PAGE. La date d'une
-  nouvelle saisie n'était écrite que par `reinitialiserSaisie()`, qui ne tourne
+  nouvelle saisie n'était écrite que par `resetEntry()`, qui ne tourne
   qu'au démarrage et après un enregistrement. C'est correct sur un site qu'on
   recharge ; sur une PWA installée dont la page reste ouverte toute la journée,
   arriver sur Saisie à 16 h affichait l'heure de la tasse précédente. La date est
   maintenant rafraîchie à chaque ARRIVÉE sur l'écran, et un drapeau
-  `saisie.dateTouchee` protège une date réglée à la main : Chris note parfois une
+  `entry.dateTouched` protège une date réglée à la main : Chris note parfois une
   tasse d'hier soir, et la lui reprendre serait pire que le bug corrigé. Le
-  rafraîchissement est dans `activerEcran` et pas dans `rendreEcranCourant`, qui
+  rafraîchissement est dans `activateScreen` et pas dans `renderCurrentScreen`, qui
   se rejoue à chaque notification de données : la date sauterait pendant qu'on
   remplit le formulaire.
 - UN BROUILLON DE 24 HEURES NE DOIT PAS RESSUSCITER UN HORODATAGE. `f-date` fait
   partie des champs sauvegardés, et le brouillon vit 24 h. C'est la bonne durée
   pour un commentaire et une absurdité pour une date : celle de la veille
   revenait par-dessus l'heure fraîche. La date a donc sa propre fenêtre,
-  `DATE_BROUILLON_MAX_MS`, de deux heures. Le brouillon existe pour survivre au
+  `DRAFT_DATE_MAX_MS`, de deux heures. Le brouillon existe pour survivre au
   déchargement de la page pendant une extraction, ce qui se compte en minutes.
 - UN DRAPEAU PARTAGÉ POSÉ AVANT UN LONG CORPS FINIT PAR RESTER COINCÉ. Ouvrir
   une extraction pour la modifier basculait sur l'écran Saisie, et cette bascule
@@ -2251,12 +2270,12 @@ raccourcis s'affichent sur Android, pas sur iPhone.
   `finally` : une seule exception au milieu le laissait à true pour toujours, et
   l'abandon ne se déclenchait plus jamais. Chris rouvrait alors une ancienne
   tasse en croyant en saisir une nouvelle, et la modifiait. « Parfois », puis
-  tout le temps. L'information passe maintenant en PARAMÈTRE de `activerEcran` :
+  tout le temps. L'information passe maintenant en PARAMÈTRE de `activateScreen` :
   elle appartient à l'appel, elle meurt avec lui, il n'y a plus rien à laisser
   coincé. Règle générale : un drapeau qui doit être remis à zéro plus loin est
   une dette, un paramètre n'en est pas une.
 - UN TEST QUI LIT LE SOURCE NE PROUVE PAS QUE LE MÉCANISME MARCHE. Deux contrôles
-  vérifiaient que la garde d'abandon était bien ÉCRITE dans `activerEcran`, et
+  vérifiaient que la garde d'abandon était bien ÉCRITE dans `activateScreen`, et
   ils sont restés au vert pendant tout le temps où elle ne se déclenchait plus.
   Le geste est maintenant rejoué pour de vrai dans `tools/boot.test.mjs` :
   ouvrir une extraction, partir ailleurs, revenir par l'onglet, et vérifier que
@@ -2268,9 +2287,9 @@ raccourcis s'affichent sur Android, pas sur iPhone.
   fond ni bordure, au milieu de champs habillés. Le CSS est valide, la page se
   charge, c'est juste laid, donc rien ne le signale. Un test compare maintenant
   les types utilisés dans `index.html` à cette liste.
-- UN SCAN QUI TOURNE AVANT SON DICTIONNAIRE NE SERT À RIEN. `scanner()`
+- UN SCAN QUI TOURNE AVANT SON DICTIONNAIRE NE SERT À RIEN. `scan()`
   n'enregistre un nœud de texte que s'il a DÉJÀ une traduction, et
-  `appliquerStatique()` est appelée au démarrage. Depuis que le paquet anglais se
+  `applyStatic()` est appelée au démarrage. Depuis que le paquet anglais se
   charge à la demande (v7.55), démarrer en français laisse les dictionnaires
   vides : le scan tournait donc à vide, son drapeau passait à true, et il ne
   recommençait jamais. Cliquer sur EN ne traduisait plus que les zones que le JS
@@ -2302,7 +2321,7 @@ raccourcis s'affichent sur Android, pas sur iPhone.
   exception assumée : elle ne contredit pas le passage de tous les scripts en
   `defer`, puisque celui-ci ne demande rien au réseau. Un test le verrouille,
   sinon quelqu'un le différera un jour par souci de cohérence.
-- NOTIFIER AVALE LES ERREURS : `DATA.notifier()` enveloppe chaque abonné dans un
+- NOTIFIER AVALE LES ERREURS : `DATA.notify()` enveloppe chaque abonné dans un
   try/catch qui se contente d'un `console.error`. Une exception de rendu ne
   remonte donc PAS : l'écran reste vide et rien ne s'affiche. C'est ce qui rend ce
   genre de bug invisible sans regarder la console.
@@ -2322,7 +2341,7 @@ raccourcis s'affichent sur Android, pas sur iPhone.
   était en `step="5"`. Ne JAMAIS mettre un step arbitraire sur un champ qui
   reçoit une valeur du monde réel (prix, volume, poids). Restent en step non
   unitaire, volontairement et sans risque connu : `f-dose` (0,1 g),
-  `r-dose` (0,5 g), `h-note-min` (0,5 point).
+  `r-dose` (0,5 g), `h-rating-min` (0,5 point).
 - Les cafés INACTIFS restent comptés dans TOUT le tableau de bord (KPI,
   graphes, nuages, heatmap, dernières extractions). C'est voulu : l'historique
   ne se réécrit pas parce qu'un sachet est fini. `active` ne filtre QUE le
@@ -2341,8 +2360,8 @@ raccourcis s'affichent sur Android, pas sur iPhone.
 
 ## 12. Tests
 
-Sept suites sans navigateur, sans dépendance, à lancer depuis `tracker/`, toutes
-en quelques secondes :
+Les suites tournent sans navigateur et sans dépendance, à lancer depuis
+`tracker/`, toutes en quelques secondes :
 
 ```
 node tools/boot.test.mjs     demarrage reel dans un faux DOM, rendu des ecrans, bascule EN
@@ -2361,12 +2380,15 @@ node tools/gestures.test.mjs tirer pour synchroniser et dictée (v9.22) : caoutc
 node tools/moments.test.mjs  vapeur, séries et paliers (v9.23) : règles pures, ce qu'un enregistrement fête, crochets et page
 node tools/feel.test.mjs     l'accent du café et les petits ressorts (v9.24) : café, torréfaction, jetons et leurs contrastes, inclinaison, page
 node tools/panel.test.mjs    le panneau qu'on écrit, noter plus tard, la colonne de l'accueil (v9.27) : champs lus et écrits, ce qui change, la note, paliers, moyenne, touches
+node tools/aside.test.mjs    la carte recette de la saisie et sa source (v9.29)
+node tools/morph.test.mjs    tout se transforme (v9.26) : boîtes, textes partagés, calques
+node tools/polish.test.mjs   les cinq retouches de la v9.25
 node tools/shelf.test.mjs    « Mes cafés » en rangées (v9.31) : jours, tasses restantes, rythme, fin du sachet, stock, argent du mois, prix d'une tasse (pur), page
 ```
 
 Ce que chacune couvre, et le bug qui l'a motivée : `DECISIONS.md`, « Tests ».
 Deux règles : `tools/boot.test.mjs` considère tout `console.error` comme un échec
-(`DATA.notifier()` avale les exceptions de rendu, il n'y a pas d'autre moyen de les
+(`DATA.notify()` avale les exceptions de rendu, il n'y a pas d'autre moyen de les
 voir) ; et un test écrit comme une RÈGLE (« aucun état actif ne change la
 largeur ») vaut mieux qu'un test écrit sur un cas.
 
@@ -2376,12 +2398,14 @@ Scan anti-tirets, doit imprimer `dashes: 0` :
 node -e "const fs=require('fs'),p=require('path');let n=0;(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory()){if(!/node_modules|\.git$|vendor|\.wrangler/.test(f))w(f);}else if(/\.(js|mjs|html|css|md|json|jsonc|py)$/.test(e.name)){fs.readFileSync(f,'utf8').split('\n').forEach((l,i)=>{if(/[\u2013\u2014]/.test(l)){n++;console.log(f+':'+(i+1));}});}}})('.');console.log('dashes:',n)"
 ```
 
-Régénérer la démo après tout changement de schéma : `python3 tools/gen_demo.py`
-(écrit `demo/*.csv` et `js/demo-data.js`). Python n'est pas installé sur la
-machine de Chris ; le faire depuis un environnement qui l'a.
+La démo (`demo/*.csv` et `js/demo-data.js`) vient de `tools/gen_demo.py`
+(`uv run --no-project python tools/gen_demo.py`), qui écrit dans ce dépôt depuis la
+v10.00. NE PAS LE LANCER POUR RIEN : sa sortie ne redonne pas la démo publiée.
+Les cafés sont identiques, 46 des 62 tasses diffèrent. Le lancer dans une copie
+et comparer avant de remplacer quoi que ce soit.
 
 Il n'existe aucun test en navigateur. Le patron Playwright (Chromium headless,
-`page.goto('file://.../index.html')`, clic sur `#acc-demo`, zéro erreur console,
+`page.goto('file://.../index.html')`, clic sur `#welcome-demo`, zéro erreur console,
 bascule EN aller-retour) reste valable ; ne JAMAIS faire de capture `fullPage`,
 le redimensionnement virtuel rejoue les animations Chart.js.
 
@@ -2430,7 +2454,7 @@ fichiers d'interface (v7.60) et six de données (v7.87).
 
 ### La porte d'entrée (worker/index.js)
 
-**Sécurité de l'appli (v8.73).** Toute page HTML servie porte une politique de sécurité (`POLITIQUE_SECURITE`, worker/index.js) : scripts du site seulement, plus le script du thème d'index.html autorisé par son empreinte (`EMPREINTE_SCRIPT_THEME`). Modifier ce script oblige à mettre l'empreinte à jour : `worker/index.test.mjs` la recalcule et échoue sinon. Le lecteur YouTube des recettes est autorisé en `frame-src`, et `frame-ancestors 'none'` interdit d'encadrer le carnet. Côté données, les normaliseurs remplacent `<` et `>` par ‹ › dans tous les champs texte et ne gardent que des caractères sûrs dans les identifiants ; l'échappement commun est `OUTILS.echap`. La connexion est limitée par le binding `LOGIN_LIMITER` (10 essais par minute et par adresse, wrangler.jsonc).
+**Sécurité de l'appli (v8.73).** Toute page HTML servie porte une politique de sécurité (`SECURITY_POLICY`, worker/index.js) : scripts du site seulement, plus le script du thème d'index.html autorisé par son empreinte (`THEME_SCRIPT_HASH`). Modifier ce script oblige à mettre l'empreinte à jour : `worker/index.test.mjs` la recalcule et échoue sinon. Le lecteur YouTube des recettes est autorisé en `frame-src`, et `frame-ancestors 'none'` interdit d'encadrer le carnet. Côté données, les normaliseurs remplacent `<` et `>` par ‹ › dans tous les champs texte et ne gardent que des caractères sûrs dans les identifiants ; l'échappement commun est `TOOLS.escapeHtml`. La connexion est limitée par le binding `LOGIN_LIMITER` (10 essais par minute et par adresse, wrangler.jsonc).
 
 Le site déployé est privé : un seul compte, pas d'inscription, pas de
 réinitialisation de mot de passe, pas de base d'utilisateurs.
@@ -2553,7 +2577,7 @@ pas un design qui monterait à des centaines de milliers d'extractions.
   Cloudflare Access (Zero Trust), gratuit en usage perso, qui remplace le
   mot de passe par un code envoyé par email. C'est plus robuste mais ce
   n'est pas ce qui a été demandé (identifiant plus mot de passe).
-- `#acc-demo` et toute l'app marchent à l'identique en https : les tests
+- `#welcome-demo` et toute l'app marchent à l'identique en https : les tests
   Playwright peuvent pointer l'URL déployée aussi bien que le file:// local.
 
 ### Limitation de débit sur /login
@@ -2599,14 +2623,14 @@ tasse. Deux pièces :
 | Outil | Ce qu'il fait |
 |---|---|
 | `list_coffees` | cafés actifs (ou tous avec `include_archived`) : torréfacteur, torréfaction, traitement, méthode et recette recommandées, grammes restants dans le sachet en cours, date d'ouverture |
-| `get_coffee` | fiche complète d'un café, ses sachets, son stock, le résumé de ses tasses |
+| `get_coffee` | fiche complète d'un café, le nombre de ses sachets et le détail des 5 plus récents, son stock, le résumé de ses tasses |
 | `add_coffee` | ajoute un café ; refuse un doublon actif (même nom, même torréfacteur) ; la recette recommandée doit exister ; avec `opened_date` ou `opened_today`, crée aussi le premier sachet |
 | `edit_coffee` | change seulement les champs fournis ; `active: true` réactive un café archivé |
 | `archive_coffee` | passe le café en archivé, ne supprime rien |
-| `add_bag` | nouveau sachet, avec les mêmes effets que le bouton de l'app (la fiche du café suit le sachet) ; ouvert aujourd'hui par défaut |
+| `add_bag` | nouveau sachet, avec les mêmes effets que le bouton de l'app (la fiche du café suit le sachet, date de torréfaction comprise, vidée si elle n'est pas donnée) ; ouvert aujourd'hui par défaut |
 | `delete_bag` | (v9.47) supprime UN sachet saisi par erreur, désigné par son identifiant (`get_coffee` les liste), comme « Supprimer ce sachet » de l'app ; ses tasses restent ; refuse le dernier sachet d'un café, un sachet inconnu ou d'un autre café |
 | `correct_stock` | grammes restants du sachet en cours, mêmes règles que la correction de stock de l'app |
-| `add_cup` | (v9.61) enregistre UNE tasse : café, dose totale, méthode, et au choix recette, eau, mouture, température (Switch) ou feu (Brikka), temps (« 3:50 »), note, « ratée », commentaire, date et heure, et `water_name` (v9.63 : l'eau utilisée, par défaut celle de la dernière tasse du carnet ; un nom inconnu est refusé). Mélange : `second_coffee` et `second_g`, puis `third_coffee` et `third_g`. Ce qui n'est pas donné reprend la dernière tasse de ce café sur cette machine (ni ratée ni mélange), citée dans la réponse ; l'eau seulement à un gramme de dose près ; `copy_last: false` laisse vide. Refuse une tasse identique à la même minute. N'en modifie et n'en supprime aucune |
+| `add_cup` | (v9.61) enregistre UNE tasse : café, dose totale, méthode, et au choix recette, eau, mouture, température (Switch) ou feu (Brikka), temps (« 3:50 »), note, « ratée », commentaire, date et heure, et `water_name` (v9.63 : l'eau utilisée, par défaut celle de la dernière tasse du carnet ; un nom inconnu est refusé). Mélange : `second_coffee` et `second_g`, puis `third_coffee` et `third_g`. Ce qui n'est pas donné reprend la dernière tasse de ce café sur cette machine (ni ratée ni mélange), citée dans la réponse ; l'eau seulement à un gramme de dose près ; `copy_last: false` ne copie rien. Sans recette donnée ni reprise, la recette recommandée du café est mise si elle va avec la machine, même avec `copy_last: false`. Refuse une tasse identique à la même minute. N'en modifie et n'en supprime aucune |
 | `recent_cups` | les dernières tasses (10 par défaut), éventuellement pour un seul café |
 
 Un café se désigne par son identifiant ou par son nom, sans tenir compte des
@@ -2635,7 +2659,7 @@ suivent la convention de l'app : la date locale de l'ordinateur.
   tasse et n'en touche aucune autre. Un test le vérifie
   (`tools/logbook-mcp.test.mjs`). L'appli ne montre que le « Sachet en cours »
   d'un café, pas la liste de ses sachets : un sachet en double ne s'y voit pas,
-  `get_coffee` les liste tous.
+  `get_coffee` donne les 5 plus récents avec leur identifiant.
 - **La même fusion que la synchro.** Les lignes envoyées gagnent seulement si
   elles sont plus récentes, le document n'est jamais remplacé en bloc, et la
   porte de version s'applique : si le carnet est passé à un schéma plus récent

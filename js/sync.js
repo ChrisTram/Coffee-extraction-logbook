@@ -72,7 +72,7 @@ const SYNC = (() => {
   async function exchange(payload) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-    let response;
+    let response, received = null;
     try {
       response = await fetch(ENDPOINT, {
         method: "POST",
@@ -82,6 +82,15 @@ const SYNC = (() => {
         cache: "no-store",
         signal: abort.signal,
       });
+      /* The body is read UNDER THE SAME TIMER (v10.00): a network that dropped
+         between the headers and the data left the sync waiting forever, and
+         no other one started until the page was reloaded. */
+      if (response.ok && !response.redirected) {
+        received = await response.json().catch(error => {
+          if (abort.signal.aborted || !(error instanceof SyntaxError)) throw error;
+          return null;
+        });
+      }
     } catch (error) {
       throw Object.assign(new Error("network"), { code: "offline" });
     } finally {
@@ -105,7 +114,6 @@ const SYNC = (() => {
       throw Object.assign(new Error("http " + response.status), { code: "error" });
     }
 
-    const received = await response.json();
     if (!received || typeof received !== "object" || !received.tables) {
       throw Object.assign(new Error("unexpected response"), { code: "error" });
     }

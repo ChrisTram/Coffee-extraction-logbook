@@ -266,7 +266,11 @@ check("expired session rejected", expired.status === 302, `status ${expired.stat
       exec: async () => {},
       prepare: sql => ({
         bind: (...args) => ({
-          first: async () => (docs.has(args[0]) ? { payload: docs.get(args[0]) } : null),
+          first: async () => {
+          // The document's write is an upsert that returns its row (v10.00).
+          if (/^INSERT/.test(sql)) { docs.set(args[0], args[1]); return { updated_at: args[2] }; }
+          return docs.has(args[0]) ? { payload: docs.get(args[0]) } : null;
+        },
           run: async () => { if (/^INSERT/.test(sql)) docs.set(args[0], args[1]); },
         }),
       }),

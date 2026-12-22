@@ -827,6 +827,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("the demonstration's 4:6 cups carry options", demo46.length > 0 && demo46.every(e => e.recipe_variant === "sweet-heavy"),
       demo46.map(e => e.recipe_variant).join());
     check("and no other cup of the demonstration does", DATA.state.extractions.every(e => e.recipe === "Tetsu 4:6" || e.recipe_variant === ""));
+    DATA.state.demoActive = false; // the checks below are about a real logbook
   }
 
   /* A NEW logbook plays every step, including v5 (single dial): the Neo Brew,
@@ -4147,6 +4148,83 @@ for (const sheet of CSS_SHEETS) {
   const keys = [...src("js/tools.js").matchAll(/\["([a-z]+)", \//g)].map(m => m[1]);
   check("every process the reader knows has its word", keys.filter(k => !["arabica", "robusta", "liberica", "excelsa"].includes(k)).length === 11 &&
     keys.filter(k => !["arabica", "robusta", "liberica", "excelsa"].includes(k)).every(k => words.includes("cb_process_" + k)), keys.join());
+}
+
+/* v10.00: THE CODE REVIEW. Each check is a defect that lost or bent data. */
+{
+  const quiet = console.error;
+  console.error = () => {}; // no IndexedDB here: every write says so
+  const fresh = () => {
+    DATA.state.demoActive = false;
+    DATA.state.recipes = STARTER_RECIPES.map(d => DATA.normalizeRecipe(d));
+    DATA.state.extractions = [DATA.normalizeExtraction({ id: "e5", updated_at: 5, date_time: "2026-11-01T08:00", method: "Switch", recipe: "Tetsu 4:6", recipe_variant: "sweet-heavy", coffee_id: "cx", dose_g: 15 })];
+    DATA.state.coffees = [{ id: "cx", updated_at: 5, name: "Essai", active: 1, recommended_recipe: "Tetsu 4:6" }];
+    DATA.state.purchases = [];
+    DATA.state.tombstones = SYNC.emptyTombstones();
+  };
+
+  // A renamed recipe: its cups and its coffees follow, and the sync keeps it.
+  fresh();
+  const old = JSON.parse(JSON.stringify({ tables: { extractions: DATA.state.extractions, coffees: DATA.state.coffees }, tombstones: {} }));
+  const tetsu = DATA.state.recipes.find(r => r.id === "tetsu-devil");
+  await DATA.editRecipe("tetsu-devil", { ...tetsu, name: "A mon nom" });
+  const back = SYNC.mergeStates(old, { tables: { extractions: DATA.state.extractions, coffees: DATA.state.coffees }, tombstones: {} });
+  check("a renamed recipe keeps its cups after a sync", back.tables.extractions[0].recipe === "A mon nom", back.tables.extractions[0].recipe);
+  check("and the coffees that recommend it", back.tables.coffees[0].recommended_recipe === "A mon nom", back.tables.coffees[0].recommended_recipe);
+  await DATA.resetRecipe("tetsu-devil");
+  check("restoring it brings the cups back, dated too", DATA.state.extractions[0].recipe === "Tetsu 4:6" && DATA.state.extractions[0].updated_at > 5);
+
+  // The recipe form has no field for these: they survive a save.
+  const milk = DATA.state.recipes.find(r => r.id === "brikka-flatwhite");
+  const kept = [milk.family, milk.variant, milk.milk, milk.typicalVolume].join("|");
+  const saved = await DATA.editRecipe("brikka-flatwhite", { name: milk.name, method: "Brikka", dose: 17, water: 150, steps: milk.steps, pairedCoffees: [], active: 1 });
+  check("saving the recipe form keeps the family, the milk and the typical volume",
+    milk.milk === true && [saved.family, saved.variant, saved.milk, saved.typicalVolume].join("|") === kept && saved.dose === 17, kept);
+  const spoiled = DATA.state.recipes.find(r => r.id === "brikka-flatwhite");
+  Object.assign(spoiled, { milk: false, typicalVolume: "" });
+  DATA.migrateData();
+  const mended = DATA.state.recipes.find(r => r.id === "brikka-flatwhite");
+  const stampOnce = mended.updated_at;
+  DATA.migrateData();
+  check("a recipe the form had already spoiled gets them back, once",
+    mended.milk === true && mended.typicalVolume === milk.typicalVolume && DATA.state.recipes.find(r => r.id === "brikka-flatwhite").updated_at === stampOnce);
+
+  // Two devices each add a recipe and a cup: two different ids.
+  fresh();
+  const mine = await DATA.addRecipe({ name: "Une", method: "Switch" });
+  DATA.state.recipes = DATA.state.recipes.filter(r => r.id !== mine.id);
+  const theirs = await DATA.addRecipe({ name: "Deux", method: "Switch" });
+  check("recipes added on two devices never share an id", mine.id !== theirs.id, mine.id + " " + theirs.id);
+
+  // The demo's cups carry the ids of real ones: nothing done in it may erase them.
+  fresh();
+  await DATA.loadDemo().catch(() => {});
+  check("the demo carries ids real cups may have", DATA.state.extractions.some(e => e.id === "e5"));
+  await DATA.deleteExtraction("e5");
+  await DATA.clearData();
+  check("deleting a demo cup and leaving the demo lay no tombstone",
+    Object.values(DATA.state.tombstones).every(t => Object.keys(t).length === 0), JSON.stringify(DATA.state.tombstones));
+  await DATA.loadDemo().catch(() => {});
+  await DATA.importCsvText(DATA.csvSerialize([{ id: "e700", date_time: "2026-11-02T08:00", method: "Switch", coffee_id: "c1", dose_g: 15 }], DATA.EXT_COLS));
+  check("importing from the demo does not keep the demo's cups", DATA.state.extractions.length === 1 && DATA.state.extractions[0].id === "e700", String(DATA.state.extractions.length));
+  await DATA.clearData();
+  check("outside the demo, emptying still lays its tombstones", !!DATA.state.tombstones.extractions.e700);
+
+  // A setting outside the usual range moves by its step, never to the edge.
+  const neoBitter = TUNING.quantifiedCorrection({ method: "Switch", grind_dial: "2.8.2", temperature_c: 96, water_g: 240, dose_g: 16, diagnostic: "Un peu amer" }, {}, false)[0];
+  check("the Neo Brew at 2.8.2, a little bitter, goes 2 clicks coarser", neoBitter.lever === "grind" && neoBitter.to === "2.8.4" && neoBitter.gap === 2, JSON.stringify(neoBitter));
+  const neoSour = TUNING.quantifiedCorrection({ method: "Switch", grind_dial: "2.8.2", temperature_c: 96, water_g: 240, dose_g: 16, diagnostic: "Un peu acide" }, {}, false)[0];
+  check("a little sour, 2 clicks finer, not 40", neoSour.to === "2.8.0" && neoSour.gap === -2, JSON.stringify(neoSour));
+
+  // A body that never comes ends with the timer, and the next sync can start.
+  const realFetch = globalThis.fetch, realTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...rest) => realTimeout(fn, ms === 15000 ? 20 : ms, ...rest);
+  globalThis.fetch = async (url, init) => ({ ok: true, status: 200, redirected: false,
+    json: () => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted")))) });
+  const code = await Promise.race([SYNC.exchange({ tables: {} }).then(() => "answered", e => e.code), new Promise(r => realTimeout(() => r("stuck"), 1000))]);
+  check("a network cut after the headers ends the sync instead of blocking it", code === "offline", code);
+  globalThis.fetch = realFetch; globalThis.setTimeout = realTimeout;
+  console.error = quiet;
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

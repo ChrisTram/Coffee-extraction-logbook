@@ -660,6 +660,17 @@ const DATA_MIGRATIONS = (() => {
           }
         });
       }
+      /* 2 ter. What the recipe form erased until v10.00 (it has no field for
+         these): an original recipe takes its family, milk and typical volume
+         back from the seed. Only an EMPTY value, stamped once. */
+      state.recipes.forEach(r => {
+        const seed = STARTER_RECIPES.find(d => d.id === r.id);
+        if (!seed) return;
+        const lost = ["family", "milk", "typicalVolume"].filter(k => seed[k] && !r[k]);
+        if (!lost.length) return;
+        lost.forEach(k => { r[k] = seed[k]; });
+        stampRow(r);
+      });
       // 2 bis. Display ORDER: the original recipes in the seed's order, the
       //    personal ones afterwards in their own order. Idempotent. Without it,
       //    a recipe added to the seed landed at the end of the list for anyone

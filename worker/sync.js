@@ -189,28 +189,36 @@ async function ensureSchema(db) {
    clear code, the devices' data stays intact, and the daily copy (see
    saveDocument) makes it possible to start again. */
 async function readDocument(db) {
-  const row = await db.prepare("SELECT payload FROM documents WHERE name = ?").bind(DOCUMENT_NAME).first();
-  if (!row || !row.payload) return emptyPayload();
+  const row = await db.prepare("SELECT payload, updated_at FROM documents WHERE name = ?").bind(DOCUMENT_NAME).first();
+  // `revision` is what writeDocument compares: the document as it was read.
+  const revision = Number(row && row.updated_at) || 0;
+  if (!row || !row.payload) return { stored: emptyPayload(), revision };
   try {
-    return sanitisePayload(JSON.parse(row.payload));
+    return { stored: sanitisePayload(JSON.parse(row.payload)), revision };
   } catch (error) {
     throw Object.assign(new Error("unreadable document"), { code: "unreadable-document" });
   }
 }
 
-// Returns the JSON written: it also serves for the size and the response,
-// without reserialising the whole document three times.
-async function writeDocument(db, payload, now) {
+/* Returns the JSON written: it also serves for the size and the response,
+   without reserialising the whole document three times. NULL when someone else
+   wrote since it was read (v10.00): the phone and the catalogue connector
+   exchanging at the same moment both merged into the same document, and the
+   second write erased the first. The write only lands on the revision that
+   was read, and the revision always moves forward. */
+async function writeDocument(db, payload, now, revision) {
   const text = JSON.stringify(payload);
-  await db
+  const written = await db
     .prepare(
       "INSERT INTO documents (name, payload, updated_at) VALUES (?, ?, ?) " +
-        "ON CONFLICT(name) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at"
+        "ON CONFLICT(name) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at " +
+        "WHERE documents.updated_at = ? RETURNING updated_at"
     )
-    .bind(DOCUMENT_NAME, text, now)
-    .run();
-  return text;
+    .bind(DOCUMENT_NAME, text, Math.max(now, revision + 1), revision)
+    .first();
+  return written ? text : null;
 }
+const WRITE_ATTEMPTS = 5;
 
 /* DAILY BACKUP (v8.71). A faulty device spread its error everywhere in a
    single upload, and the only safety net was D1 Time Travel, which restores
@@ -278,9 +286,9 @@ async function exchangeSync(request, env) {
 
   await ensureSchema(db);
   const now = Date.now();
-  const stored = await readDocument(db);
 
   if (request.method === "GET") {
+    const { stored } = await readDocument(db);
     return json({ ...stored, serverTime: now, size: documentSize(stored), cap: MAX_DOCUMENT_BYTES });
   }
   if (request.method !== "POST") return json({ error: "method-not-allowed" }, 405);
@@ -296,14 +304,19 @@ async function exchangeSync(request, env) {
 
   const incoming = sanitisePayload(received, now);
   if (tooManyRows(incoming)) return json({ error: "too-large" }, 413);
-  /* A device older than the document does not know its columns: it is
-     refused, and the client offers to reload the page. */
-  if (incoming.schema < Math.max(stored.schema, MIN_CLIENT_SCHEMA)) {
-    return json({ error: "outdated-version", schema: Math.max(stored.schema, MIN_CLIENT_SCHEMA) }, 409);
+  let merged = null, text = null;
+  for (let attempt = 0; attempt < WRITE_ATTEMPTS && text === null; attempt++) {
+    const { stored, revision } = await readDocument(db);
+    /* A device older than the document does not know its columns: it is
+       refused, and the client offers to reload the page. */
+    if (incoming.schema < Math.max(stored.schema, MIN_CLIENT_SCHEMA)) {
+      return json({ error: "outdated-version", schema: Math.max(stored.schema, MIN_CLIENT_SCHEMA) }, 409);
+    }
+    merged = mergePayloads(stored, incoming, now);
+    text = await writeDocument(db, merged, now, revision);
   }
-
-  const merged = mergePayloads(stored, incoming, now);
-  const text = await writeDocument(db, merged, now);
+  // Nothing was written: the device keeps its data and tries again later.
+  if (text === null) return json({ error: "busy" }, 500);
   const size = encoder.encode(text).length;
   // The response reuses the JSON already written, completed with the exchange fields.
   const extra = JSON.stringify({ serverTime: now, counts: counts(merged), size: size, cap: MAX_DOCUMENT_BYTES });

@@ -243,16 +243,14 @@ html[data-theme="dark"] .card-dark {
    and the rating fell under the body, centred in empty space. */
 .grid-dashboard > .card-last { flex-direction: row; }
 .grid-dashboard > * { min-width: 0; grid-column: span 4; }
-.col-2 { grid-column: span 8; }
 
 @media (max-width: 1100px) {
   .grid-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-dashboard > * { grid-column: span 1; }
-  .col-2 { grid-column: span 2; }
 }
 @media (max-width: 700px) {
   .grid-dashboard { grid-template-columns: 1fr; }
-  .grid-dashboard > *, .col-2 { grid-column: span 1; }
+  .grid-dashboard > * { grid-column: span 1; }
 }
 
 /* ---------- "Derniere tasse" card ---------- */
@@ -498,7 +496,6 @@ button.lc-coffee:hover { background: var(--panel-3); }
 
 /* ANALYSES AS TABS (v8.39): a full-width card, the
    chart on the left, its one-sentence reading on the right. */
-.grid-dashboard > .col-full { grid-column: 1 / -1; }
 .tabs-analyses {
   display: flex; flex-wrap: wrap; gap: 4px;
   padding: 4px; border-radius: 12px; background: var(--panel-2);

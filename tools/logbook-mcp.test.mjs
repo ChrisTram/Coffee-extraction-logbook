@@ -60,7 +60,11 @@ function makeDb(doc) {
     exec: async () => {},
     prepare: sql => ({
       bind: (...args) => ({
-        first: async () => (docs.has(args[0]) ? { payload: docs.get(args[0]) } : null),
+        first: async () => {
+          // The document's write is an upsert that returns its row (v10.00).
+          if (/^INSERT/.test(sql)) { docs.set(args[0], args[1]); return { updated_at: args[2] }; }
+          return docs.has(args[0]) ? { payload: docs.get(args[0]) } : null;
+        },
         run: async () => { if (/^INSERT/.test(sql)) docs.set(args[0], args[1]); },
       }),
     }),
@@ -485,6 +489,37 @@ let newId = "";
       !!entry && entry.command === "node" && /tools\/logbook-mcp\.mjs$/.test(String(script).replace(/\\/g, "/")) && existsSync(script), text);
     check(file.replace(ROOT, "tracker") + " carries no token and no env", !/token|secret|"env"/i.test(text));
   }
+}
+
+// 13. v10.00: what an answer says must be true
+{
+  const own = makeDb(seed);
+  let cut = false;
+  const flaky = makeServer({ db: own, token: TOKEN, fetchOverride: async (url, init) => {
+    const writing = Object.keys(JSON.parse(init.body).tables).length > 0;
+    const res = await worker.fetch(new Request(url, init), { AUTH_USERNAME: "Chris", AUTH_PASSWORD: "correct-horse", AUTH_SECRET: "signing-key-for-tests",
+      ASSETS: { fetch: async () => new Response("site") }, DB: own, TOOLS_TOKEN: TOKEN });
+    if (cut && writing) throw new Error("socket closed");
+    return res;
+  } });
+  const target = seed.tables.coffees.find(c => c.active !== 0);
+  const bagsNow = () => stored(own).tables.purchases.filter(p => p.coffee_id === target.id);
+  cut = true;
+  const lost = await call(flaky, "add_bag", { coffee: target.id, bag_size_g: 250 });
+  check("a write whose answer is lost says it may have gone through", lost.isError && bagsNow().length === 1 && /peut-être passée/.test(lost.text) && !/Réessaie/.test(lost.text), lost.text);
+  cut = false;
+  await call(flaky, "add_bag", { coffee: target.id, bag_size_g: 250, opened_date: "2026-01-05" });
+  check("a bag opened in the past is not bought after its opening", bagsNow().some(p => p.opened_date === "2026-01-05" && p.purchase_date === "2026-01-05"));
+  for (let i = 0; i < 5; i++) await call(flaky, "add_bag", { coffee: target.id, bag_size_g: 250 });
+  const sheet = await call(flaky, "get_coffee", { coffee: target.id });
+  check("get_coffee lists every bag, not five", bagsNow().length === 7 && bagsNow().every(p => sheet.text.includes("[id " + p.id + "]")), String(bagsNow().length));
+  const average = async () => ((await call(flaky, "get_coffee", { coffee: target.id })).text.match(/note moyenne ([\d.,]+)/) || [])[1];
+  await call(flaky, "add_cup", { coffee: target.id, dose_g: 15, method: "Brikka", heat_level: 3, score_10: 8, date_time: "2026-12-01T08:00" });
+  const before = await average();
+  await call(flaky, "add_cup", { coffee: target.id, dose_g: 15, method: "Brikka", score_10: 0, failed: true, date_time: "2026-12-01T09:00" });
+  check("a botched cup does not move the average", before !== undefined && await average() === before, before);
+  const last = await call(flaky, "recent_cups", { coffee: target.id, limit: 2 });
+  check("recent_cups gives the Brikka's heat", last.text.includes("feu 3/10"), last.text);
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

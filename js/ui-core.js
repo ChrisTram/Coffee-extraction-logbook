@@ -269,8 +269,9 @@ const UI = (() => {
 
   function fmtDuration(s) {
     if (s === "" || s === null || s === undefined || isNaN(s)) return "";
-    const m = Math.floor(s / 60), sec = Math.round(s % 60);
-    return m + ":" + String(sec).padStart(2, "0");
+    // Rounded first: 119.6 s is 2:00, not 1:60.
+    const whole = Math.round(s);
+    return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   }
 
   function fmtVND(n) {

@@ -443,6 +443,8 @@ function loginResponse(target, error, status) {
       "X-Robots-Tag": "noindex, nofollow",
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
+      // Nobody frames the login page either (v10.00), like the app itself.
+      "Content-Security-Policy": "frame-ancestors 'none'; base-uri 'none'",
     },
   });
 }

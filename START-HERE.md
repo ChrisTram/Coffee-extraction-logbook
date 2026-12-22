@@ -1,9 +1,10 @@
 # START HERE : reprise du projet Carnet d'extraction
 
-Tu reprends un projet existant et fonctionnel. Lis ce fichier en entier, puis
-`DOCUMENTATION.md` en entier (900 lignes : ce qui existe et comment ça tient).
-Ne lis PAS `DECISIONS.md` en entier : c'est le raisonnement derrière chaque
-choix, classé par thème, et tu n'ouvres que le thème de la zone que tu touches.
+Tu reprends un projet existant et fonctionnel. Lis ce fichier en entier, puis,
+dans `DOCUMENTATION.md` (ce qui existe et comment ça tient, environ 2 700 lignes),
+les sections 1, 2, 11 et 12 et celles de la zone que tu touches. Pour les données,
+ajoute les sections 3, 4 et 9. `DECISIONS.md` est le raisonnement derrière chaque
+choix, classé par thème : ouvre seulement le thème de ta zone.
 `CHANGELOG.md` est l'historique des versions. Le backlog est dans `AUDIT.md`.
 
 ## Le projet en trois phrases
@@ -26,15 +27,15 @@ l'eau en bouteille.
 Il tutoie et veut qu'on le tutoie. Il édite ses données via l'interface,
 jamais à la main dans les CSV.
 
-## Les règles NON NÉGOCIABLES
+## Les règles du projet
 
-1. JAMAIS de tiret cadratin ni de tiret demi-cadratin. Nulle part : ni dans le
+1. Pas de tiret cadratin ni de tiret demi-cadratin, nulle part : ni dans le
    code, ni dans les commentaires, ni dans l'interface, ni dans les docs, ni
    dans les textes anglais. Utiliser virgules, parenthèses, deux points.
    Vérifier avant chaque livraison (commande dans DOCUMENTATION.md, section
    Tests).
-2. Interface entièrement en FRANÇAIS par défaut, avec bascule anglaise
-   complète. Toute nouvelle chaîne visible, texte OU attribut (`title`,
+2. Interface entièrement en français par défaut, avec bascule anglaise
+   complète. Toute nouvelle chaîne visible, texte ou attribut (`title`,
    `aria-label`, `placeholder`), doit exister dans les deux langues (voir
    DOCUMENTATION.md, section i18n, le mécanisme est particulier). Des tests le
    refusent sinon.
@@ -45,8 +46,10 @@ jamais à la main dans les CSV.
    de recette passe par une migration automatique et idempotente (voir
    DOCUMENTATION.md, section Migrations).
 5. Base de conversion du moulin : 8,32 microns par cran (diagramme officiel
-   Timemore), 50 crans par rotation, butée à 3.0.0 soit 150 crans soit
-   1248 microns. Le contenu factuel des recettes et du diagramme a été
+   Timemore), 50 crans par rotation, butée à 3.0.0 soit 150 crans. Les
+   réglages se lisent sur le cadran imprimé ; les microns partent du contact
+   des meules, 0.0.2 chez Chris, donc environ 1231 microns en butée (1248 avec
+   un contact à zéro). Le contenu factuel des recettes et du diagramme a été
    vérifié par Chris : ne pas l'altérer sans instruction explicite.
 
 ## Comment travailler
@@ -54,31 +57,31 @@ jamais à la main dans les CSV.
 - Ouvre `index.html` dans un Chrome ou Chromium pour voir le site. Tout
   marche en `file://`, y compris la liaison de dossier (API File System
   Access, Chrome et Edge seulement).
-- Après CHAQUE modification : lance TOUTES les suites de tests
-  (`tools/*.test.mjs` et `worker/*.test.mjs`, 18 en v9.42, liste dans
+- Après chaque modification : lance toutes les suites de tests
+  (`tools/*.test.mjs` et `worker/*.test.mjs`, liste dans
   DOCUMENTATION.md, section Tests, quelques secondes en tout), le scan
   anti-tirets, et vérifie la bascule EN si tu as ajouté du texte.
 - Monter de version : `node tools/bump_version.mjs 7.90`, puis une ligne en
   tête de `CHANGELOG.md`. Jamais de version à la main : elle vit à trois
   endroits et un test refuse qu'ils divergent.
-- Mets à jour `DOCUMENTATION.md` si ce qui EXISTE a changé (un fichier, une
+- Mets à jour `DOCUMENTATION.md` si ce qui existe a changé (un fichier, une
   colonne, une règle). Ajoute une section à `DECISIONS.md`, dans le bon thème,
   si tu as pris une décision ou trouvé un bug qui mérite d'être compris plus
-  tard. Ne mets pas de raisonnement dans DOCUMENTATION.md : elle doit rester
-  courte, c'est ce qu'on lit à chaque session.
-- Si tu changes le modèle de données de la démo, régénère la avec
-  `python3 tools/gen_demo.py` (seed fixe, sortie déterministe). Python n'est
-  pas installé sur la machine de Chris.
-- `README.md` est en ANGLAIS, et doit le rester : le depot est public. C’est la
+  tard. Ne mets pas de raisonnement dans DOCUMENTATION.md : elle dit
+  seulement ce qui existe.
+- La démo : `tools/gen_demo.py` écrit dans ce dépôt, mais sa sortie ne redonne pas
+  la démo publiée (46 tasses sur 62 diffèrent). Lance-le dans une copie et compare
+  à `demo/*.csv` avant de remplacer quoi que ce soit.
+- `README.md` est en anglais, et doit le rester : le depot est public. C’est la
   seule exception, `DOCUMENTATION.md`, `DECISIONS.md`, `CHANGELOG.md`,
   `AUDIT.md` et l’interface restent en francais.
-- Commits en ANGLAIS, clairs, un sujet par commit, une version par commit.
-  TOUT LE CODE est en anglais depuis la v9.06 : noms de variables, de
+- Commits en anglais, clairs, un sujet par commit, une version par commit.
+  Tout le code est en anglais depuis la v9.06 : noms de variables, de
   fonctions et de fichiers, commentaires, ids, classes CSS, clés i18n, tables
   et colonnes des données. Les anciens noms français ne sont lus que par
   `js/legacy-names.js` (et sa copie du Worker) : ne jamais en réintroduire
   ailleurs. La doc et l'interface restent en français.
-- Le site se déploie sur Cloudflare Workers (fichiers statiques, AUCUN
+- Le site se déploie sur Cloudflare Workers (fichiers statiques, aucun
   build), derrière une porte d'entrée à mot de passe unique. Procédure
   complète, secrets à définir et pièges dans DOCUMENTATION.md, section "Git et
   déploiement Cloudflare".
@@ -87,15 +90,15 @@ jamais à la main dans les CSV.
 
 | Fichier | Rôle |
 |---|---|
-| `DOCUMENTATION.md` | Ce qui existe et comment ça tient. À lire en entier, à maintenir. |
+| `DOCUMENTATION.md` | Ce qui existe et comment ça tient. À lire par section, à maintenir. |
 | `DECISIONS.md` | Le pourquoi, par thème. À lire par zone, à enrichir. |
 | `CHANGELOG.md` | Une ligne par version, la plus récente en premier. |
 | `AUDIT.md` | L'audit courant du projet et son backlog chiffré. |
 | `README.md` | La présentation pour Chris, côté usage. |
 | `index.html` | La page unique, tout le HTML statique, et la version du site (`<meta name="app-version">`) |
-| `css/base.css`, `screens.css`, `dialogs.css`, `finishing.css` | Styles en quatre feuilles chargées dans cet ordre : jetons et thèmes dans socle, les écrasements responsives en dernier |
+| `css/*.css` | Styles, une feuille par zone, chargées dans l'ordre d'`index.html` : jetons et thèmes dans `base.css`. Le rôle de chacune est dans DOCUMENTATION.md, section 2 |
 | `js/tools.js` | Fonctions pures partagées par toutes les couches |
-| `js/i18n.fr.js`, `js/i18n.js`, `js/i18n.en.js` | Traduction FR/EN (gabarits français dans i18n.fr.js), à toucher dès qu'un texte change |
+| `js/i18n.fr.js`, `js/i18n.fr2.js`, `js/i18n.js`, `js/i18n.en.js` | Traduction FR/EN (gabarits français dans i18n.fr.js et i18n.fr2.js), à toucher dès qu'un texte change |
 | `js/grind.js` | Moteur du moulin : conversions, plages, validation |
 | `js/recipes.js` | Recettes d'origine, cafés de départ, tasses, règles |
 | `js/data*.js` | Couche de données en six fichiers, façade `DATA` dans `data.js` |
@@ -116,4 +119,6 @@ Le dossier parent contient aussi le prompt d'origine
 (`../Microns.png`) et une copie PÉRIMÉE des données
 (`../Data-archive-2026-08-15/`, six extractions d'août : les vraies données
 vivent dans le dossier lié de Chris et dans D1). Ce sont des sources de
-contexte, pas des livrables.
+contexte, pas des livrables. Le prompt d'origine date d'août 2026 : là où il
+contredit ce fichier (couleur des deux machines, microns par cran, noms des
+colonnes, balance), c'est ce fichier et le code qui font foi.

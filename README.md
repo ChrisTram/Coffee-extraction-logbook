@@ -32,8 +32,8 @@ tracking, no network needed. Your data stays in CSV files on your own disk.
   shows the two averages it compares, how many cups are behind them, and
   whether the gap is solid or merely likely. When nothing is solid enough, it
   stays quiet rather than inventing a trend.
-- **Keep the recipes straight.** Eleven verified recipes ship with the site
-  (three Brikka, eight Switch), each with its settings, its step-by-step, what
+- **Keep the recipes straight.** Fifteen verified recipes ship with the site
+  (three Brikka, twelve Switch), each with its settings, its step-by-step, what
   it is good for, and which of your coffees suit it. Yours can be added, and
   the originals restored in one click.
 - **Convert your grind.** One engine for the whole site: dial position, clicks,
@@ -73,7 +73,7 @@ open session drops at once.
 
 ## Getting around
 
-On a desktop, a fixed rail on the left carries the six screens, a **New cup**
+On a desktop, a fixed rail on the left carries the eight screens, a **New cup**
 button, the sync status and the language, theme and **Data** buttons. Under
 1024px the rail becomes a **More** sheet that slides up from the bottom, and a
 bottom bar takes the three screens you use daily. The floating button for quick
@@ -142,9 +142,9 @@ to see the expected format.
   it.
 - Recipes live in a third file, `recipes.csv`, alongside the other two (until v9.05 the files had French names, `cafes.csv`, `recettes.csv`...; a folder that still has them is read as is).
 
-Eleven recipes ship with the site: three for the Brikka (classic, classic with
+Fifteen recipes ship with the site: three for the Brikka (classic, classic with
 preheated water, and one milk recipe covering both flat white and cappuccino)
-and eight for the Switch.
+and twelve for the Switch.
 
 ## Quick entry
 
@@ -196,7 +196,8 @@ fats), and the cost per cup shows a second figure scaled to the real coffee.
 ## Conversion basis
 
 The whole site works in 8.32 microns per click (the official Timemore diagram),
-so 416 microns per rotation and a stop at 1248 microns. The official diagram is
+so 416 microns per rotation and a stop at 1248 microns when the burrs touch at
+the printed zero (about 1231 when they touch at 0.0.2, a setting of the site). The official diagram is
 rebuilt as SVG in the Guide, with the 13 methods, the particle-size bands, the
 hatched out-of-reach zone and your four markers.
 
@@ -267,7 +268,9 @@ tracker/
   css/base.css          fonts, tokens (dark and light themes), base, navigation
   css/screens.css       the screens
   css/dialogs.css       dialogs, guide, quick entry, tooltips
-  css/finishing.css     responsive and last overrides, loaded LAST
+  css/finishing.css     responsive and overrides of the three above
+  css/*.css             one sheet per later area (stock, home, panel, feel...),
+                        in the order of index.html
   css/fonts/            the two bundled fonts, woff2, under the OFL
   js/tools.js           shared pure functions (average, dates, version)
   js/i18n.js            translation, French half and the mechanism
@@ -301,8 +304,8 @@ tracker/
 
 The full technical documentation is in `DOCUMENTATION.md`, the decisions and
 their reasoning in `DECISIONS.md`, the version history in `CHANGELOG.md`. Those
-three are in French, like the code comments and the interface; this README is in
-English because the repository is public.
+three are in French, like the interface; the code, its comments and this README
+are in English because the repository is public.
 
 Backup: the linked data folder holds everything that is yours. Copying it is
 backing it up.

@@ -1530,7 +1530,6 @@ g.jar-shake { transform-box: fill-box; }
   /* ...and two from 1,400 px, its layout under 1,100 px without the panel. */
   .side-open .grid-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .side-open .grid-dashboard > * { grid-column: span 1; }
-  .side-open .grid-dashboard > .col-2, .side-open .grid-dashboard > .col-full { grid-column: 1 / -1; }
 }
 @keyframes sp-enter { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 

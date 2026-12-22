@@ -199,12 +199,6 @@ const DATA_CALCS = (() => {
           if (!isNaN(d1) && !isNaN(d2)) daysOpen = Math.max(0, Math.floor((d2 - d1) / 86400000));
         }
       }
-      let age = "";
-      if (coffee && coffee.roast_date && ext.date_time) {
-        const d1 = new Date(coffee.roast_date + "T00:00");
-        const d2 = new Date(ext.date_time);
-        if (!isNaN(d1) && !isNaN(d2)) age = Math.floor((d2 - d1) / 86400000);
-      }
       let retention = "";
       if (ext.water_g !== "" && ext.yield_ml !== "") retention = ext.water_g - ext.yield_ml;
       /* LIQUID volume: extraction plus added water plus cold milk. On a
@@ -253,7 +247,6 @@ const DATA_CALCS = (() => {
         })(),
         clicks: dial ? dial.clicks : "",
         microns: dial ? Math.round(dial.microns) : "",
-        age_days: age,
         days_open: daysOpen,
         retention_ml: retention,
         drink_ml: drink,

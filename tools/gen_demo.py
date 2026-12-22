@@ -1,6 +1,9 @@
 # Demo dataset generator. Run once only, frozen output.
 # Absolute rule: no em dash or en dash in the outputs.
-import csv, io, random, datetime
+import csv, io, os, random, datetime
+
+# The repository, wherever it is: the outputs go to demo/ and js/ next to tools/.
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 random.seed(42)
 
@@ -276,12 +279,12 @@ for txt, name in [(coffees_csv, "coffees"), (ext_csv, "extractions")]:
     assert "\u2013" not in txt and "\u2014" not in txt, name
     assert "`" not in txt, name
 
-with open("/home/claude/tracker/demo/coffees-demo.csv", "w", encoding="utf-8") as f:
+with open(os.path.join(ROOT, "demo/coffees-demo.csv"), "w", encoding="utf-8") as f:
     f.write(coffees_csv)
-with open("/home/claude/tracker/demo/extractions-demo.csv", "w", encoding="utf-8") as f:
+with open(os.path.join(ROOT, "demo/extractions-demo.csv"), "w", encoding="utf-8") as f:
     f.write(ext_csv)
 
-with open("/home/claude/tracker/js/demo-data.js", "w", encoding="utf-8") as f:
+with open(os.path.join(ROOT, "js/demo-data.js"), "w", encoding="utf-8") as f:
     f.write("// Embedded demo dataset. Identical to the files in the demo folder.\n")
     f.write("// Generated once, do not edit by hand: go through the CSVs.\n")
     f.write('"use strict";\n')

@@ -129,10 +129,12 @@ check("recipes survive", kept.tables.recipes.length === 1);
     let doc = null;
     return {
       exec: async () => {},
-      prepare: () => ({
+      prepare: sql => ({
         bind: (...args) => ({
-          first: async () => (doc === null ? null : { payload: doc }),
-          run: async () => { doc = args[1]; },
+          first: async () => {
+            if (/^INSERT/.test(sql)) { doc = args[1]; return { updated_at: args[2] }; }
+            return doc === null ? null : { payload: doc };
+          },
         }),
       }),
     };
@@ -191,7 +193,11 @@ check("recipes survive", kept.tables.recipes.length === 1);
       exec: async () => {},
       prepare: sql => ({
         bind: (...args) => ({
-          first: async () => (docs.has(args[0]) ? { payload: docs.get(args[0]) } : null),
+          first: async () => {
+          // The document's write is an upsert that returns its row (v10.00).
+          if (/^INSERT/.test(sql)) { docs.set(args[0], args[1]); return { updated_at: args[2] }; }
+          return docs.has(args[0]) ? { payload: docs.get(args[0]) } : null;
+        },
           run: async () => {
             if (/^INSERT/.test(sql)) docs.set(args[0], args[1]);
             else if (/^DELETE/.test(sql)) for (const k of [...docs.keys()]) if (k.startsWith("state@") && k < args[1]) docs.delete(k);
@@ -310,7 +316,11 @@ check("recipes survive", kept.tables.recipes.length === 1);
     exec: async () => {},
     prepare: sql => ({
       bind: (...args) => ({
-        first: async () => (docs.has(args[0]) ? { payload: docs.get(args[0]) } : null),
+        first: async () => {
+          // The document's write is an upsert that returns its row (v10.00).
+          if (/^INSERT/.test(sql)) { docs.set(args[0], args[1]); return { updated_at: args[2] }; }
+          return docs.has(args[0]) ? { payload: docs.get(args[0]) } : null;
+        },
         run: async () => { if (/^INSERT/.test(sql)) docs.set(args[0], args[1]); },
       }),
     }),
@@ -364,7 +374,10 @@ check("recipes survive", kept.tables.recipes.length === 1);
   // The schema gate: a tab from before v9.06 is refused even if the document is old.
   const oldDocs = new Map([["state", JSON.stringify(oldDocument)]]);
   const oldDb = { ...db, prepare: sql => ({ bind: (...args) => ({
-    first: async () => (oldDocs.has(args[0]) ? { payload: oldDocs.get(args[0]) } : null),
+    first: async () => {
+      if (/^INSERT/.test(sql)) { oldDocs.set(args[0], args[1]); return { updated_at: args[2] }; }
+      return oldDocs.has(args[0]) ? { payload: oldDocs.get(args[0]) } : null;
+    },
     run: async () => { if (/^INSERT/.test(sql)) oldDocs.set(args[0], args[1]); },
   }) }) };
   const staleTab = await handleSync(new Request("https://site.test/api/sync", { method: "POST",
@@ -378,6 +391,38 @@ check("recipes survive", kept.tables.recipes.length === 1);
   const getOld = await handleSync(new Request("https://site.test/api/sync"), { DB: oldDb });
   const got = await getOld.json();
   check("GET returns an old document under the new names", !!got.tables.coffees && !got.tables.cafes && !!got.tombstones && !got.tombes);
+}
+
+// v10.00: TWO WRITES AT THE SAME MOMENT, on a real SQLite, the engine of D1.
+{
+  const { DatabaseSync } = await import("node:sqlite");
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("CREATE TABLE IF NOT EXISTS documents (name TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at INTEGER NOT NULL)");
+  let gate = null, reads = 0;
+  const db = {
+    exec: async sql => sqlite.exec(sql),
+    prepare: sql => ({ bind: (...args) => ({
+      first: async () => {
+        const row = sqlite.prepare(sql).get(...args) || null;
+        // Both exchanges read before either writes.
+        if (gate && /^SELECT/.test(sql) && ++reads <= 2) { if (reads === 2) gate.open(); await gate.wait; }
+        return row;
+      },
+      run: async () => sqlite.prepare(sql).run(...args),
+    }) }),
+  };
+  const post = rows => handleSync(new Request("https://site.test/api/sync", { method: "POST",
+    body: JSON.stringify({ schema: 21, tables: { extractions: rows } }), headers: { "Content-Type": "application/json" } }), { DB: db });
+  const inBase = () => JSON.parse(sqlite.prepare("SELECT payload FROM documents").get().payload).tables.extractions.map(r => r.id).sort().join();
+  const together = async (a, b) => {
+    let open; const wait = new Promise(r => { open = r; });
+    gate = { open, wait }; reads = 0;
+    const res = await Promise.all([post(a), post(b)]);
+    gate = null;
+    return res.every(r => r.status === 200);
+  };
+  check("two first exchanges at once: both cups are kept", await together([ext("e1", NOW, 7)], [ext("e2", NOW, 8)]) && inBase() === "e1,e2", inBase());
+  check("the phone and the connector at once: both cups are kept", await together([ext("e3", NOW, 7)], [ext("e4", NOW, 8)]) && inBase() === "e1,e2,e3,e4", inBase());
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

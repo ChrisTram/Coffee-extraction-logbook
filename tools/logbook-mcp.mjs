@@ -145,7 +145,7 @@ export const TOOLS = [
   },
   {
     name: "get_coffee",
-    description: "Fiche complète d'un café : tous ses champs, ses sachets, son stock et un résumé de ses tasses. Si plusieurs cafés correspondent, renvoie la liste des candidats sans rien faire.",
+    description: "Fiche complète d'un café : tous ses champs, tous ses sachets avec leur identifiant, son stock et un résumé de ses tasses (la note moyenne laisse de côté les tasses ratées et les mélanges). Si plusieurs cafés correspondent, renvoie la liste des candidats sans rien faire.",
     inputSchema: { type: "object", properties: { coffee: coffeeRef }, required: ["coffee"], additionalProperties: false },
   },
   {
@@ -165,7 +165,7 @@ export const TOOLS = [
   },
   {
     name: "edit_coffee",
-    description: "Modifie un café : seuls les champs fournis changent, les autres restent tels quels. Une chaîne vide efface un champ texte, null efface un nombre.",
+    description: "Modifie un café : seuls les champs fournis changent, les autres restent tels quels. Une chaîne vide efface un champ texte (sauf le nom) ou la date de torréfaction ; null efface bag_size_g ou price_vnd.",
     inputSchema: {
       type: "object",
       properties: {
@@ -187,15 +187,15 @@ export const TOOLS = [
   },
   {
     name: "add_bag",
-    description: "Enregistre un nouveau sachet d'un café, comme le bouton « Nouveau sachet » de l'app : la fiche du café prend la taille, le prix et la date de torréfaction du sachet, et le stock repart de ce sachet.",
+    description: "Enregistre un nouveau sachet d'un café, comme le bouton « Nouveau sachet » de l'app : la fiche du café prend la taille, le prix et la date de torréfaction du sachet. Sans roast_date, la date de torréfaction de la fiche est vidée. Le stock repart de ce sachet s'il est ouvert ; un sachet au placard attend, et le sachet déjà ouvert reste le sachet en cours.",
     inputSchema: {
       type: "object",
       properties: {
         coffee: coffeeRef,
         bag_size_g: { type: "number", exclusiveMinimum: 0, description: "Taille du sachet en grammes (par défaut celle de la fiche du café)." },
         price_vnd: { type: "number", minimum: 0, description: "Prix en dongs (par défaut celui de la fiche du café)." },
-        purchase_date: dateField("Date d'achat, aujourd'hui par défaut."),
-        roast_date: dateField("Date de torréfaction du sachet (vide si inconnue)."),
+        purchase_date: dateField("Date d'achat. Par défaut la date d'ouverture si elle est passée, sinon aujourd'hui."),
+        roast_date: dateField("Date de torréfaction du sachet. Absente ou vide si inconnue : celle de la fiche du café est alors vidée aussi."),
         opened_date: dateField("Date d'ouverture, aujourd'hui par défaut ; chaîne vide si le sachet attend au placard."),
       },
       required: ["coffee"],
@@ -215,7 +215,7 @@ export const TOOLS = [
   },
   {
     name: "correct_stock",
-    description: "Corrige le stock d'un café : les grammes réellement restants dans le sachet en cours, pesés ou estimés. Seules les tasses suivantes seront décomptées.",
+    description: "Corrige le stock d'un café : les grammes réellement restants dans le sachet en cours, pesés ou estimés. Seules les tasses suivantes seront décomptées. Si le café n'a aucun sachet, un sachet est créé pour porter ce compte.",
     inputSchema: {
       type: "object",
       properties: { coffee: coffeeRef, grams: { type: "number", minimum: 0, description: "Grammes restants." } },
@@ -226,11 +226,13 @@ export const TOOLS = [
   {
     name: "add_cup",
     description: "Enregistre UNE tasse, comme la saisie de l'app : un café, une dose, une méthode. Les réglages non fournis (recette, eau, mouture, " +
-      "température ou feu, tasse) reprennent ceux de la dernière tasse de ce café avec cette méthode ; copy_last false les laisse vides. " +
+      "température ou feu, tasse) reprennent ceux de la dernière tasse de ce café avec cette méthode (et cette recette si elle est donnée), ni ratée ni mélange ; " +
+      "l'eau seulement si la dose est à 1 g près la même. Le temps et la note ne sont jamais repris. copy_last false ne reprend rien. " +
+      "Sans recette donnée ni reprise, la recette recommandée du café est mise si elle va avec la méthode, même avec copy_last false. " +
       "L'eau utilisée (water_name : Aquafina, LaVie) reprend celle de la dernière tasse du carnet, quel que soit le café. " +
       "Un mélange se dit avec second_coffee et second_g (puis third_coffee et third_g) : dose_g reste le TOTAL de la tasse, chaque sachet perd ses " +
       "propres grammes et la tasse sort des moyennes de tous ses cafés. Refuse une tasse identique déjà enregistrée à la même minute. " +
-      "N'ajoute qu'une tasse : aucun outil ne modifie ni ne supprime une tasse.",
+      "Si le café n'a qu'un sachet au placard, sa première tasse l'ouvre. Aucun outil ne modifie ni ne supprime une tasse.",
     inputSchema: {
       type: "object",
       properties: {
@@ -252,7 +254,7 @@ export const TOOLS = [
         second_g: { type: "number", exclusiveMinimum: 0, maximum: 60, description: "Mélange : les grammes du deuxième café, une part de dose_g." },
         third_coffee: { ...coffeeRef, description: "Mélange : le troisième café (identifiant ou nom)." },
         third_g: { type: "number", exclusiveMinimum: 0, maximum: 60, description: "Mélange : les grammes du troisième café, une part de dose_g." },
-        copy_last: { type: "boolean", description: "false : ne rien reprendre de la dernière tasse, les réglages non fournis restent vides." },
+        copy_last: { type: "boolean", description: "false : ne rien reprendre de la dernière tasse. Les réglages non fournis restent vides, sauf la recette, qui prend la recette recommandée du café." },
       },
       required: ["coffee", "dose_g"],
       additionalProperties: false,
@@ -260,7 +262,7 @@ export const TOOLS = [
   },
   {
     name: "recent_cups",
-    description: "Les dernières tasses, éventuellement pour un seul café : date, café, méthode, recette, dose, eau, mouture, température, temps total, note, descripteurs, commentaire.",
+    description: "Les dernières tasses, éventuellement pour un seul café : date, café, méthode, recette, dose, eau, mouture, température, temps total, feu de la Brikka, note, diagnostic, descripteurs, commentaire, et les mentions « ratée » et « mélange ».",
     inputSchema: {
       type: "object",
       properties: {
@@ -295,13 +297,16 @@ export function createLogbookServer(options = {}) {
 
   /* ---------- Network ---------- */
 
-  async function exchange(token, payload) {
+  /* `writing`: a lost answer does not mean nothing was saved (v10.00). « Réessaie »
+     after a write that had landed made a second bag or a second cup. */
+  async function exchange(token, payload, writing) {
+    const unsure = "L'écriture est peut-être passée quand même : vérifie dans le carnet (get_coffee, recent_cups) avant de recommencer.";
     if (!baseUrl) {
       throw new ToolError("Adresse du carnet refusée : LOGBOOK_URL doit être une adresse https. Voir " + DOC_POINTER + ".");
     }
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-    let response;
+    let response, body = null;
     try {
       response = await fetchImpl(baseUrl + TOOLS_PATH, {
         method: "POST",
@@ -309,13 +314,16 @@ export function createLogbookServer(options = {}) {
         body: JSON.stringify(payload),
         signal: abort.signal,
       });
+      // The body under the same timer: a connection that dies halfway is an answer lost too.
+      body = await response.json().catch(error => {
+        if (abort.signal.aborted) throw error;
+        return null;
+      });
     } catch (error) {
-      throw new ToolError("Le carnet ne répond pas (réseau coupé ou délai dépassé). Réessaie dans un moment.");
+      throw new ToolError("Le carnet ne répond pas (réseau coupé ou délai dépassé). " + (writing ? unsure : "Réessaie dans un moment."));
     } finally {
       clearTimeout(timer);
     }
-    let body = null;
-    try { body = await response.json(); } catch (error) { body = null; }
     const status = response.status;
     if (status === 404) {
       throw new ToolError("La fonction n'est pas activée sur le site : le secret TOOLS_TOKEN du Worker manque ou fait moins de 32 caractères. Voir " + DOC_POINTER + ".");
@@ -329,10 +337,11 @@ export function createLogbookServer(options = {}) {
       throw new ToolError("Le carnet est à une version de données plus récente" + wanted + " que cet outil (" + app.CURRENT_SCHEMA +
         ") : mets le dépôt à jour puis redémarre Claude Code. Rien n'a été écrit.");
     }
+    if (body && body.error === "busy") throw new ToolError("Le carnet est occupé par une autre synchronisation. Rien n'a été écrit : réessaie dans un moment.");
     if (status === 503) throw new ToolError("La synchronisation n'est pas configurée sur le site (base D1 absente).");
     if (!response.ok || !body || typeof body !== "object" || !body.tables) {
       const code = body && typeof body.error === "string" ? ", motif " + body.error : "";
-      throw new ToolError("Le site a répondu une erreur (code " + status + code + "). Rien n'a été modifié de ce côté.");
+      throw new ToolError("Le site a répondu une erreur (code " + status + code + "). " + (writing ? unsure : "Rien n'a été modifié."));
     }
     // The logbook clock, like the app: stamps follow the server time.
     if (Number(body.serverTime)) S.setClockOffset(Number(body.serverTime) - Date.now());
@@ -370,7 +379,7 @@ export function createLogbookServer(options = {}) {
      document the server stored. A row stamped later elsewhere in between
      still counts as written: the merge did its job. */
   async function write(token, tables) {
-    const doc = await exchange(token, { schema: app.CURRENT_SCHEMA, tables, tombstones: {} });
+    const doc = await exchange(token, { schema: app.CURRENT_SCHEMA, tables, tombstones: {} }, true);
     const after = snapshot(doc);
     for (const [name, rows] of Object.entries(tables)) {
       const stored = (doc.tables && doc.tables[name]) || [];
@@ -389,7 +398,7 @@ export function createLogbookServer(options = {}) {
      it; the answer must no longer hold the bag. */
   async function eraseBag(token, bag) {
     const mark = Math.max(S.clockNow(), (Number(bag.updated_at) || 0) + 1);
-    const doc = await exchange(token, { schema: app.CURRENT_SCHEMA, tables: {}, tombstones: { purchases: { [bag.id]: mark } } });
+    const doc = await exchange(token, { schema: app.CURRENT_SCHEMA, tables: {}, tombstones: { purchases: { [bag.id]: mark } } }, true);
     if (((doc.tables && doc.tables.purchases) || []).some(r => r.id === bag.id)) {
       throw new ToolError("Suppression envoyée mais le sachet " + bag.id + " est encore là à la relecture. Vérifie dans l'app avant de recommencer.");
     }
@@ -552,9 +561,9 @@ export function createLogbookServer(options = {}) {
   }
 
   function duration(s) {
-    const n = Number(s);
+    const n = Math.round(Number(s));
     if (!(n > 0)) return "";
-    return Math.floor(n / 60) + ":" + String(Math.round(n % 60)).padStart(2, "0");
+    return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
   }
 
   function cupLine(snap, e) {
@@ -573,10 +582,12 @@ export function createLogbookServer(options = {}) {
       [e.water_g !== "" ? "eau " + e.water_g + " g" : "", e.water_name ? (e.water_g !== "" ? "" : "eau ") + e.water_name : ""].filter(Boolean).join(", "),
       e.grind_dial ? "mouture " + e.grind_dial : "",
       e.temperature_c !== "" ? e.temperature_c + " °C" : "",
+      e.method === "Brikka" && e.heat_level !== "" ? "feu " + e.heat_level + "/10" : "",
       duration(e.total_time_s) ? "temps " + duration(e.total_time_s) : "",
       e.score_10 !== "" ? "note " + e.score_10 + "/10" : "",
       e.failed === 1 ? "ratée" : "",
-      e.descriptors ? "descripteurs : " + e.descriptors : "",
+      e.diagnostic ? "diagnostic : " + e.diagnostic.split("|").join(", ") : "",
+      e.descriptors ? "descripteurs : " + e.descriptors.split("|").join(", ") : "",
       e.comment ? "commentaire : « " + e.comment + " »" : "",
     ].filter(Boolean);
     return "- " + parts.join(" · ");
@@ -604,7 +615,8 @@ export function createLogbookServer(options = {}) {
         .sort((a, b) => String(b.opened_date || b.purchase_date).localeCompare(String(a.opened_date || a.purchase_date)));
       const cups = snap.state.extractions.filter(e => e.coffee_id === c.id)
         .sort((a, b) => String(b.date_time).localeCompare(String(a.date_time)));
-      const scores = cups.map(e => e.score_10).filter(v => v !== "" && Number.isFinite(Number(v))).map(Number);
+      // Like the app's averages (v10.00): neither a botched cup nor a blend.
+      const scores = cups.filter(e => e.failed !== 1 && !app.TOOLS.isBlend(e)).map(e => e.score_10).filter(v => v !== "" && Number.isFinite(Number(v))).map(Number);
       const lines = [
         coffeeTitle(c) + (c.active === 0 ? " (archivé)" : ""),
         field("Origine", c.origin), field("Espèce", c.species), field("Traitement", c.process),
@@ -617,7 +629,7 @@ export function createLogbookServer(options = {}) {
         c.real_coffee_pct < 100 ? "Part de vrai café : " + c.real_coffee_pct + " %" : "",
         field("Étiquette", c.tag), field("Ajouté le", c.added_date),
         "Stock : " + stockText(snap, c) + (openedText(snap, c) ? ", " + openedText(snap, c) : ""),
-        bags.length ? "Sachets (" + bags.length + ") :\n" + bags.slice(0, 5).map(a => "  - acheté le " + (a.purchase_date || "?") +
+        bags.length ? "Sachets (" + bags.length + ") :\n" + bags.map(a => "  - acheté le " + (a.purchase_date || "?") +
           (a.bag_size_g !== "" ? ", " + grams(a.bag_size_g) : "") + (a.price_vnd !== "" ? ", " + money(a.price_vnd) : "") +
           (a.opened_date ? ", ouvert le " + a.opened_date : ", pas encore ouvert") +
           (a.roast_date ? ", torréfié le " + a.roast_date : "") + " [id " + a.id + "]").join("\n") : "Aucun sachet enregistré.",
@@ -703,10 +715,12 @@ export function createLogbookServer(options = {}) {
       const current = found.coffee;
       const size = args.bag_size_g !== undefined ? checkNumber("bag_size_g", args.bag_size_g, 0, 10000, true) : current.bag_size_g;
       const price = args.price_vnd !== undefined ? checkNumber("price_vnd", args.price_vnd, 0, 1e9) : current.price_vnd;
-      const purchaseDate = args.purchase_date !== undefined && String(args.purchase_date).trim() !== ""
-        ? checkDate("purchase_date", args.purchase_date, false) : today();
       const roastDate = args.roast_date !== undefined ? checkDate("roast_date", args.roast_date, true) : "";
       const openedDate = args.opened_date !== undefined ? checkDate("opened_date", args.opened_date, true) : today();
+      // Never bought after it was opened (v10.00): the cups in between belonged to no bag.
+      const purchaseDate = args.purchase_date !== undefined && String(args.purchase_date).trim() !== ""
+        ? checkDate("purchase_date", args.purchase_date, false)
+        : openedDate && openedDate < today() ? openedDate : today();
       const coffee = { ...current };
       const bag = newBag(snap, coffee, {
         purchase_date: purchaseDate, bag_size_g: size, price_vnd: price, roast_date: roastDate, opened_date: openedDate,
