@@ -149,7 +149,8 @@
 .ho-method .dot-method { align-self: center; }
 .ho-brew { flex: none; }
 /* v9.93: « Ajuster », the grams left in two taps, beside « Brasser ». */
-.ho-grams { flex: none; margin-left: auto; }
+.ho-grams { flex: none; }
+.ho-acts { flex: none; display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
 /* A bag at its end (js/ui-bag-end.js, css/stock.css draws .be-corner) takes a cell of the row. */
 .ho-end { min-width: 0; display: grid; }
 @container hocard (min-width: 400px) { .ho-opened { display: inline; } }
@@ -162,15 +163,16 @@
    From 620px: who and the facts on the left, the scores on the right. */
 @container hocard (min-width: 620px) {
   .ho-card {
-    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto; grid-template-areas: "main evo" "foot evo";
+    grid-template-columns: minmax(340px, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto; grid-template-areas: "main evo" "foot evo";
     align-items: center; gap: 12px 24px; padding: 16px 20px;
   }
   .ho-main { grid-area: main; }
   .ho-evo { grid-area: evo; align-self: center; }
   .ho-chart { height: 96px; }
-  .ho-foot { grid-area: foot; }
+  /* v10.03: the facts keep their width; the two buttons go under them together when both do not fit (they slid over the scores). */
+  .ho-foot { grid-area: foot; flex-wrap: wrap; }
   .ho-score > b { font-size: 3rem; }
-  .ho-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 20px; }
+  .ho-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 18px; flex: none; }
   .ho-facts > span { display: flex; align-items: baseline; gap: 5px; }
   .ho-facts small { flex: 1; }
 }
@@ -178,7 +180,7 @@
 @container hocard (min-width: 920px) {
   .ho-card { grid-template-columns: minmax(340px, 1fr) minmax(220px, 1fr) max-content; grid-template-rows: auto; grid-template-areas: "main evo foot"; column-gap: 28px; }
   .ho-chart { height: 84px; }
-  .ho-foot { flex-direction: column; align-items: flex-end; justify-content: center; gap: 10px; padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--lines-soft, var(--lines)); align-self: stretch; }
+  .ho-foot { flex-flow: column nowrap; align-items: flex-end; justify-content: center; gap: 10px; padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--lines-soft, var(--lines)); align-self: stretch; }
 }
 /* A phone: the card in three short rows (who and how much, the trend with
    « Brasser », the scores), so two open coffees leave the last cup in sight.
@@ -198,7 +200,11 @@
   .ho-main { grid-area: main; }
   .ho-evo { display: contents; }
   .ho-evo-head { grid-area: trend; min-width: 0; flex-wrap: nowrap; gap: 10px; justify-content: flex-start; }
-  .ho-trend { overflow: hidden; text-overflow: ellipsis; }
+  .ho-trend { white-space: normal; line-height: 1.25; }
+  .ho-acts { gap: 2px; }
+  .ho-acts .ho-grams { padding-left: 8px; padding-right: 8px; }
+  /* v10.03: the number of scores waits for a wider card, it cut the trend mid-word. A coffee with no trend keeps it. */
+  .ho-trend:not(.wait) ~ .ho-count { display: none; }
   .ho-count::before { content: "·"; margin-right: 8px; }
   .ho-nochart { grid-area: trend; }
   .ho-chart { grid-area: chart; height: 38px; padding-bottom: 0; }

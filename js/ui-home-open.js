@@ -183,12 +183,12 @@
           ? "<b>" + fmtRating(t.avg) + "</b><small>" + escapeHtml(I18N.t("ho_avg")) + "</small>"
           : '<b class="none">·</b><small>' + escapeHtml(I18N.t("ho_unrated")) + "</small>") + "</span>" +
       "</button>" + chartHtml(c) +
-      '<p class="ho-foot"><span class="ho-facts">' + facts.join("") + "</span>" +
+      '<p class="ho-foot"><span class="ho-facts">' + facts.join("") + '</span><span class="ho-acts">' +
         // v9.93: the grams left, corrected in two taps (UI.adjustStock).
         '<button type="button" class="btn btn-small btn-subtle ho-grams" data-adjust-stock="' + titleAttr(s.coffee.id) + '" aria-label="' +
           titleAttr(I18N.t("grams_aria", { c: name })) + '">' + escapeHtml(I18N.t("grams_btn")) + "</button>" +
         '<button type="button" class="btn btn-small ho-brew" data-open-brew="' + titleAttr(s.coffee.id) + '" aria-label="' +
-          titleAttr(I18N.t("ho_brew_aria", { c: name })) + '">' + escapeHtml(I18N.t("home_brew_go")) + "</button></p></div></li>";
+          titleAttr(I18N.t("ho_brew_aria", { c: name })) + '">' + escapeHtml(I18N.t("home_brew_go")) + "</button></span></p></div></li>";
   }
 
   // ---------- Render and wiring ----------

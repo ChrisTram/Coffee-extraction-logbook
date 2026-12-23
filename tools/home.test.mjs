@@ -174,6 +174,9 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     check("a date being typed keeps its field", src.includes("drawDays(true)") && src.includes('if (typing) written.set(part("period"), p.period);'));
   }
 
+  check("v10.03: on an open coffee's card, the two buttons are one group that wraps under the facts, never over them",
+    read("js/ui-home-open.js").includes('<span class="ho-acts">') && /\.ho-foot \{ grid-area: foot; flex-wrap: wrap; \}/.test(read("css/home.css")) && /\.ho-facts \{ display: grid;[^}]*flex: none; \}/.test(read("css/home.css")));
+
   check("a cup alone stands in the middle of its day", Math.abs(UI.cupX(0, 0, 1, 15) - 0.5 / 15) < 1e-9);
   const xs = [0, 1, 2].map(j => UI.cupX(4, j, 3, 15));
   check("several cups of a day stand side by side, inside the day's column", xs[0] < xs[1] && xs[1] < xs[2] && xs[0] > 4 / 15 && xs[2] < 5 / 15 &&
