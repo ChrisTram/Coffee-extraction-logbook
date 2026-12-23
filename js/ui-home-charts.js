@@ -18,7 +18,8 @@
  *   - TES 30 DERNIERS JOURS (#home-days, right under the open coffees and
  *     across the page since v9.46; 15 days in v9.44): one mark per cup, its
  *     day along, its score up, the day's average as a line. A cup not rated
- *     yet waits on a row at the foot.
+ *     yet waits on a row at the foot. Since v10.02 its legend is its filter
+ *     (a chip per coffee and per recipe) and a switch chooses the period.
  *   - TES SACHETS, JUSQU'À QUAND (#home-stock, v9.45, across the page at the
  *     foot): the grams of each open bag, cup after cup since it was opened,
  *     then the dashed line of its pace down to the day it will be empty.
@@ -108,16 +109,100 @@
   // ---------- The 30 days (pure) ----------
 
   const DAYS = 30;
+  /* THE PERIOD (v10.02, Chris: « afficher que les cafés ou recettes que je
+     veux sur une période »): the last 7, 30 or 90 days, the whole logbook, or
+     two dates. Past LONG_DAYS the columns narrow and only the Mondays and the
+     months are written. */
+  const PERIODS = ["7", "30", "90", "all", "dates"], PERIOD_DEFAULT = "30", LONG_DAYS = 45;
+  /* The days a period covers: { from, to } as keys, `end` its last day at
+     noon, `n` how many. Never past today, nor before the first cup; two
+     dates given the wrong way round are put back in order. */
+  function daysRange(period, dates, exts, now) {
+    const today = localDateKey(now || new Date());
+    const first = exts.reduce((m, e) => { const d = dayOf(e.date_time); return /^\d{4}-/.test(d) && d < m ? d : m; }, today);
+    const noon = key => new Date(key + "T12:00");
+    let from = first, to = today;
+    if (period === "dates" && dates) {
+      from = dates.from <= dates.to ? dates.from : dates.to;
+      to = dates.from <= dates.to ? dates.to : dates.from;
+      if (to > today) to = today;
+      if (from < first) from = first;
+      if (from > to) from = to;
+    } else if (period !== "all") {
+      const d = noon(today); d.setDate(d.getDate() - (Number(period) || DAYS) + 1);
+      from = localDateKey(d);
+    }
+    return { from: from, to: to, end: noon(to), n: Math.round((noon(to) - noon(from)) / 86400000) + 1 };
+  }
+
+  /* A PICK: everything but `ids`, or, once « Aucun » was pressed, only
+     `ids`. So a choice of two coffees stays those two when the period grows
+     or a new bag is opened. */
+  const picked = (pick, id) => (pick.only ? pick.ids.includes(id) : !pick.ids.includes(id));
+  const flipPick = (pick, id) => ({ only: pick.only, ids: pick.ids.includes(id) ? pick.ids.filter(x => x !== id) : pick.ids.concat(id) });
+
+  /* The coffees and the recipes of a list of cups, with how many cups: those
+     of the home's codes first, in their order, then the coffees drunk last
+     and the recipes most brewed. */
+  function daysOptions(cups, codes) {
+    const coffees = {}, recipes = {}, last = {};
+    cups.forEach(e => {
+      const c = e.coffee_id, r = recipeOf(e);
+      if (c) { coffees[c] = (coffees[c] || 0) + 1; if (!last[c] || String(e.date_time) > last[c]) last[c] = String(e.date_time); }
+      if (r) recipes[r] = (recipes[r] || 0) + 1;
+    });
+    const order = (counts, head, by) => head.filter(id => counts[id]).concat(Object.keys(counts).filter(id => !head.includes(id)).sort(by)).map(id => ({ id: id, n: counts[id] }));
+    return {
+      coffees: order(coffees, codes.coffees, (a, b) => last[b].localeCompare(last[a]) || a.localeCompare(b)),
+      recipes: order(recipes, codes.recipes, (a, b) => recipes[b] - recipes[a] || a.localeCompare(b)),
+    };
+  }
+
+  /* An old coffee is grey, an old recipe a small dot: two of them chosen
+     together could not be told apart. In a chosen view they borrow the
+     colours and the shapes nobody shown wears; the others keep theirs. */
+  function lentCodes(codes, coffees, recipes) {
+    const lend = (ids, of, all, own) => {
+      const used = new Set(ids.map(of).filter(own)), free = all.filter(v => !used.has(v)), lent = new Map();
+      ids.forEach(id => { if (!own(of(id)) && free.length) lent.set(id, free.shift()); });
+      return id => (lent.has(id) ? lent.get(id) : of(id));
+    };
+    return {
+      coffees: codes.coffees, recipes: codes.recipes,
+      colour: lend(coffees, codes.colour, Array.from({ length: COLOURS }, (_, i) => i + 1), v => v > 0),
+      shape: lend(recipes, codes.shape, SHAPES.map((_, i) => i), v => v >= 0),
+    };
+  }
+
+  /* What is written under each day: "month" (its number and its month),
+     "week" (its weekday), "day" (its number alone) or "". Over months, the
+     Mondays, unless a month starts right beside; the first one written says
+     its month. */
+  function axisLabels(days) {
+    if (days.length <= LONG_DAYS) return days.map(d => (d.date.getDate() === 1 ? "month" : "week"));
+    const starts = days.map((d, i) => (d.date.getDate() === 1 ? i : -1)).filter(i => i >= 0);
+    let said = false;
+    return days.map((d, i) => {
+      const month = starts.includes(i);
+      if (!month && (d.date.getDay() !== 1 || starts.some(s => Math.abs(s - i) < 5))) return "";
+      const kind = month || !said ? "month" : "day";
+      said = true;
+      return kind;
+    });
+  }
+
   /* The last `n` days, today last: for each, its cups in the order they were
      drunk and the average of the rated analysable ones. */
   function lastDays(exts, analyzable, now, n) {
     const count = n || DAYS;
     const ok = new Set(analyzable.map(e => e.id));
     const today = new Date(now || new Date()); today.setHours(12, 0, 0, 0);
+    const by = {};
+    exts.forEach(e => { const k = dayOf(e.date_time); (by[k] = by[k] || []).push(e); });
     return Array.from({ length: count }, (_, i) => {
       const d = new Date(today); d.setDate(d.getDate() - (count - 1 - i));
       const key = localDateKey(d);
-      const cups = exts.filter(e => dayOf(e.date_time) === key).sort((a, b) => String(a.date_time).localeCompare(String(b.date_time)));
+      const cups = (by[key] || []).slice().sort((a, b) => String(a.date_time).localeCompare(String(b.date_time)));
       const notes = cups.filter(e => rated(e) && ok.has(e.id)).map(e => Number(e.score_10));
       return { key: key, date: d, cups: cups, mean: notes.length ? average(notes) : null, rated: notes.length };
     });
@@ -347,25 +432,81 @@
     return { lines: lines, labels: '<div class="hc-yaxis" aria-hidden="true">' + labels + "</div>" };
   }
 
-  // The legend both codes share, for what a chart shows.
-  function legend(codes, cups) {
-    const coffees = codes.coffees.filter(id => cups.some(e => e.coffee_id === id));
-    const recipes = codes.recipes.filter(r => cups.some(e => recipeOf(e) === r));
-    const n = fn => cups.filter(fn).length;
-    return '<div class="hc-legend"><p><span class="hc-legend-label">' + escapeHtml(I18N.t("hc_legend_coffees")) + "</span>" +
-      coffees.map(id => '<button type="button" class="hc-key" data-sheet="' + titleAttr(id) + '"><i class="hc-dot c' + codes.colour(id) + '" aria-hidden="true"></i>' +
-        escapeHtml(coffeeName(id)) + " <small>" + n(e => e.coffee_id === id) + "</small></button>").join("") + "</p>" +
-      '<p><span class="hc-legend-label">' + escapeHtml(I18N.t("hc_legend_recipes")) + "</span>" +
-      recipes.map(r => '<span class="hc-key">' + glyph(codes.shape(r)) + escapeHtml(I18N.tr(r)) + " <small>" + n(e => recipeOf(e) === r) + "</small></span>").join("") + "</p></div>";
+  // ---------- The days (30 by default) ----------
+
+  /* WHAT CHRIS CHOSE (v10.02), kept on this device: for the coffees and for
+     the recipes, a pick (see `picked`), and the period. Dates typed by hand
+     are for this visit only: the home must not open weeks later on a month
+     long gone. */
+  const DAYS_KEY = "home-days-view";
+  let daysView = null, datesView = null, daysDemo = false;
+  function readDaysView() {
+    // The demo has coffees of its own: it starts with everything on, and its choice is not kept.
+    const demo = !!DATA.state.demoActive;
+    if (daysView && demo === daysDemo) return daysView;
+    daysDemo = demo; datesView = null;
+    let v = null;
+    try { v = demo ? null : JSON.parse(localStorage.getItem(DAYS_KEY) || "null"); } catch (e) { v = null; }
+    const pick = p => ({ only: !!(p && p.only), ids: p && Array.isArray(p.ids) ? p.ids.filter(x => typeof x === "string") : [] });
+    daysView = { period: v && PERIODS.includes(v.period) && v.period !== "dates" ? v.period : PERIOD_DEFAULT, coffees: pick(v && v.coffees), recipes: pick(v && v.recipes) };
+    return daysView;
+  }
+  function writeDaysView() {
+    if (daysDemo) return;
+    try { localStorage.setItem(DAYS_KEY, JSON.stringify({ period: daysView.period, coffees: daysView.coffees, recipes: daysView.recipes })); } catch (e) { /* this visit only */ }
   }
 
-  // ---------- The 30 days ----------
+  // The switch of the period and, on « Dates », its two fields.
+  function daysPeriodHtml(view, range) {
+    const field = (which, key) => "<label>" + escapeHtml(I18N.t(key)) + ' <input type="date" data-days-date="' + which + '" value="' + titleAttr(range[which]) + '"></label>';
+    return '<div class="hd-period"><div class="hm-measure" role="radiogroup" aria-label="' + titleAttr(I18N.t("hc_days_period")) + '">' +
+      PERIODS.map(p => '<button type="button" role="radio" aria-checked="' + (p === view.period ? "true" : "false") + '" data-days-period="' + p + '">' +
+        escapeHtml(/^\d+$/.test(p) ? I18N.t("hc_days_short", { n: p }) : I18N.t("hc_days_" + p)) + "</button>").join("") + "</div>" +
+      (view.period === "dates" ? '<span class="hd-dates">' + field("from", "hc_days_from") + field("to", "hc_days_to") + "</span>" : "") + "</div>";
+  }
 
-  function daysHtml(o, codes) {
-    const days = lastDays(o.exts, o.analyzable, o.now);
+  /* The legend is the filter: a chip per coffee (its colour) and per recipe
+     (its shape) brewed over the period, pressed when shown, with its cups;
+     and in front, all of them or none, to keep only one or two. */
+  function daysPickHtml(options, view, codes, shown) {
+    const row = (kind, label, ids, pick, glyphOf, nameOf) => {
+      const named = ids.filter(o => nameOf(o.id));
+      if (!named.length) return "";
+      const on = named.filter(o => picked(pick, o.id)).length;
+      const every = (attr, word, off) => '<button type="button" class="hd-every" ' + attr + '="' + kind + '"' + (off ? " disabled" : "") + ">" + escapeHtml(I18N.t(word)) + "</button>";
+      return '<div class="hd-row" role="group" aria-label="' + titleAttr(label) + '"><span class="hc-legend-label">' + escapeHtml(label) + "</span>" +
+        (named.length > 1 ? '<span class="hd-everys">' + every("data-days-all", "hc_days_all_" + kind, on === named.length) + every("data-days-none", "hc_days_none_" + kind, !on) + "</span>" : "") +
+        named.map(o => '<button type="button" class="hm-chip" aria-pressed="' + (picked(pick, o.id) ? "true" : "false") + '" data-days-' + (kind === "coffees" ? "coffee" : "recipe") + '="' + titleAttr(o.id) + '" title="' +
+          titleAttr(nameOf(o.id)) + '">' + glyphOf(o.id) + "<span>" + escapeHtml(nameOf(o.id)) + "</span><small>" + o.n + "</small></button>").join("") + "</div>";
+    };
+    const code = (id, pick) => (picked(pick, id) ? shown : codes);
+    return '<div class="hd-legend">' +
+      row("coffees", I18N.t("hc_legend_coffees"), options.coffees, view.coffees, id => '<i class="hc-dot c' + code(id, view.coffees).colour(id) + '" aria-hidden="true"></i>', coffeeName) +
+      row("recipes", I18N.t("hc_legend_recipes"), options.recipes, view.recipes, r => glyph(code(r, view.recipes).shape(r)), r => I18N.tr(r)) + "</div>";
+  }
+
+  /* The card in three parts, each rewritten alone: typing a date must not
+     replace the field under the fingers. */
+  function daysParts(o, codes) {
+    const kept = readDaysView();
+    const view = { period: datesView ? "dates" : kept.period, coffees: kept.coffees, recipes: kept.recipes };
+    const range = daysRange(view.period, datesView, o.exts, o.now);
+    const every = lastDays(o.exts, o.analyzable, range.end, range.n).flatMap(d => d.cups);
+    const options = daysOptions(every, codes);
+    const cupsKept = o.exts.filter(e => picked(view.coffees, e.coffee_id || "") && picked(view.recipes, recipeOf(e)));
+    const days = lastDays(cupsKept, o.analyzable, range.end, range.n);
     const cups = days.flatMap(d => d.cups);
-    const head = '<div class="card-head"><h3>' + escapeHtml(I18N.t("hc_days_title")) + "</h3>";
-    if (!cups.length) return head + '</div><p class="hc-none">' + escapeHtml(I18N.t("hc_days_none")) + "</p>";
+    // The 30 days with everything on keep the home's codes; a choice may lend the free ones.
+    const plain = view.period === PERIOD_DEFAULT && cups.length === every.length;
+    const seen = plain ? codes : lentCodes(codes, options.coffees.map(c => c.id).filter(id => picked(view.coffees, id)), options.recipes.map(r => r.id).filter(r => picked(view.recipes, r)));
+    const n = range.n, long = n > LONG_DAYS;
+    const title = view.period === "all" ? I18N.t("hc_days_title_all") : view.period === "dates" ? I18N.t("hc_days_title_dates", { a: shortDay(range.from), z: shortDay(range.to) }) : I18N.t("hc_days_title", { n: view.period });
+    const heading = "<h3>" + escapeHtml(title) + "</h3>";
+    const period = daysPeriodHtml(view, { from: range.from, to: range.to });
+    const none = key => '<p class="hc-none">' + escapeHtml(I18N.t(key)) + "</p>";
+    if (!every.length) return { head: heading, period: period, body: none(view.period === PERIOD_DEFAULT ? "hc_days_none" : "hc_days_none_period") };
+    const pick = daysPickHtml(options, view, codes, seen);
+    if (!cups.length) return { head: heading, period: period, body: none("hc_pick_none") + pick };
     const scores = cups.filter(rated).map(e => Number(e.score_10));
     const waiting = cups.some(e => !rated(e));
     const scale = scoreScale(scores);
@@ -375,37 +516,91 @@
     const todayKey = localDateKey(o.now);
     let svg = g.lines;
     days.forEach((d, i) => {
-      if (d.key === todayKey) svg += '<rect class="hc-today" x="' + pc(i / DAYS) + '" y="0" width="' + pc(1 / DAYS) + '" height="100%"></rect>';
+      if (d.key === todayKey) svg += '<rect class="hc-today" x="' + pc(i / n) + '" y="0" width="' + pc(1 / n) + '" height="100%"></rect>';
+      // Over months, a line where each month starts.
+      else if (long && i && d.date.getDate() === 1) svg += '<line class="hc-split" x1="' + pc(i / n) + '" x2="' + pc(i / n) + '" y1="0" y2="100%"></line>';
     });
     if (waiting) svg += '<line class="hc-split" x1="0" x2="100%" y1="' + pc(0.86) + '" y2="' + pc(0.86) + '"></line>';
     // The day's average, a line through the days that have one.
-    const means = days.map((d, i) => (d.mean === null ? null : { x: (i + 0.5) / DAYS, y: y(d.mean) })).filter(Boolean);
+    const means = days.map((d, i) => (d.mean === null ? null : { x: (i + 0.5) / n, y: y(d.mean) })).filter(Boolean);
     for (let i = 1; i < means.length; i++) {
       svg += '<line class="hc-mean" style="--i:' + i + '" x1="' + pc(means[i - 1].x) + '" y1="' + pc(means[i - 1].y) + '" x2="' + pc(means[i].x) + '" y2="' + pc(means[i].y) + '"></line>';
     }
     let k = 0;
     days.forEach((d, i) => d.cups.forEach((e, j) => {
-      svg += mark(codes, e, cupX(i, j, d.cups.length, DAYS), rated(e) ? y(Number(e.score_10)) : 0.93, ' style="--i:' + (k++) + '"');
+      svg += mark(seen, e, cupX(i, j, d.cups.length, n), rated(e) ? y(Number(e.score_10)) : 0.93, ' style="--i:' + Math.min(k++, 60) + '"');
     }));
     /* A failed cup or a blend shows on the chart, but leaves the average, like
        the day's point and the coffee's card (v10.01). */
     const ok = new Set(o.analyzable.map(e => e.id));
     const counted = cups.filter(e => rated(e) && ok.has(e.id)).map(e => Number(e.score_10));
     const mean = counted.length ? average(counted) : null;
-    const figures = '<span class="hc-figures"><b>' + escapeHtml(I18N.t("home_week_cups", { n: cups.length, s: plural(cups.length) })) + "</b>" +
+    const words = cups.length === every.length ? I18N.t("home_week_cups", { n: cups.length, s: plural(cups.length) }) : I18N.t("hc_days_of", { n: cups.length, s: plural(cups.length), t: every.length });
+    const figures = '<span class="hc-figures"><b>' + escapeHtml(words) + "</b>" +
       (mean !== null ? '<span class="hw-sep" aria-hidden="true">·</span>' + escapeHtml(I18N.t("home_week_avg", { m: fmtRating(mean) })) : "") +
-      (counted.length > 1 ? '<span class="hc-meankey"><i aria-hidden="true"></i>' + escapeHtml(I18N.t("hc_days_mean")) + "</span>" : "") + "</span>";
-    // Under each column its day; the first of a month says the month, the others their weekday.
-    const axis = '<div class="hc-xaxis" aria-hidden="true" style="--n:' + DAYS + '">' + days.map(d => '<span class="' + (d.key === todayKey ? "today" : "") +
-      (d.date.getDate() === 1 ? " first" : "") + '"><b>' + d.date.getDate() + "</b><small>" +
-      escapeHtml(d.date.toLocaleDateString(I18N.locale(), d.date.getDate() === 1 ? { month: "short" } : { weekday: "narrow" })) + "</small></span>").join("") + "</div>";
-    const label = I18N.t("hc_days_aria", { n: cups.length, s: plural(cups.length), m: mean === null ? "·" : fmtRating(mean) });
-    /* The plot and its days slide together on a narrow card (css/home.css gives
-       them a floor width and opens them on the last days): 30 columns do not fit a phone. */
-    return head + figures + "</div>" +
-      '<div class="hc-scroll"><div class="hc-wide"><div class="hc-plot hc-plot-days">' + g.labels +
-      (waiting ? '<span class="hc-wait" aria-hidden="true">' + escapeHtml(I18N.t("hc_days_wait")) + "</span>" : "") +
-      '<svg class="hc-svg" role="img" aria-label="' + titleAttr(label) + '" width="100%" height="100%">' + svg + "</svg></div>" + axis + "</div></div>" + legend(codes, cups);
+      (means.length > 1 ? '<span class="hc-meankey"><i aria-hidden="true"></i>' + escapeHtml(I18N.t("hc_days_mean")) + "</span>" : "") + "</span>";
+    // Under each column its day; the first of a month says the month, the others their weekday. Over months, the Mondays only.
+    const labels = axisLabels(days);
+    const axis = '<div class="hc-xaxis" aria-hidden="true" style="--n:' + n + '">' + days.map((d, i) => '<span class="' + (d.key === todayKey ? "today" : "") +
+      (labels[i] === "month" ? " first" : "") + '">' + (labels[i] ? "<b>" + d.date.getDate() + "</b><small>" +
+      (labels[i] === "day" ? "" : escapeHtml(d.date.toLocaleDateString(I18N.locale(), labels[i] === "month" ? { month: "short" } : { weekday: "narrow" }))) + "</small>" : "") + "</span>").join("") + "</div>";
+    const label = I18N.t("hc_days_aria", { p: title, n: cups.length, s: plural(cups.length), m: mean === null ? "·" : fmtRating(mean) });
+    /* The plot and its days slide together on a narrow card (css/home.css opens
+       them on the last days): a floor width per day, 30 columns do not fit a phone. */
+    return {
+      head: heading + figures, period: period,
+      body: '<div class="hc-scroll"><div class="hc-wide' + (long ? " long" : "") + '" style="--w:' + Math.round(n * (long ? 7 : 22)) + 'px"><div class="hc-plot hc-plot-days">' + g.labels +
+        (waiting ? '<span class="hc-wait" aria-hidden="true">' + escapeHtml(I18N.t("hc_days_wait")) + "</span>" : "") +
+        '<svg class="hc-svg" role="img" aria-label="' + titleAttr(label) + '" width="100%" height="100%">' + svg + "</svg></div>" + axis + "</div></div>" + pick,
+    };
+  }
+
+  // Writes what changed of the card; `typing`: the fields of the dates are left as they are.
+  function drawDays(typing) {
+    const card = $("#home-days");
+    if (!drawn || !card) return;
+    const p = daysParts(drawn.ctx, drawn.codes);
+    put(card, '<div class="card-head" data-part="head"></div><div data-part="period"></div><div data-part="body"></div>');
+    const part = name => card.querySelector('[data-part="' + name + '"]');
+    const was = card.querySelector(".hc-scroll"), at = was ? was.scrollLeft : 0, width = was ? was.scrollWidth : 0;
+    put(part("head"), p.head);
+    if (typing) written.set(part("period"), p.period); else put(part("period"), p.period);
+    if (!put(part("body"), p.body)) return;
+    // A chip keeps the days where the finger had slid them; another period opens on its last days.
+    const now = card.querySelector(".hc-scroll");
+    if (now && at && now.scrollWidth === width) now.scrollLeft = at;
+  }
+
+  function daysClick(card, target) {
+    const b = target.closest && target.closest("[data-days-period], [data-days-coffee], [data-days-recipe], [data-days-all], [data-days-none]");
+    if (!b || !drawn) return;
+    const attr = ["data-days-period", "data-days-coffee", "data-days-recipe", "data-days-all", "data-days-none"].find(a => b.hasAttribute(a));
+    const id = b.getAttribute(attr), v = readDaysView();
+    if (attr === "data-days-period") {
+      if (id === "dates") {
+        // The two fields start on the period in sight.
+        if (!datesView) { const r = daysRange(v.period, null, drawn.ctx.exts, drawn.ctx.now); datesView = { from: r.from, to: r.to }; }
+      } else { datesView = null; v.period = id; }
+    } else if (attr === "data-days-all") v[id] = { only: false, ids: [] };
+    else if (attr === "data-days-none") v[id] = { only: true, ids: [] };
+    else {
+      const kind = attr === "data-days-coffee" ? "coffees" : "recipes";
+      v[kind] = flipPick(v[kind], id);
+    }
+    writeDaysView();
+    drawDays();
+    // The card was redrawn: the focus goes back where it was.
+    const same = Array.from(card.querySelectorAll("[" + attr + "]")).find(el => el.getAttribute(attr) === id);
+    const again = same && !same.disabled ? same : card.querySelector(attr === "data-days-all" ? '[data-days-none="' + id + '"]' : '[data-days-all="' + id + '"]');
+    if (again && typeof again.focus === "function") again.focus({ preventScroll: true });
+  }
+  function daysTyped(card) {
+    const read = which => { const el = card.querySelector('[data-days-date="' + which + '"]'); return el ? el.value : ""; };
+    const from = read("from"), to = read("to");
+    // A year being typed passes through 0002 and 0020: not a date yet.
+    if (!datesView || ![from, to].every(d => /^[12]\d{3}-\d\d-\d\d$/.test(d) && d >= "2000")) return;
+    datesView = { from: from, to: to };
+    drawDays(true);
   }
 
   // ---------- The matrix ----------
@@ -730,7 +925,7 @@
     const codes = homeCodes(o.exts, open, now);
     const ctx = { exts: o.exts, analyzable: o.analyzable, now: now, open: open };
     drawn = { ctx: ctx, codes: codes };
-    put($("#home-days"), daysHtml(ctx, codes));
+    drawDays();
     drawMatrix();
     put($("#home-stock"), stockHtml(ctx, codes));
   }
@@ -798,6 +993,11 @@
         frame = requestAnimationFrame(fitLatest);
       }).observe(layout);
     }
+    const card = $("#home-days");
+    if (card) {
+      card.addEventListener("click", ev => daysClick(card, ev.target));
+      card.addEventListener("change", ev => { if (ev.target.closest && ev.target.closest("[data-days-date]")) daysTyped(card); });
+    }
     const matrix = $("#home-matrix");
     if (matrix) matrix.addEventListener("click", ev => {
       if (measureClick(matrix, ev.target) || pickClick(matrix, ev.target)) return;
@@ -811,5 +1011,5 @@
     });
   }
 
-  Object.assign(UI, { homeCodes, lastDays, cupX, scoreScale, measured, recipeMatrix, matrixAxes, matrixShown, cupsOfWater, matrixTotals, variantRows, familiesOf, variantKey, variantChoices, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
+  Object.assign(UI, { homeCodes, lastDays, daysRange, picked, flipPick, daysOptions, lentCodes, axisLabels, cupX, scoreScale, measured, recipeMatrix, matrixAxes, matrixShown, cupsOfWater, matrixTotals, variantRows, familiesOf, variantKey, variantChoices, bagLine, fitLatest, renderHomeCharts, wireHomeCharts });
 })();

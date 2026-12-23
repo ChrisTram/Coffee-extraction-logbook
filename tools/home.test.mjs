@@ -142,6 +142,38 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const failedOut = UI.lastDays(exts, exts.filter(e => e.coffee_id !== "a"), now);
   check("a cup that is not analysable shows, but leaves the average", failedOut[29].cups.length === 1 && failedOut[29].mean === null);
 
+  /* v10.02: the period and the choice of the coffees and the recipes. */
+  {
+    const r30 = UI.daysRange("30", null, exts, now), all = UI.daysRange("all", null, exts, now), today = TOOLS.localDateKey(now);
+    const first = exts.map(e => e.date_time.slice(0, 10)).sort()[0];
+    check("30 days end today; the whole logbook starts on its first cup", r30.n === 30 && r30.to === today && r30.from === before(now, 29) && all.from === first && all.to === today);
+    check("the days of a range are its own", UI.lastDays(exts, exts, all.end, all.n)[0].key === first && UI.lastDays(exts, exts, all.end, all.n).length === all.n);
+    const d = UI.daysRange("dates", { from: before(now, 3), to: before(now, 10) }, exts, now);
+    check("two dates the wrong way round are put back in order", d.from === before(now, 10) && d.to === before(now, 3) && d.n === 8);
+    const wide = UI.daysRange("dates", { from: "2001-01-01", to: "2099-01-01" }, exts, now);
+    check("two dates never leave the logbook", wide.from === first && wide.to === today);
+    const out = UI.daysRange("dates", { from: "2001-01-01", to: "2001-02-01" }, exts, now);
+    check("dates before the first cup give a day, not a negative period", out.n === 1);
+    let p = { only: false, ids: [] };
+    check("nothing chosen: everything shows, a coffee to come too", UI.picked(p, "a") && UI.picked(p, "new"));
+    p = UI.flipPick(p, "a");
+    check("a chip unticked hides its coffee only, and comes back", !UI.picked(p, "a") && UI.picked(p, "b") && UI.picked(UI.flipPick(p, "a"), "a"));
+    p = UI.flipPick({ only: true, ids: [] }, "b");
+    check("after « Aucun », only what is ticked shows, whatever comes later", UI.picked(p, "b") && !UI.picked(p, "a") && !UI.picked(p, "new"));
+    const opt = UI.daysOptions(exts, codes);
+    check("the chips: the coffees of the codes first, then the old ones, with their cups", opt.coffees[0].id === codes.coffees.find(id => exts.some(e => e.coffee_id === id)) &&
+      opt.coffees.some(o => o.id === "old") && opt.coffees.reduce((s, o) => s + o.n, 0) === exts.filter(e => e.coffee_id).length);
+    const lent = UI.lentCodes(codes, ["old", "a"], ["Ancienne"]);
+    check("an old coffee and an old recipe chosen take a free colour and a free shape, the others keep theirs",
+      lent.colour("old") > 0 && lent.colour("old") !== lent.colour("a") && lent.colour("a") === codes.colour("a") && lent.shape("Ancienne") >= 0);
+    const months = UI.lastDays([], [], new Date(2026, 11, 23), 120), lab = UI.axisLabels(months);
+    check("over months: the first of each month and the Mondays away from it, the first label says its month", lab.filter(l => l === "month").length >= 4 && lab.find(Boolean) === "month" &&
+      lab.every((l, i) => l !== "day" || months[i].date.getDay() === 1) && lab.every((l, i) => !l || !lab.slice(i + 1, i + 5).some(Boolean)));
+    const src = read("js/ui-home-charts.js");
+    check("the demo does not write its choice over Chris's", src.includes("if (daysDemo) return;") && src.includes("demo ? null : JSON.parse(localStorage.getItem(DAYS_KEY)"));
+    check("a date being typed keeps its field", src.includes("drawDays(true)") && src.includes('if (typing) written.set(part("period"), p.period);'));
+  }
+
   check("a cup alone stands in the middle of its day", Math.abs(UI.cupX(0, 0, 1, 15) - 0.5 / 15) < 1e-9);
   const xs = [0, 1, 2].map(j => UI.cupX(4, j, 3, 15));
   check("several cups of a day stand side by side, inside the day's column", xs[0] < xs[1] && xs[1] < xs[2] && xs[0] > 4 / 15 && xs[2] < 5 / 15 &&
@@ -660,7 +692,7 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
     !/home-week|\.hw-bars|\.hs-|hc-band/.test(read("css/home.css")) && !/weekSummary|bestDegree|scoreSpread/.test(read("js/ui-home.js") + read("js/ui-home-charts.js")));
   check("the 30 days span the page under the open coffees, the bags at the foot, and the days slide on a narrow card from their last ones",
     /\.home-layout > \.home-days \{ grid-column: 1 \/ -1; grid-row: 3; \}/.test(read("css/home.css")) && /\.home-layout > \.home-stock \{ grid-column: 1 \/ -1; grid-row: 5; \}/.test(read("css/home.css")) &&
-    /\.hc-scroll \{[^}]*overflow-x: auto;[^}]*direction: rtl; \}/.test(read("css/home.css")) && /\.hc-wide \{[^}]*min-width: 660px;[^}]*direction: ltr; \}/.test(read("css/home.css")));
+    /\.hc-scroll \{[^}]*overflow-x: auto;[^}]*direction: rtl; \}/.test(read("css/home.css")) && /\.hc-wide \{[^}]*min-width: var\(--w, 660px\);[^}]*direction: ltr; \}/.test(read("css/home.css")));
   check("the side column no longer sticks (it slid over the 30 days)", !/\.home-side \{[^}]*position: sticky/.test(read("css/home.css")) && !read("js/ui-home.js").includes("placeSide"));
   const dashSrc = read("js/ui-dashboard.js");
   check("the latest cups: its day on the line, no day subheading, six of them", dashSrc.includes('<td class="d-when"><b>\' + dayShort(e.date_time)') &&

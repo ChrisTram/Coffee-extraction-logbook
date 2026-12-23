@@ -3663,3 +3663,27 @@ montre pas de cadran, donc rien pour dire de tourner.
 
 js/ui-entry-cups.js : les menus tasse et eau, sortis de js/ui-entry.js qui
 dépassait les 1200 lignes admises.
+
+### v10.02 : les 30 jours se filtrent
+
+Chris : « possible de modifier le graph pour que je puisse toggle/untoggle
+certains cafés ? Pour afficher que les cafés ou recettes que je veux sur une
+période ».
+
+LA LÉGENDE EST LE FILTRE. Elle nommait déjà chaque café et chaque recette, avec
+son nombre de tasses : un bouton « Filtrer » de plus, comme sur la matrice,
+aurait répété la même liste. Un café ouvrait sa fiche d'un toucher : ce geste
+part, la carte du café est juste au-dessus.
+
+« AUCUN », PUIS CEUX QU'ON VEUT. En garder deux sur huit demandait six touchers.
+Un choix se garde comme « tout sauf » ou comme « seulement » (`UI.picked`) :
+après « Aucun », les deux cafés choisis restent seuls quand la période grandit
+ou qu'un sachet s'ouvre.
+
+LES DATES NE SE GARDENT PAS. Les périodes et les choix restent sur l'appareil ;
+deux dates fixes, non : l'accueil ne doit pas s'ouvrir en février sur novembre.
+
+LES COULEURS PRÊTÉES. Une couleur est un café, sur les 60 derniers jours ; un
+café plus ancien est gris. Deux anciens cafés choisis ensemble seraient
+indiscernables : dans une vue choisie, ils prennent les couleurs que personne
+d'affiché ne porte. Les 30 jours avec tout affiché gardent le code de l'accueil.

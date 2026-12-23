@@ -358,7 +358,7 @@
    for 30 columns: a floor width, and the last days first. A right-to-left
    scroller starts at its right end by itself, laid out or not: no script. */
 .hc-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; direction: rtl; }
-.hc-wide { min-width: 660px; padding-bottom: 2px; direction: ltr; }
+.hc-wide { min-width: var(--w, 660px); padding-bottom: 2px; direction: ltr; }
 .hc-svg { display: block; overflow: visible; }
 .hc-yaxis { position: absolute; top: 0; bottom: 0; left: -22px; width: 16px; }
 .hc-yaxis span { position: absolute; right: 0; transform: translateY(-50%); font-size: 0.75rem; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -380,20 +380,32 @@
 .hc-xaxis small { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 .hc-xaxis .today b { color: var(--accent); }
 .hc-xaxis .first small { color: var(--text); font-weight: 700; text-transform: none; }
+/* v10.02: the period above the days, the legend that filters under them. */
+.hd-period { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 12px; }
+.hd-period .hm-measure { margin: 0; }
+.hd-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.8rem; color: var(--muted); }
+.hd-dates label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: inherit; color: inherit; }
+.hd-dates input[type="date"] { width: auto; min-width: 0; min-height: 34px; padding: 4px 9px; font-size: 0.82rem; }
+.hd-legend { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lines-soft, var(--lines)); }
+.hd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.hd-row .hc-legend-label { min-width: 6.8em; }
+.hd-row .hm-chip small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hd-everys { display: inline-flex; gap: 10px; min-width: 6.4em; margin-right: 4px; }
+.hd-every { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 0.78rem; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hd-every:disabled { color: var(--muted); text-decoration: none; opacity: 0.6; cursor: default; }
+.hd-every:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Over months: narrow columns, smaller marks, a figure a week. */
+.hc-wide.long .hc-pt > :not(title, .hc-hit) { transform: scale(0.95); }
+.hc-wide.long .hc-pt:hover > :not(title, .hc-hit) { transform: scale(1.6); }
+.hc-wide.long .hc-hit { r: 8px; }
+.hc-wide.long .hc-xaxis span { justify-content: center; padding: 2px 0; white-space: nowrap; }
 .hc-taxis { position: relative; height: 18px; margin: 4px 0 0 22px; }
 .hc-taxis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hc-taxis .start { transform: none; }
 .hc-taxis .end { transform: translateX(-100%); }
 .hc-taxis .now { color: var(--accent); font-weight: 700; }
 /* The legend: what the colours and the shapes are, with how many cups each. */
-.hc-legend { display: grid; gap: 4px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lines-soft, var(--lines)); }
-.hc-legend p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: 0.8rem; color: var(--text); }
 .hc-legend-label { flex: none; min-width: 4.4em; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.hc-key { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-button.hc-key { cursor: pointer; }
-button.hc-key:hover { color: var(--accent); }
-button.hc-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-.hc-key small { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .hc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 .hc-glyph { flex: none; fill: var(--text); overflow: visible; }
 /* WHICH RECIPE FOR WHICH COFFEE: a recipe per row, a coffee per column. */
@@ -529,18 +541,26 @@ button.hm-cell:focus-visible { outline: 2px solid var(--accent); outline-offset:
 @container home (max-width: 559px) {
   .hc-plot-days { height: 180px; }
   .hc-xaxis b { font-size: 0.75rem; }
-  .hc-legend-label { min-width: 100%; }
-  .hc-legend p { gap: 0 12px; }
+  .hc-legend-label, .hd-row .hc-legend-label { min-width: 0; }
 }
 /* When the 30 days slide (a card under about 700 px), the scale's figures
    move to the right, where the last days are: on the left they slid away. */
+@container home (max-width: 559px) { .hd-dates label { width: 100%; } .hd-dates label input[type="date"] { flex: 1; margin-left: auto; } }
 @container home (max-width: 720px) {
   .hc-wide .hc-plot { margin-left: 0; margin-right: 22px; }
   .hc-wide .hc-yaxis { left: auto; right: -22px; }
   .hc-wide .hc-yaxis span { right: auto; left: 0; }
   .hc-wide .hc-xaxis { margin-left: 0; margin-right: 22px; }
 }
-@media (pointer: coarse) { button.hc-key { min-height: 30px; } }
+/* Months slide on a wide card too: their scale stays on the right. */
+.hc-wide.long .hc-plot { margin-left: 0; margin-right: 22px; }
+.hc-wide.long .hc-yaxis { left: auto; right: -22px; }
+.hc-wide.long .hc-yaxis span { right: auto; left: 0; }
+.hc-wide.long .hc-xaxis { margin-left: 0; margin-right: 22px; }
+@media (pointer: coarse) {
+  .hd-every { min-height: 38px; }
+  .hd-dates input[type="date"] { min-height: 40px; font-size: 1rem; }
+}
 
 /* J4: THE BAND./* J4: THE BAND. The last cup, folded, stuck at the top of the screen's
    column once its card has scrolled away; its name and its score fly in

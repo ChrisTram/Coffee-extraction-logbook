@@ -1127,12 +1127,19 @@ semaine (`#home-week`, `UI.weekSummary`) a quitté l'accueil en v9.45.
     largeur (`UI.cupX` range côte à côte les tasses d'un même jour), sa note en
     hauteur (`UI.scoreScale`), la moyenne du jour en ligne ; une tasse pas
     encore notée attend en creux sur une rangée « à noter » au pied ; aujourd'hui
-    est teinté ; le premier du mois dit son mois ; la légende dit les cafés (un
-    toucher ouvre la fiche) et les recettes. Une marque porte `data-spot-cup` :
+    est teinté ; le premier du mois dit son mois ; la légende dit les cafés et les
+    recettes. Une marque porte `data-spot-cup` :
     elle ouvre sa tasse. Sur une carte trop étroite pour 30 colonnes, le dessin
     et ses jours glissent ensemble (`.hc-scroll`, `.hc-wide` à 660 px au moins) ;
     le défileur est en `direction: rtl` pour s'ouvrir sur les derniers jours sans
     script, et l'échelle des notes passe à droite.
+    v10.02 : la légende filtre (une pastille par café et par recette de la
+    période, « Tous » / « Aucun » devant ; `UI.picked`, `UI.daysOptions`) et une
+    bascule choisit la période (7, 30, 90 jours, tout, deux dates ;
+    `UI.daysRange`). Choix gardés sur l'appareil (`home-days-view`), sauf les
+    dates et sauf en démo. Au-delà de 45 jours, colonnes étroites et lundis
+    seulement (`UI.axisLabels`). La carte se réécrit en trois morceaux, pour ne
+    pas remplacer le champ date sous les doigts.
   Partis en v9.45, à la demande de Chris : la température au Switch (« pas assez
   précis ») et la répartition des notes sur 30 jours.
 - **Les dernières tasses** (v9.45) : juste sous la dernière tasse, six
