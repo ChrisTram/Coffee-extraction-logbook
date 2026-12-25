@@ -857,6 +857,7 @@ Object.assign(I18N_FR, {
     buy_in_logbook: { fr: "Au carnet" },
     buy_left: { fr: "Au carnet, reste {g} g" },
     buy_tried: { fr: "Déjà goûté" },
+    buy_out: { fr: "En rupture" },
     buy_roast_unknown: { fr: "torréfaction non affichée" },
     buy_beans_yes: { fr: "Grains entiers confirmés" },
     buy_beans_seen: { fr: "Grains entiers vus chez ce vendeur" },
@@ -867,5 +868,5 @@ Object.assign(I18N_FR, {
     buy_recipes: { fr: "Recettes :" },
     buy_count: { fr: "{n} café{s}" },
     buy_top_title: { fr: "Le top 10 du 6 décembre" },
-    buy_list_intro: { fr: "{n} cafés repérés sur les sites des torréfacteurs et sur Shopee, pages lues le 6 décembre 2026. Chacun dit ses recettes, et chaque recette du Guide liste les siens." },
+    buy_list_intro: { fr: "{n} cafés repérés sur les sites des torréfacteurs et sur Shopee, pages lues le 6 décembre 2026, ou à la date écrite à côté du prix. Chacun dit ses recettes, et chaque recette du Guide liste les siens." },
 });

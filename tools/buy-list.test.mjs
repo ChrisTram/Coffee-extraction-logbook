@@ -34,7 +34,7 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
   check("links are https", BUY_LIST.every(c => c.links.every(([l, u]) => l && /^https:\/\//.test(u))));
   const tops = BUY_LIST.filter(c => c.top).map(c => c.top).sort((a, b) => a - b).join();
   check("the top 10 of 6 December, once each", tops === "1,2,3,4,5,6,7,8,9,10", tops);
-  check("the coffee ordered on 6 December is there", BUY_LIST.some(c => c.state === "ordered" && /Jibabu/.test(c.name)));
+  check("the coffee ordered on 6 December is there", BUY_LIST.some(c => c.kind === "ordered" && /Jibabu/.test(c.name)));
   check("no long dash in the list", !/[\u2012-\u2015]/.test(read("js/buy-list.js")));
 }
 
@@ -64,6 +64,9 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
     brikka.advised[0].verdict === "pick");
   const tetsu = cards.find(c => c.key === "tetsu-devil");
   check("4:6: the Datanla leads, top 10 n°1", tetsu.advised[0].id === "laviet-datanla");
+  check("what is sold out comes after what can be bought", cards.every(c => [c.advised, c.suits].every(l => l.every((x, i) => !i || !l[i - 1].out || x.out))));
+  check("the August list is there", ["blagu-peru-peaberry", "blagu-honduras", "greenfields-lintong", "koke-guatemala", "koke-colombia", "koke-malabar", "koke-liberica", "koke-png",
+    "koke-costa-rica", "meefee-tuoi-tho", "meefee-tuoi-tho-2", "everyhalf-mdrak", "everyhalf-costa-rica", "amber-brazil"].every(id => BUY_LIST.some(c => c.id === id)));
   check("a coffee is never both advised and only suited", cards.every(c => !c.suits.some(s => c.advised.includes(s))));
 }
 

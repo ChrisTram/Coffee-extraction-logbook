@@ -380,6 +380,7 @@
 .buy-badge.top { border-color: var(--accent); color: var(--accent-strong); }
 .buy-badge.pick { color: var(--ink); }
 .buy-badge.risky { border-style: dashed; }
+.buy-badge.out { border-style: dotted; }
 .buy-badge.avoid { text-decoration: line-through; }
 .buy-facts { margin: 0 0 4px; font-size: 0.8rem; color: var(--text); }
 .buy-notes { color: var(--muted); }

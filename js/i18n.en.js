@@ -1330,6 +1330,7 @@ const I18N_EN = {
     buy_in_logbook: "In the logbook",
     buy_left: "In the logbook, {g} g left",
     buy_tried: "Already tasted",
+    buy_out: "Sold out",
     buy_roast_unknown: "roast not given",
     buy_beans_yes: "Whole beans confirmed",
     buy_beans_seen: "Whole beans seen at this seller",
@@ -1340,7 +1341,7 @@ const I18N_EN = {
     buy_recipes: "Recipes:",
     buy_count: "{n} coffee{s}",
     buy_top_title: "The top 10 of 6 December",
-    buy_list_intro: "{n} coffees found on roasters' sites and on Shopee, pages read on 6 December 2026. Each one names its recipes, and each recipe of the Guide lists its own.",
+    buy_list_intro: "{n} coffees found on roasters' sites and on Shopee, pages read on 6 December 2026, or on the date next to the price. Each one names its recipes, and each recipe of the Guide lists its own.",
     // recipes (v9.98)
     rc_title: "Compare the Switch recipes",
     rc_note: "From the clearest to the roundest. The drawing has one scale for all: 0 to 4 minutes, a tick per minute. The levels are landmarks between these recipes, not measures: your score decides. Tap a name to open the recipe.",

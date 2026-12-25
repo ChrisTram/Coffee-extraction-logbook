@@ -310,6 +310,7 @@
     if (c.top) out.push('<span class="buy-badge top">' + attr(I18N.t("buy_top", { n: c.top })) + "</span>");
     if (c.verdict === "pick") out.push('<span class="buy-badge pick">' + attr(I18N.t("buy_pick")) + "</span>");
     if (c.verdict === "risky") out.push('<span class="buy-badge risky">' + attr(I18N.t("buy_risky")) + "</span>");
+    if (c.out) out.push('<span class="buy-badge out">' + attr(I18N.t("buy_out")) + "</span>");
     if (c.verdict === "avoid") out.push('<span class="buy-badge avoid">' + attr(I18N.t("buy_avoid")) + "</span>");
     return out.join("");
   }
