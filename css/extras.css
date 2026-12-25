@@ -394,6 +394,10 @@
 .buy-why { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .buy-recipes { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .buy-recipes b { color: var(--text); font-weight: 600; }
+.buy-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; }
+.buy-search input { flex: 1 1 260px; max-width: 460px; min-height: 44px; }
+.buy-found { font-size: 0.82rem; color: var(--muted); }
+#buy-list [hidden] { display: none; }
 .buy-more { margin: 0 0 10px; }
 .buy-more > summary { list-style: none; cursor: pointer; font-size: 0.82rem; color: var(--text); display: flex; gap: 8px; align-items: baseline; min-height: 36px; padding: 6px 0; }
 .buy-list { display: grid; gap: 12px; margin: 0 0 var(--gap-cards); }

@@ -76,6 +76,8 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
   check("each recipe card carries its block", /recipeBuyBlock\(r, group\)/.test(guide));
   check("the buying guide has its zone, the old August tables are gone", html.includes('id="buy-list"') && !html.includes("<h3>Les cafés Brikka</h3>") && !html.includes("<h3>Les cafés Switch</h3>"));
   check("the list loads after the recipes, everywhere", /recipes\.js\?v=[\d.]+"><\/script>\n<script defer src="js\/buy-list\.js/.test(html) && read("sw.js").includes('"./js/buy-list.js"'));
+  check("a recipe shows its best coffees first, the rest folds", /advised\.slice\(0, BUY_FIRST\)/.test(guide) && /advised\.slice\(BUY_FIRST\)/.test(guide));
+  check("the buying guide can be searched", /id="buy-search"/.test(guide) && /filterBuyList\(\)/.test(guide));
   check("a name leads to the buying guide, a recipe back to its card", /data-buy="/.test(guide) && /data-buy-recipe/.test(guide) && /showRecipe\(r\.dataset\.buyRecipe\)/.test(guide));
 }
 

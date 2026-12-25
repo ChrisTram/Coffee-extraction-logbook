@@ -289,6 +289,7 @@
      guide (Boutiques et achats), where the whole list sits by type and each
      coffee leads back to its recipes. */
   const BUY_STATE_KEY = "guide-open-buy";
+  const BUY_FIRST = 8; // the best ones, the other advised coffees fold
   const openBuy = new Set();
   try { JSON.parse(localStorage.getItem(BUY_STATE_KEY) || "[]").forEach(id => openBuy.add(id)); } catch (e) { /* folded */ }
   const hasBuyList = () => typeof BUY_LIST !== "undefined";
@@ -341,7 +342,9 @@
       '<summary><span class="rbuy-title">' + attr(I18N.t("buy_recipe_title")) + '</span><span class="rbuy-count">' +
       attr([advised.length ? I18N.t("buy_recipe_advised", { a: advised.length, s: advised.length > 1 ? "s" : "" }) : "",
         suits.length ? I18N.t("buy_recipe_more", { b: suits.length }) : ""].filter(Boolean).join(" · ")) + "</span></summary>" +
-      (advised.length ? '<ul class="buy-rows">' + advised.map(buyRowHtml).join("") + "</ul>" : '<p class="buy-none">' + attr(I18N.t("buy_advised_none")) + "</p>") +
+      (advised.length ? '<ul class="buy-rows">' + advised.slice(0, BUY_FIRST).map(buyRowHtml).join("") + "</ul>" +
+        (advised.length > BUY_FIRST ? '<details class="buy-more"><summary>' + attr(I18N.t("buy_advised_rest", { n: advised.length - BUY_FIRST })) + '</summary><ul class="buy-rows">' +
+          advised.slice(BUY_FIRST).map(buyRowHtml).join("") + "</ul></details>" : "") : '<p class="buy-none">' + attr(I18N.t("buy_advised_none")) + "</p>") +
       (suits.length ? '<details class="buy-more"><summary>' + attr(I18N.t("buy_suits", { n: suits.length })) + '</summary><ul class="buy-rows">' +
         suits.map(buyRowHtml).join("") + "</ul></details>" : "") +
       '<button type="button" class="btn btn-small btn-subtle buy-all" data-buy="">' + attr(I18N.t("buy_see_guide")) + "</button></details>";
@@ -365,6 +368,32 @@
      entry per coffee with its anchor « buy-<id> ». Drawn again with the
      recipes, so that the grams left of a coffee in the logbook stay true. */
   let buyListHtml = "";
+  let buyQuery = "", buyKindsBefore = null;
+  // The search box: every word typed must be somewhere in the entry.
+  function filterBuyList() {
+    const zone = $("#buy-list");
+    const words = stripAccents(buyQuery).toLowerCase().split(/\s+/).filter(Boolean);
+    const kinds = $$("#buy-list details.buy-kind");
+    if (words.length && !buyKindsBefore) buyKindsBefore = new Set(kinds.filter(d => d.open).map(d => d.dataset.kind));
+    let n = 0;
+    kinds.forEach(d => {
+      let here = 0;
+      const kind = d.querySelector("summary b").textContent;
+      d.querySelectorAll(".buy-item").forEach(li => {
+        const text = stripAccents(kind + " " + li.textContent).toLowerCase();
+        const ok = words.every(w => text.includes(w));
+        li.hidden = !ok;
+        if (ok) here++;
+      });
+      d.hidden = here === 0;
+      if (words.length) d.open = here > 0;
+      else if (buyKindsBefore) d.open = buyKindsBefore.has(d.dataset.kind);
+      n += here;
+    });
+    if (!words.length) buyKindsBefore = null;
+    zone.querySelector(".buy-top").hidden = words.length > 0;
+    zone.querySelector(".buy-found").textContent = words.length ? I18N.t("buy_found", { n, s: n > 1 ? "s" : "" }) : "";
+  }
   function renderBuyList() {
     const zone = $("#buy-list");
     if (!zone || !hasBuyList()) return;
@@ -372,6 +401,8 @@
     if (!buyListHtml) openKinds.add("ordered");
     const top = BUY_LIST.filter(c => c.top).sort((a, b) => a.top - b.top);
     const html = '<p class="ref-intro">' + attr(I18N.t("buy_list_intro", { n: BUY_LIST.length })) + "</p>" +
+      '<p class="buy-search"><input type="search" id="buy-search" autocomplete="off" aria-label="' + titleAttr(I18N.t("buy_search")) + '" placeholder="' +
+      titleAttr(I18N.t("buy_search")) + '"><span class="buy-found" role="status"></span></p>' +
       '<div class="card buy-top"><h3>' + attr(I18N.t("buy_top_title")) + '</h3><ol class="buy-top-list">' + top.map(c =>
         '<li><button type="button" class="buy-name" data-buy="' + attr(c.id) + '">' + attr(c.name) + '</button><span class="buy-roaster">' + attr(c.roaster) +
         "</span><small>" + attr(c.process + " · " + c.price) + "</small></li>").join("") + "</ol></div>" +
@@ -389,8 +420,14 @@
     if (html === buyListHtml) return;
     zone.innerHTML = html;
     buyListHtml = html;
+    if (buyQuery) { $("#buy-search").value = buyQuery; filterBuyList(); }
     if (!zone.dataset.wired) {
       zone.dataset.wired = "1";
+      zone.addEventListener("input", ev => {
+        if (ev.target.id !== "buy-search") return;
+        buyQuery = ev.target.value;
+        filterBuyList();
+      });
       zone.addEventListener("click", ev => {
         const r = ev.target.closest("[data-buy-recipe]");
         if (r) { showRecipe(r.dataset.buyRecipe); return; }
@@ -403,6 +440,8 @@
   function showBuy(id) {
     const el = id ? document.getElementById("buy-" + id) : null;
     if (!el) { showGuide("gd-buy"); return; }
+    // Asked for by name: a search that hides it gives way.
+    if (el.hidden) { buyQuery = ""; $("#buy-search").value = ""; filterBuyList(); }
     const kind = el.closest("details");
     if (kind) kind.open = true;
     showGuide("buy-" + id);
@@ -528,7 +567,7 @@
      recipes, the vocabulary cards and the headings of each section. Accents
      do not count: "cafe" finds "café". */
   let guideIndex = null;
-  const stripAccents = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const stripAccents = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/đ/g, "d");
   function buildIndex() {
     const idx = [];
     liveRecipes().forEach(r => idx.push({ type: "guide_type_recipe", title: I18N.tr(r.name), detail: [r.method, I18N.tr(r.subtitle || "")].filter(Boolean).join(" · "), recipe: r.id }));
