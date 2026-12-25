@@ -342,8 +342,13 @@
       " .sp-recipe [data-sp-video], .sp-recipe [data-sp-toggle], .sp-recipe [data-sp-var-id]");
     if (inCard) { onRecipeCardClick(inCard); return; }
     // The buying block of the recipe card (v9.99) leads to the Guide's list.
-    const buy = ev.target.closest(".sp-recipe [data-buy]");
-    if (buy) { closePanel(); UI.activateScreen("guide"); UI.showBuy(buy.dataset.buy); return; }
+    const buy = ev.target.closest(".sp-recipe [data-buy], .sp-recipe [data-buy-for]");
+    if (buy) {
+      closePanel();
+      UI.activateScreen("guide");
+      if (buy.dataset.buy) UI.showBuy(buy.dataset.buy); else UI.showBuyFor(buy.dataset.buyFor);
+      return;
+    }
     // v9.27: a twin cup, « Brasser avec » of the next cup (js/ui-panel-edit.js).
     if (UI.onPanelMoreClick(ev)) return;
     const a = ev.target.closest("[data-sp]");

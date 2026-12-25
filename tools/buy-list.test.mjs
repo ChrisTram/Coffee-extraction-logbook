@@ -1,5 +1,5 @@
 /* The buying list (v9.99, js/buy-list.js) and its place in the Guide
- * (js/ui-guide.js), without a browser.
+ * (js/ui-buy.js), without a browser.
  *   node tools/buy-list.test.mjs */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,14 +13,16 @@ function check(name, ok, detail) {
   if (!ok) failures++;
 }
 
-const R = new Function(read("js/grind.js") + "\n" + read("js/recipes.js") + "\n" + read("js/buy-list.js") +
-  "\nreturn { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe, buyProcessTags };")();
-const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
+// The coffees sit in js/buy-*.js (v10.06), the files the page loads.
+const DATA_FILES = [...read("index.html").matchAll(/src="(js\/buy-(?!list)[\w-]+\.js)/g)].map(m => m[1]);
+const R = new Function(["js/grind.js", "js/recipes.js", "js/buy-list.js", ...DATA_FILES].map(read).join("\n") +
+  "\nreturn { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecipe, buyPer100, buyPriceText, buyDelivery, buyReadOn };")();
+const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecipe, buyPer100, buyPriceText, buyDelivery, buyReadOn } = R;
 
 /* ---------- The data ---------- */
 {
   const ids = BUY_LIST.map(c => c.id);
-  check("about a hundred coffees, each id once", ids.length >= 80 && new Set(ids).size === ids.length, ids.filter((x, i) => ids.indexOf(x) !== i).join());
+  check("six hundred coffees to buy or more, each id once", BUY_LIST.filter(c => !c.out).length >= 600 && new Set(ids).size === ids.length, ids.filter((x, i) => ids.indexOf(x) !== i).join());
   const kinds = new Set(BUY_KINDS.map(k => k.id));
   check("each coffee in a known type", BUY_LIST.every(c => kinds.has(c.kind)), BUY_LIST.filter(c => !kinds.has(c.kind)).map(c => c.id).join());
   check("every type holds a coffee", BUY_KINDS.every(k => BUY_LIST.some(c => c.kind === k.id)));
@@ -33,9 +35,24 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
     ["yes", "seen", "likely", "ask", "no", "choose"].includes(c.beans) && (c.roast === null || (c.roast >= 0 && c.roast <= 4))));
   check("links are https", BUY_LIST.every(c => c.links.every(([l, u]) => l && /^https:\/\//.test(u))));
   const tops = BUY_LIST.filter(c => c.top).map(c => c.top).sort((a, b) => a - b).join();
-  check("the top 10 of 6 December, once each", tops === "1,2,3,4,5,6,7,8,9,10", tops);
+  check("the top 10 of 25 December, once each", tops === "1,2,3,4,5,6,7,8,9,10", tops);
   check("the coffee ordered on 6 December is there", BUY_LIST.some(c => c.kind === "ordered" && /Jibabu/.test(c.name)));
-  check("no long dash in the list", !/[\u2012-\u2015]/.test(read("js/buy-list.js")));
+  check("no long dash in the list", ["js/buy-list.js", ...DATA_FILES].every(f => !/[\u2012-\u2015]/.test(read(f))));
+  check("several data files, none above 1200 lines", DATA_FILES.length >= 5 && DATA_FILES.every(f => read(f).split("\n").length <= 1200),
+    DATA_FILES.map(f => f + " " + read(f).split("\n").length).join(", "));
+  check("each entry has a link to order", BUY_LIST.every(c => c.links.length > 0), BUY_LIST.filter(c => !c.links.length).map(c => c.id).join());
+  const badSizes = BUY_LIST.filter(c => (c.sizes || []).some(s => !(s[0] >= 10 && s[0] <= 5000) || !(s[1] >= 10000 && s[1] < 2e7))).map(c => c.id);
+  check("weights and prices are plausible", badSizes.length === 0, badSizes.join());
+  const far = BUY_LIST.filter(c => buyPer100(c) && (buyPer100(c) < 10000 || buyPer100(c) > 3000000)).map(c => c.id + " " + buyPer100(c));
+  check("so are the prices per 100 g", far.length === 0, far.join());
+  check("each reading day is a real day, not to come", BUY_LIST.every(c => /^2026-\d\d-\d\d$/.test(buyReadOn(c)) && !isNaN(new Date(buyReadOn(c)))));
+  check("in stock and sold out never together", !BUY_LIST.some(c => c.out && c.stock));
+  const same = new Map();
+  BUY_LIST.forEach(c => { const k = (c.roaster + "|" + c.name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9|]+/g, " "); same.set(k, (same.get(k) || 0) + 1); });
+  const twice = [...same].filter(([, n]) => n > 1).map(([k]) => k);
+  check("no coffee twice at the same roaster", twice.length === 0, twice.join(", "));
+  const shops = new Set(BUY_LIST.map(c => c.roaster));
+  check("each delivery line is a roaster of the list", Object.keys(BUY_SHOPS).every(n => shops.has(n)), Object.keys(BUY_SHOPS).filter(n => !shops.has(n)).join());
 }
 
 /* ---------- On the recipes ---------- */
@@ -63,22 +80,35 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, buyForRecipe } = R;
   check("Brikka: the Whisky and the Sumatra are advised, picks first", ["homeroast-whisky", "blagu-sumatra"].every(id => brikka.advised.some(x => x.id === id)) &&
     brikka.advised[0].verdict === "pick");
   const tetsu = cards.find(c => c.key === "tetsu-devil");
-  check("4:6: the Datanla leads, top 10 n°1", tetsu.advised[0].id === "laviet-datanla");
+  check("4:6: a pick that can be bought leads, the Datanla is sold out", tetsu.advised[0].verdict === "pick" && !tetsu.advised[0].out && BUY_LIST.find(c => c.id === "laviet-datanla").out === true);
   check("what is sold out comes after what can be bought", cards.every(c => [c.advised, c.suits].every(l => l.every((x, i) => !i || !l[i - 1].out || x.out))));
   check("the August list is there", ["blagu-peru-peaberry", "blagu-honduras", "greenfields-lintong", "koke-guatemala", "koke-colombia", "koke-malabar", "koke-liberica", "koke-png",
     "koke-costa-rica", "meefee-tuoi-tho", "meefee-tuoi-tho-2", "everyhalf-mdrak", "everyhalf-costa-rica", "amber-brazil"].every(id => BUY_LIST.some(c => c.id === id)));
   check("a coffee is never both advised and only suited", cards.every(c => !c.suits.some(s => c.advised.includes(s))));
 }
 
+/* ---------- Prices and delivery ---------- */
+{
+  check("100 g is priced on the bag closest to 250 g", buyPer100({ sizes: [[40, 70000], [250, 320000], [1000, 900000]] }) === 128000 && buyPer100({ sizes: [[40, 70000]] }) === 175000);
+  check("no weight, no price per 100 g", buyPer100({ price: "320 000 ₫" }) === 0 && buyPer100({ sizes: [] }) === 0);
+  check("the price in words comes from the sizes, the usual bag first", buyPriceText({ sizes: [[40, 70000], [1000, 1250000], [250, 320000]] }) === "320 000 ₫ / 250 g, 70 000 ₫ / 40 g, 1 250 000 ₫ / 1 kg");
+  check("a price in words wins over the sizes", buyPriceText({ price: "sur devis", sizes: [[250, 1]] }) === "sur devis");
+  check("a sheet's own delay wins over the shop's", buyDelivery({ roaster: "?", delivery: "3 jours" }).text === "3 jours" && buyDelivery({ roaster: "?" }).text === "");
+}
+
 /* ---------- In the Guide ---------- */
 {
-  const guide = read("js/ui-guide.js"), html = read("index.html");
-  check("each recipe card carries its block", /recipeBuyBlock\(r, group\)/.test(guide));
+  const guide = read("js/ui-buy.js"), html = read("index.html");
+  check("each recipe card carries its block", /UI\.recipeBuyBlock\(r\)/.test(read("js/ui-guide.js")));
   check("the buying guide has its zone, the old August tables are gone", html.includes('id="buy-list"') && !html.includes("<h3>Les cafés Brikka</h3>") && !html.includes("<h3>Les cafés Switch</h3>"));
   check("the list loads after the recipes, everywhere", /recipes\.js\?v=[\d.]+"><\/script>\n<script defer src="js\/buy-list\.js/.test(html) && read("sw.js").includes('"./js/buy-list.js"'));
-  check("a recipe shows its best coffees first, the rest folds", /advised\.slice\(0, BUY_FIRST\)/.test(guide) && /advised\.slice\(BUY_FIRST\)/.test(guide));
-  check("the buying guide can be searched", /id="buy-search"/.test(guide) && /filterBuyList\(\)/.test(guide));
-  check("a name leads to the buying guide, a recipe back to its card", /data-buy="/.test(guide) && /data-buy-recipe/.test(guide) && /showRecipe\(r\.dataset\.buyRecipe\)/.test(guide));
+  check("a recipe shows its best coffees first, the rest folds", /advised, rowHtml, BUY_FIRST\)/.test(guide) && /BUY_FIRST = 8;/.test(guide));
+  check("the buying guide can be searched", /id="buy-search"/.test(guide) && /applyFilters\(\)/.test(guide));
+  check("and filtered: recipe, roaster, roast, price, stock, whole beans, delivery, and sorted", ['"recipe"', '"roaster"', '"roast"', '"price"', '"sort"'].every(k => guide.includes("selectHtml(" + k)) &&
+    ['["stock"', '["beans"', '["fast"'].every(k => guide.includes(k)));
+  check("a type shows its ten first, then the next ones", /KIND_FIRST = 10;/.test(guide) && /data-buy-next/.test(guide));
+  check("every data file is loaded after the logic and works offline", DATA_FILES.every(f => html.indexOf('src="js/buy-list.js') < html.indexOf('src="' + f) && read("sw.js").includes('"./' + f + '"')));
+  check("a name leads to the buying guide, a recipe back to its card", /data-buy="/.test(guide) && /data-buy-recipe/.test(guide) && /UI\.showRecipe\(r\.dataset\.buyRecipe\)/.test(guide));
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

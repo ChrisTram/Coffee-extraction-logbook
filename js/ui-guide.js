@@ -280,175 +280,6 @@
     }
   }
 
-  /* THE COFFEES TO BUY (v9.99, Chris: « que tous les cafés de nos
-     recommandations d'achat apparaissent dans chaque recette »). The list is
-     js/buy-list.js, the purchase research as data. On each recipe card, a
-     block that opens: the coffees advised for it (by the research, or by the
-     coffee and recipe table for their profile), then, folded, the ones that
-     suit it by roast and process. Each name leads to its entry in the buying
-     guide (Boutiques et achats), where the whole list sits by type and each
-     coffee leads back to its recipes. */
-  const BUY_STATE_KEY = "guide-open-buy";
-  const BUY_FIRST = 8; // the best ones, the other advised coffees fold
-  const openBuy = new Set();
-  try { JSON.parse(localStorage.getItem(BUY_STATE_KEY) || "[]").forEach(id => openBuy.add(id)); } catch (e) { /* folded */ }
-  const hasBuyList = () => typeof BUY_LIST !== "undefined";
-  // The coffee of the logbook this entry already is, if any.
-  function buyLogbookCoffee(c) {
-    if (!c.logbook) return null;
-    const key = stripAccents(c.logbook);
-    return DATA.state.coffees.find(x => stripAccents(x.name).includes(key)) || null;
-  }
-  function buyBadgesHtml(c) {
-    const out = [];
-    if (c.state === "ordered") out.push('<span class="buy-badge own">' + attr(I18N.t("buy_ordered")) + "</span>");
-    const own = buyLogbookCoffee(c);
-    if (own) {
-      const s = own.active !== 0 ? DATA.bagStock(own.id, fallbacks.dose) : null;
-      out.push('<span class="buy-badge own">' + attr(s && s.remaining > 0
-        ? I18N.t("buy_left", { g: fmtDecimal(s.remaining, s.remaining < 10 ? 1 : 0) }) : I18N.t("buy_in_logbook")) + "</span>");
-    } else if (c.state === "tried") out.push('<span class="buy-badge">' + attr(I18N.t("buy_tried")) + "</span>");
-    if (c.top) out.push('<span class="buy-badge top">' + attr(I18N.t("buy_top", { n: c.top })) + "</span>");
-    if (c.verdict === "pick") out.push('<span class="buy-badge pick">' + attr(I18N.t("buy_pick")) + "</span>");
-    if (c.verdict === "risky") out.push('<span class="buy-badge risky">' + attr(I18N.t("buy_risky")) + "</span>");
-    if (c.out) out.push('<span class="buy-badge out">' + attr(I18N.t("buy_out")) + "</span>");
-    if (c.verdict === "avoid") out.push('<span class="buy-badge avoid">' + attr(I18N.t("buy_avoid")) + "</span>");
-    return out.join("");
-  }
-  function buyFactsHtml(c) {
-    const roast = c.roast === null ? I18N.t("buy_roast_unknown") : I18N.tr(ROAST_LEVELS[c.roast]);
-    return '<p class="buy-facts">' + attr(c.process) + " · " + attr(roast) + '<span class="buy-notes"> · ' + attr(c.notes) + "</span></p>" +
-      '<p class="buy-where"><b class="buy-price">' + attr(c.price) + "</b>" +
-      c.links.map(([label, url]) => '<a href="' + attr(url) + '" target="_blank" rel="noopener">' + attr(label) + " ↗</a>").join("") +
-      '<span class="buy-beans beans-' + c.beans + '">' + attr(I18N.t("buy_beans_" + c.beans)) + "</span></p>";
-  }
-  // One coffee in a recipe's block: its name opens its entry in the buying guide.
-  function buyRowHtml(c) {
-    return '<li class="buy-row v-' + c.verdict + '"><p class="buy-head"><button type="button" class="buy-name" data-buy="' + attr(c.id) + '" title="' +
-      titleAttr(I18N.t("buy_open_in_guide")) + '">' + attr(c.name) + '</button><span class="buy-roaster">' + attr(c.roaster) + "</span>" + buyBadgesHtml(c) + "</p>" +
-      buyFactsHtml(c) + '<p class="buy-why">' + attr(c.why) + "</p></li>";
-  }
-  function recipeBuyBlock(r, group) {
-    if (!hasBuyList()) return "";
-    const members = group && group.length > 1 ? group : [r];
-    const ids = members.map(x => x.id);
-    if (r.method === "Brikka" && !ids.includes("brikka-classique")) ids.push("brikka-classique");
-    const mapId = RECIPE_MAP[r.id] ? r.id : r.family && RECIPE_MAP[r.family] ? r.family
-      : r.method === "Brikka" ? "brikka-classique" : members.map(x => x.id).find(id => RECIPE_MAP[id]) || r.id;
-    const { advised, suits } = buyForRecipe(ids, mapId);
-    if (!advised.length && !suits.length) return "";
-    const key = r.family || r.id;
-    return '<details class="recipe-buy" data-buy-block="' + attr(key) + '"' + (openBuy.has(key) ? " open" : "") + ">" +
-      '<summary><span class="rbuy-title">' + attr(I18N.t("buy_recipe_title")) + '</span><span class="rbuy-count">' +
-      attr([advised.length ? I18N.t("buy_recipe_advised", { a: advised.length, s: advised.length > 1 ? "s" : "" }) : "",
-        suits.length ? I18N.t("buy_recipe_more", { b: suits.length }) : ""].filter(Boolean).join(" · ")) + "</span></summary>" +
-      (advised.length ? '<ul class="buy-rows">' + advised.slice(0, BUY_FIRST).map(buyRowHtml).join("") + "</ul>" +
-        (advised.length > BUY_FIRST ? '<details class="buy-more"><summary>' + attr(I18N.t("buy_advised_rest", { n: advised.length - BUY_FIRST })) + '</summary><ul class="buy-rows">' +
-          advised.slice(BUY_FIRST).map(buyRowHtml).join("") + "</ul></details>" : "") : '<p class="buy-none">' + attr(I18N.t("buy_advised_none")) + "</p>") +
-      (suits.length ? '<details class="buy-more"><summary>' + attr(I18N.t("buy_suits", { n: suits.length })) + '</summary><ul class="buy-rows">' +
-        suits.map(buyRowHtml).join("") + "</ul></details>" : "") +
-      '<button type="button" class="btn btn-small btn-subtle buy-all" data-buy="">' + attr(I18N.t("buy_see_guide")) + "</button></details>";
-  }
-  // The recipes a coffee goes with, as links back to their cards.
-  function buyRecipeLinks(c) {
-    const recipes = liveRecipes();
-    const seen = new Set();
-    const list = c.recipes.map(id => recipes.find(x => x.id === id)).filter(Boolean).filter(x => {
-      const k = x.family || x.id;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
-    if (!list.length) return "";
-    return '<p class="buy-recipes"><b>' + attr(I18N.t("buy_recipes")) + "</b> " + list.map(x =>
-      '<button type="button" class="link-recipe" data-buy-recipe="' + attr(x.id) + '">' +
-      attr(x.family && UI.familyMembers(x).length > 1 ? UI.familyName(x) : I18N.tr(x.name)) + "</button>").join("") + "</p>";
-  }
-  /* THE BUYING GUIDE: the top 10 of 6 December, then every type, folded, one
-     entry per coffee with its anchor « buy-<id> ». Drawn again with the
-     recipes, so that the grams left of a coffee in the logbook stay true. */
-  let buyListHtml = "";
-  let buyQuery = "", buyKindsBefore = null;
-  // The search box: every word typed must be somewhere in the entry.
-  function filterBuyList() {
-    const zone = $("#buy-list");
-    const words = stripAccents(buyQuery).toLowerCase().split(/\s+/).filter(Boolean);
-    const kinds = $$("#buy-list details.buy-kind");
-    if (words.length && !buyKindsBefore) buyKindsBefore = new Set(kinds.filter(d => d.open).map(d => d.dataset.kind));
-    let n = 0;
-    kinds.forEach(d => {
-      let here = 0;
-      const kind = d.querySelector("summary b").textContent;
-      d.querySelectorAll(".buy-item").forEach(li => {
-        const text = stripAccents(kind + " " + li.textContent).toLowerCase();
-        const ok = words.every(w => text.includes(w));
-        li.hidden = !ok;
-        if (ok) here++;
-      });
-      d.hidden = here === 0;
-      if (words.length) d.open = here > 0;
-      else if (buyKindsBefore) d.open = buyKindsBefore.has(d.dataset.kind);
-      n += here;
-    });
-    if (!words.length) buyKindsBefore = null;
-    zone.querySelector(".buy-top").hidden = words.length > 0;
-    zone.querySelector(".buy-found").textContent = words.length ? I18N.t("buy_found", { n, s: n > 1 ? "s" : "" }) : "";
-  }
-  function renderBuyList() {
-    const zone = $("#buy-list");
-    if (!zone || !hasBuyList()) return;
-    const openKinds = new Set($$("#buy-list details.buy-kind[open]").map(d => d.dataset.kind));
-    if (!buyListHtml) openKinds.add("ordered");
-    const top = BUY_LIST.filter(c => c.top).sort((a, b) => a.top - b.top);
-    const html = '<p class="ref-intro">' + attr(I18N.t("buy_list_intro", { n: BUY_LIST.length })) + "</p>" +
-      '<p class="buy-search"><input type="search" id="buy-search" autocomplete="off" aria-label="' + titleAttr(I18N.t("buy_search")) + '" placeholder="' +
-      titleAttr(I18N.t("buy_search")) + '"><span class="buy-found" role="status"></span></p>' +
-      '<div class="card buy-top"><h3>' + attr(I18N.t("buy_top_title")) + '</h3><ol class="buy-top-list">' + top.map(c =>
-        '<li><button type="button" class="buy-name" data-buy="' + attr(c.id) + '">' + attr(c.name) + '</button><span class="buy-roaster">' + attr(c.roaster) +
-        "</span><small>" + attr(c.process + " · " + c.price) + "</small></li>").join("") + "</ol></div>" +
-      BUY_KINDS.map(k => {
-        const list = BUY_LIST.filter(c => c.kind === k.id);
-        if (!list.length) return "";
-        return '<details class="card buy-kind" data-kind="' + attr(k.id) + '"' + (openKinds.has(k.id) ? " open" : "") + ">" +
-          "<summary><b>" + attr(k.name) + "</b>" + (k.note ? '<span class="buy-kind-note">' + attr(k.note) + "</span>" : "") +
-          '<span class="rbuy-count">' + attr(I18N.t("buy_count", { n: list.length, s: list.length > 1 ? "s" : "" })) + "</span></summary>" +
-          '<ul class="buy-rows">' + list.map(c =>
-            '<li class="buy-row buy-item v-' + c.verdict + '" id="buy-' + attr(c.id) + '"><h4 class="buy-head"><span class="buy-title">' + attr(c.name) + "</span>" +
-            '<span class="buy-roaster">' + attr(c.roaster) + "</span>" + buyBadgesHtml(c) + "</h4>" +
-            buyFactsHtml(c) + '<p class="buy-why">' + attr(c.why) + "</p>" + buyRecipeLinks(c) + "</li>").join("") + "</ul></details>";
-      }).join("");
-    if (html === buyListHtml) return;
-    zone.innerHTML = html;
-    buyListHtml = html;
-    if (buyQuery) { $("#buy-search").value = buyQuery; filterBuyList(); }
-    if (!zone.dataset.wired) {
-      zone.dataset.wired = "1";
-      zone.addEventListener("input", ev => {
-        if (ev.target.id !== "buy-search") return;
-        buyQuery = ev.target.value;
-        filterBuyList();
-      });
-      zone.addEventListener("click", ev => {
-        const r = ev.target.closest("[data-buy-recipe]");
-        if (r) { showRecipe(r.dataset.buyRecipe); return; }
-        const b = ev.target.closest("[data-buy]");
-        if (b) showBuy(b.dataset.buy);
-      });
-    }
-  }
-  // Opens one coffee of the buying guide (its type unfolded), or its top.
-  function showBuy(id) {
-    const el = id ? document.getElementById("buy-" + id) : null;
-    if (!el) { showGuide("gd-buy"); return; }
-    // Asked for by name: a search that hides it gives way.
-    if (el.hidden) { buyQuery = ""; $("#buy-search").value = ""; filterBuyList(); }
-    const kind = el.closest("details");
-    if (kind) kind.open = true;
-    showGuide("buy-" + id);
-    el.classList.add("recipe-revealed");
-    setTimeout(() => el.classList.remove("recipe-revealed"), 1800);
-  }
-
   function recipeCard(r, group) {
     const badges = (r.isDefault ? '<span class="badge-default">' + I18N.t("badge_default") + "</span>" : "") +
       (r.advanced ? '<span class="badge-advanced">' + I18N.t("badge_advanced") + "</span>" : "");
@@ -498,7 +329,7 @@
       steps + tetsuBlock +
       (r.bestFor ? '<p class="recipe-forwho"><b>' + I18N.t("recipe_for_which") + "</b> " + attr(I18N.tr(r.bestFor)) + "</p>" : "") +
       (r.pairedCoffees.length ? '<p class="recipe-coffees"><b>' + I18N.t("recipe_coffees") + "</b> " + r.pairedCoffees.join(", ") + "</p>" : "") +
-      recipeBuyBlock(r, group) +
+      UI.recipeBuyBlock(r) +
       (r.note ? '<p class="recipe-note">' + attr(I18N.tr(r.note)) + "</p>" : "") +
       '<div class="recipe-actions">' +
       '<button class="btn btn-primary btn-small" data-brew="' + r.id + '">' + I18N.t("guide_brew") + "</button>" +
@@ -578,10 +409,13 @@
     $$(".guide-panel").forEach(p => {
       if (p.id === "gp-home" || p.id === "gp-recipes" || p.id === "gp-vocabulary") return;
       p.querySelectorAll("h2, h3, h4").forEach(h => {
+        if (h.closest("#buy-list")) return; // the coffees come from the data, below
         const nextEl = h.nextElementSibling;
         idx.push({ type: "guide_type_tip", title: h.textContent.trim(), detail: nextEl ? nextEl.textContent.trim().replace(/\s+/g, " ").slice(0, 90) : "", el: h });
       });
     });
+    // The buying guide draws its coffees on demand (v10.06, js/ui-buy.js).
+    idx.push(...UI.buySearchEntries());
     return idx.map(x => ({ ...x, key: stripAccents(x.title + " " + x.detail) }));
   }
   // Built on demand, also searched by the palette (js/ui-palette.js, v9.13).
@@ -610,14 +444,12 @@
   function goToGuideEntry(x) {
     if (!x) return;
     if (x.recipe) { showRecipe(x.recipe); return; }
+    if (x.buy) { UI.showBuy(x.buy); return; }
     const panel = x.el.closest(".guide-panel");
     if (!panel) return;
     const heading = panel.querySelector("h2");
     showGuide(heading && heading.id ? heading.id : null);
     if (x.el.tagName === "DETAILS") x.el.open = true;
-    // A coffee of the buying guide sits in a folded type (v9.99).
-    const folded = x.el.parentElement && x.el.parentElement.closest("details");
-    if (folded) folded.open = true;
     x.el.scrollIntoView({ behavior: "smooth", block: "start" });
     x.el.classList.add("recipe-revealed");
     setTimeout(() => x.el.classList.remove("recipe-revealed"), 1800);
@@ -628,7 +460,7 @@
     renderRecipeMap();
     renderMatrix();
     renderGuideHome();
-    renderBuyList();
+    UI.renderBuyList();
     guideIndex = null;
     const list = liveRecipes();
     const rendered = new Set();
@@ -650,6 +482,7 @@
     });
     $("#grid-recipes").innerHTML = cards.join("");
     applyFilter();
+    UI.drawBuyRows($("#grid-recipes"));
 
     renderTetsu();
 
@@ -669,11 +502,6 @@
     $$("[data-brew]").forEach(b => b.addEventListener("click", () => brewRecipe(b.dataset.brew, b.closest(".recipe-card"))));
     $$("[data-walkthrough]").forEach(b => b.addEventListener("click", () => openWalkthrough(b.dataset.walkthrough)));
     $$("#grid-recipes [data-video]").forEach(b => b.addEventListener("click", () => startVideo(b)));
-    $$("#grid-recipes [data-buy]").forEach(b => b.addEventListener("click", () => showBuy(b.dataset.buy)));
-    $$("#grid-recipes [data-buy-block]").forEach(d => d.addEventListener("toggle", () => {
-      if (d.open) openBuy.add(d.dataset.buyBlock); else openBuy.delete(d.dataset.buyBlock);
-      try { localStorage.setItem(BUY_STATE_KEY, JSON.stringify([...openBuy])); } catch (e) { /* never mind */ }
-    }));
     $$("[data-recipe-edit]").forEach(b => b.addEventListener("click", () => {
       UI.openRecipesModal();
       UI.openRecipeForm(b.dataset.recipeEdit);
@@ -1101,7 +929,7 @@
   }
 
   Object.assign(UI, { refreshGuideFigures, updateVideoAside, guideSearchIndex, goToGuideEntry, brewRecipe, startVideo,
-    wireGuide, recipeCard, showBuy, renderBuyList, atHome, grindAdvice, showGuide, showRecipe, recipeProfiles, stepsFor, waterFactor, familySelection, openWalkthrough,
+    wireGuide, recipeCard, atHome, grindAdvice, showGuide, showRecipe, recipeProfiles, stepsFor, waterFactor, familySelection, openWalkthrough,
     walkthrough, startWalkthrough, nextWalkthroughStep, walkthroughTick, renderConverter, renderConverterDeferred,
     renderWalkthroughSteps, renderRecipes, renderGrindMarkers, renderRangeTable, renderTetsu,
     tetsuChoice, tetsuPours, variantCode, variantLabel, variantChipHtml, cupVariantChip, variantPickerHtml,

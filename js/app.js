@@ -146,6 +146,7 @@
     UI.wireEntry();
     UI.wireQuick();
     UI.wireHistory();
+    UI.wireBuy();
     UI.wireGuide();
     UI.wireCatalog();
     UI.wireSheet();

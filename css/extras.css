@@ -397,6 +397,22 @@
 .buy-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; }
 .buy-search input { flex: 1 1 260px; max-width: 460px; min-height: 44px; }
 .buy-found { font-size: 0.82rem; color: var(--muted); }
+.buy-more-facts { margin: 0 0 4px; font-size: 0.76rem; color: var(--muted); }
+.buy-next { margin: 0 0 12px; min-height: 40px; }
+.recipe-buy > .buy-next { margin-left: 14px; }
+/* The filters (v10.06): folded on a phone, open on a wide screen. */
+.buy-filters { border: 1px solid var(--lines); border-radius: var(--radius-small); }
+.buy-filters > summary { list-style: none; cursor: pointer; padding: 10px 14px; min-height: 44px; font-weight: 600; font-size: 0.88rem; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.buy-filters > summary::-webkit-details-marker { display: none; }
+.buy-filters > summary::before { content: "▸"; color: var(--accent); transition: transform var(--transition); }
+.buy-filters[open] > summary::before { transform: rotate(90deg); }
+.buy-filter-count { color: var(--accent-strong); }
+.buy-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 10px; padding: 0 14px 12px; }
+.buy-field { display: grid; gap: 4px; margin: 0; min-width: 0; }
+.buy-field > span { font-size: 0.76rem; color: var(--muted); }
+.buy-field select { width: 100%; min-width: 0; min-height: 44px; }
+.buy-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 14px 14px; }
+.buy-toggles .pill { min-height: 40px; }
 #buy-list [hidden] { display: none; }
 .buy-more { margin: 0 0 10px; }
 .buy-more > summary { list-style: none; cursor: pointer; font-size: 0.82rem; color: var(--text); display: flex; gap: 8px; align-items: baseline; min-height: 36px; padding: 6px 0; }
@@ -407,7 +423,9 @@
 .buy-top-list li { break-inside: avoid; font-size: 0.88rem; margin: 0 0 6px; }
 .buy-top-list li > * { margin-right: 8px; }
 .buy-top-list small { display: block; color: var(--muted); font-size: 0.76rem; }
+.buy-results { padding: 8px 22px 14px; }
 .buy-kind { padding: 0; }
+.buy-kind > .buy-next { margin-left: 22px; }
 .buy-kind > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 16px 22px; }
 .buy-kind > summary b { color: var(--ink); font-size: 1rem; }
 .buy-kind-note { color: var(--muted); font-size: 0.82rem; }
@@ -418,4 +436,7 @@
 @media (max-width: 640px) {
   .buy-kind > summary { padding: 14px 16px; }
   .buy-kind > .buy-rows { padding: 0 16px 10px; }
+  .buy-kind > .buy-next { margin-left: 16px; }
+  .buy-results { padding: 4px 16px 12px; }
+  .buy-fields { grid-template-columns: 1fr 1fr; }
 }

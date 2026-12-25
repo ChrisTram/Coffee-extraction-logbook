@@ -34,6 +34,7 @@ const I18N_FR = {
     guide_type_recipe: { fr: "recette" },
     guide_type_word: { fr: "vocabulaire" },
     guide_type_tip: { fr: "guide" },
+    guide_type_coffee: { fr: "café" },
     guide_no_result: { fr: "Rien pour « {q} » dans le Guide." },
     journal_unknown_coffee: { fr: "Café inconnu" },
     journal_since: { fr: "depuis le {d}" },
