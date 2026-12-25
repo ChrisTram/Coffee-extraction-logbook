@@ -267,7 +267,10 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/i18n.fr.js`, `js/i18n.fr2.js`, `js/i18n.js`, `js/i18n.en.js` | traduction : gabarits français (T) en deux fichiers (`fr2` : les écrans de la v9.18 et après), mécanisme et cartes, paquet anglais chargé à la demande |
 | `js/grind.js` | moulin : conversions, plages, validation |
 | `js/recipes.js` | semences : recettes, cafés, tasses, descripteurs, diagnostics, règles d'avertissement |
-| `js/buy-list.js` | la liste d'achat (v9.99) : chaque café de la recherche du 6 décembre, ses recettes conseillées ; `buyForRecipe` donne les cafés d'une recette, dessinés par js/ui-guide.js |
+| `js/buy-list.js` | la liste d'achat (v9.99) : la forme d'une fiche, les types, la livraison de chaque boutique ; `buyForRecipe` donne les cafés d'une recette, `buyOrder` l'ordre des listes |
+| `js/buy-robusta.js`, `buy-africa.js`, `buy-world.js`, `buy-process.js`, `buy-house.js`, `buy-blends.js`, `buy-blends-more.js` | les cafés eux-mêmes (v10.06), par famille de types, chargés après `buy-list.js`. Réécrits par `tools/buying-guide/build.mjs`, retouchables à la main |
+| `js/ui-buy.js` | le guide d'achat (v10.06) : recherche, filtres, tri, listes par dix, et le bloc « Cafés à acheter » des recettes |
+| `tools/buying-guide/` | la collecte de nouveaux cafés (v10.07) : consignes des agents, lecture des pages, fusion, contrôle, boutiques déjà essayées. Marche à suivre dans son `README.md` |
 | `js/sync.js` | synchronisation entre appareils, côté client : parle au réseau, rien d'autre |
 | `js/data-csv.js` | format CSV, pur |
 | `js/data-schema.js` | colonnes, normalisation, semences des tables, pur |

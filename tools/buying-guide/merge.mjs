@@ -1,0 +1,135 @@
+// node merge.mjs <collect folder>   reads <folder>/out/*.json, writes <folder>/new.json {add, patch, log}.
+// It names, translates, sorts, dedupes against the site's list, advises recipes and gives a verdict.
+// Read what it prints, then: node verify.mjs, node build.mjs. My own picks and top 10 go by hand in js/buy-*.js.
+import {readFileSync as R,writeFileSync as W,readdirSync,existsSync} from "node:fs";
+import {join} from "node:path";
+import {LIST as OLD} from "./list.mjs";
+import {notes,roast,process as proc} from "./words.mjs";
+const DIR=process.argv[2];if(!DIR){console.log("node merge.mjs <collect folder>");process.exit(1)}
+const OUT=join(DIR,"out"),TODAY=new Date().toISOString().slice(0,10);
+const strip=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const slug=s=>strip(s).replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const CANON={"43 Factory (XLIII Coffee)":"XLIII Coffee","Cao Nguyên B'Lao Coffee":"Cao Nguyên B'Lao","From Cầu Đất Coffee":"From Cầu Đất","DaLaVi (Đặc sản Đà Lạt)":"DaLaVi","King Coffee (TNI)":"King Coffee","Fruzii Coffee Roaster":"Fruzii Coffee","COTERO":"Cotero","Vero Coffee":"Vero","ILOTA Coffee":"Ilota Coffee"};
+const PRE={"KOKE Kaffe":"koke","XLIII Coffee":"xliii","Soul Specialty Coffee":"soul","Greenfields (Đồng Xanh)":"greenfields","J Studio Coffee":"jstudio","Đồng Phê Roastery":"dongphe","Gió Việt":"gioviet","Father Coffee":"father","Gaia Cafe":"gaia","Mee Fee":"meefee","Là Việt":"laviet","K Coffee (Phúc Sinh)":"kcoffee","Le J' Café":"lej","RAAW Coffee Roastery":"raaw","Trung Nguyên Legend":"trungnguyen","Sài Gòn An Thái":"anthai","Fine Coffee Agency":"finecoffee"};
+const FR=[["Việt Nam","Vietnam"],["Viet Nam","Vietnam"],["VietNam","Vietnam"],["Ethiopia","Éthiopie"],["Brazil","Brésil"],["Peru","Pérou"],["Colombia","Colombie"],["Indonesia","Indonésie"],["Panama","Panama"],["Papua New Guinea","Papouasie-Nouvelle-Guinée"],["Tanzania","Tanzanie"],["Bolivia","Bolivie"],["Ecuador","Équateur"],["El Salvador","Salvador"],["India","Inde"],["Malaysia","Malaisie"],["Thailand","Thaïlande"],["Lào","Laos"],["Guinea","Guinée"],["Đông Java","Java oriental"],["LamDong","Lâm Đồng"],["CauDAT","Cầu Đất"],["Dak Lak","Đắk Lắk"],["Lam Dong","Lâm Đồng"],["Cau Dat","Cầu Đất"]];
+const nd=s=>(s||"").replace(/\s*[\u2012-\u2015]\s*/g,(m,i,t)=>/\d$/.test(t.slice(0,i))&&/^\d/.test(t.slice(i+m.length))?" à ":", ").replace(/\s+/g," ").trim();
+function origin(o){ if(!o)return "";let s=o.split(/[;|·\n]/)[0].replace(/\([^)]*\)/g,"").replace(/Blend của.*|nằm trên.*|là một trong.*|cà phê .*|và được lên men.*|NGUYÊN LIỆU.*|phối.*|Farm (?=[A-Z][\w ]+$)/g,"");
+ s=s.replace(/,?\s*(từ|trên|dès|độ cao|khoảng)?\s*[\d.,]+\s*(m|mét|masl|metres?)?\s*[-\u2013à]*\s*[\d.,]*\s*(m|mét|masl|MASL)\b.*/i,"");
+ for(const [a,b] of FR)s=s.replaceAll(a,b); s=nd(s).replace(/^(Dưới tán rừng|Hương Rừng), /,"").replace(/[ ,.:+&-]+$/,"").trim();
+ s=s.replace(/\p{Lu}{4,}/gu,w=>w[0]+w.slice(1).toLowerCase()).replace(/ and | & | và | \+ /g," et ").replace(/ [-\u2013] /g,", ");const p=s.split(/,\s*/);while(p.join(", ").length>64&&p.length>1)p.pop(); s=p.join(", "); return s.length>70||/^\d/.test(s)?"":s}
+function title(n){let s=n.normalize("NFC").replace(/^Cà phê Cotero /i,"").replace(/^\[(House Blend|JackyLai Selection)\]\s*-?\s*/,"").replace(/\s*\|?\s*(250|500)\s?g(r)?\b/gi,"").replace(/\((rang bơ)\)/,"(torréfié au beurre)").replace(/\((\d[\d ]* ₫)\)/,"à $1").replace(/ sơ chế /," ").replace(/ pha máy\b/," (machine)").replace(/ pha phin\b/," (phin)").replace(/\s+/g," ").trim();
+ s=s.replace(/(?<!['’\p{L}])\p{Lu}{4,}(?!['’])/gu,w=>/^(THA1|SHB|FAQ|GIALAI|THƠM|HAN|XLIII|DECAF)$/.test(w)&&w!=="DECAF"?w:w[0]+w.slice(1).toLowerCase());
+ if(!/\p{Ll}/u.test(n.replace(/Blend|by|lot|G\d/gi,"")))s=s.replace(/\p{L}{3,}/gu,w=>/^(THA|SHB|FAQ|G\d|TOP)$/.test(w)?w:w[0].toUpperCase()+w.slice(1).toLowerCase());
+ return nd(s)}
+const LIKED=["chocolat noir","chocolat","chocolat au lait","caramel","sucre brun","mélasse","miel","fruits tropicaux","mangue","ananas","fruit de la passion","caramel au beurre","caramel salé","canne à sucre","sirupeux","cacao","fruits tropicaux séchés"];
+const SHARP=["acidité vive","citron","citron vert","zeste de citron","pamplemousse","agrumes","yuzu","pomme verte","groseille","canneberge","hibiscus","acide malique","mandarine"];
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const DROP=/https?:|Port offert|port offert|Preuve grains|rang mộc|Rang mộc|Réf\.|sachet zip|Mouture Brikka|^Récolte 202|Date de torréfaction|^Conseillé en (Pour|Phin|Filter|Espresso)|a sa propre (page|fiche)|Port |Choisir l'option|Écrire « nguyên|Livraison en ligne|Grossiste|même au prix|TVA|Page jumelle|Prix affiché|option Hạt|Robusta : plus|Foncé : amert|torréfaction claire|Torréfaction claire|goût de jacquier|Goût de jacquier|fermentation poussée|Fermentation poussée|fermenté avec|Fermenté avec|Arôme d'alcool|Existe en boîte|Lien Shopee|Aussi sur Shopee|La fiche ne dit pas clairement|Pour machine\.|mouture non|Torréfaction au choix|Torréfaction choisie|Seul sachet|Catégorie|Seul le format|Vendu par le revendeur|Produit|Poids non écrit|Prix affiché sans|Fiche presque vide|Robusta de Buôn|attendre 4 semaines|^Assemblage|barrés|Conseillé avec|Vietnam Coffee Producer|Ni procédé|Goût de|Sac de 1 kg|Sachet de 100|Vendu seulement en|seulement en grains|1 kg seulement|dès 500 g|Dose unique|Annoncé amer|Torréfiée? à la commande|Torréfaction Light ou Medium|Serano|Stock : les données|La page écrit « Hết|masl|Altitude|\d m\b|Autre café que|^Sinon|^Choisir|Grains gras|Piège : torréfié|Forme, grains ou|^\d[\d .,%-]*$|không|được|trong |đơn hàng|adresse recopiée|attributs «|proportions non dites|^Phin, |^Volcan|^Finca|La fiche ne dit pas si|Assemblage pour phin|^Pour (phin|machine|espresso)$|^Écrire|^Précommande/;
+const TR=[["« Hầu hết là Arabica. »","surtout arabica"],["« Tỷ lệ Arabica nhiều. »","beaucoup d'arabica"],["« Chủ yếu là Arabica. »","surtout arabica"],["« Nhiều Arabica. »","beaucoup d'arabica"],["« Robusta và Arabica. »","robusta et arabica"]];
+function facts(x){ x=x||"";for(const [a,b] of TR)x=x.replace(a,b); if(/Hết hàng » partout/.test(x))x="Stock à confirmer, le site se contredit. Torréfié après la commande."; return x.split(/(?<=[.;!?])\s+(?=\S)/).map(s=>nd(s.replace(/[;.]+$/,"").replace(/[«»]\s?/g,m=>m))).filter(s=>s.length>8&&!DROP.test(s)) }
+const add=[],seen=new Map(),log={dup:[],drop:[]};
+// never in the guide: Donkey writes no name nor weight, republic.coffee serves injected spam pages
+const DEAD=/^(Donkey Coffee|Vietnam Coffee Republic)/;
+const oldByKey=new Set(OLD.map(c=>strip(c.roaster).slice(0,8)+"|"+strip(c.name).replace(/[^a-z0-9]/g,"")));
+const urls=new Map();OLD.forEach(c=>c.links.forEach(l=>urls.set(l[1].replace(/\/$/,""),c.id)));
+const files=readdirSync(OUT).filter(f=>f.endsWith(".json")).sort();
+const updates=[];
+for(const f of files){const a=JSON.parse(R(join(OUT,f),"utf8"));updates.push(...(a.updates||[]));
+ for(const c of a.coffees){
+  const roaster=CANON[c.roaster]||c.roaster,say=(k)=>log.drop.push(k+" | "+roaster+" | "+c.name);
+  if(c.stock==="out"){say("out");continue}
+  if(DEAD.test(roaster)){say("excluded house");continue}
+  if(/gros, 3 kg/.test(c.name)){say("wholesale");continue}
+  const proof=c.whole_bean_proof||"",weak=/khuyến nghị|Khuyến nghị|Loại Hạt Xay|hạt xay|xay và đóng gói/.test(proof);
+  let pr=(c.prices||[]).filter(p=>p.form!=="ground"&&p.vnd);
+  if(pr.some(p=>p.form==="whole"))pr=pr.filter(p=>p.form==="whole");
+  const m=new Map();pr.forEach(p=>{if(p.grams&&!m.has(p.grams))m.set(p.grams,Math.round(p.vnd))});
+  let sizes=[...m].sort((a,b)=>a[0]-b[0]),price;
+  const flat=sizes.length>2&&new Set(sizes.map(s=>s[1])).size===1;
+  const money=v=>String(v).replace(/\B(?=(\d{3})+$)/g," ")+" ₫";
+  if(flat){price=money(sizes[0][1])+" affichés pour tous les poids, à vérifier";sizes=[]}
+  else if(!sizes.length&&pr[0])price=money(pr[0].vnd)+", poids non écrit";
+  if(!pr.length){say("no price");continue}
+  const N=notes(c.notes_text),butter=/rang bơ|beurre, alcool|torréfié au beurre|margarine/i.test(c.name+(c.extra||""));
+  if(!sizes.length&&!flat&&!N.length&&(!proof||weak)&&!c.process){say("no weight, no notes");continue}
+  if(/From Cầu|Coffee Concept/.test(roaster)&&/TVA/.test(c.extra||"")&&sizes.length){const b=sizes.slice().sort((a,b)=>Math.abs(a[0]-250)-Math.abs(b[0]-250));price=b.slice(0,3).map(([g,v])=>money(v)+" / "+(g>=1000?g/1000+" kg":g+" g")).join(", ")+", hors TVA"}
+  if(/^(Blagu|illy|Lavazza|Caffè Carraro)$/.test(roaster)&&sizes.length&&/sieuthicafe/.test(c.url)){price=sizes.map(([g,v])=>money(v)+" / "+(g>=1000?g/1000+" kg":g+" g")).join(", ")+", hors TVA"}
+  let name=title(c.name);for(const w of [roaster,roaster.replace(/ (Café|Coffee|Cafe|Legend|Roastery)$/,"")]){const q=name.toLowerCase().startsWith(w.toLowerCase()+" ")?name.slice(w.length+1):"";if(q.length>6||/^A\d$|^[AB]\d /.test(q)){name=cap(q);break}}
+  const species=/\?/.test(c.species||"")?"":(c.species||""),url=(c.url||"").replace(/\/$/,"");
+  const k=strip(roaster).slice(0,8)+"|"+strip(name).replace(/[^a-z0-9]/g,"");
+  const lot=(c.name.match(/#0*(\d{3,5})/)||[])[1];
+  const xk=roaster==="XLIII Coffee"?"x|"+(lot||strip(name).replace(/coffee|finca|farm|by .*|gesha|lot|100gr?|naturals?|washed|honey|anaerobic|[^a-z0-9]/g,"").slice(0,14))+(lot?"":"|"+(c.process||"").toLowerCase().replace(/[^a-z]/g,"").slice(0,6)):k;
+  if(oldByKey.has(k)||urls.has(url)&&!/purio/i.test(roaster)&&!/soulcoffee|variant/.test(url)){log.dup.push("old: "+roaster+" | "+name+" ~ "+(urls.get(url)||k));continue}
+  let was=seen.get(xk);if(was&&was.process!==proc(c.process)&&roaster==="Blue in Green")was=null;was=was||(!/soulcoffee|xliii/.test(url)&&seen.get(url));
+  if(was){log.dup.push(roaster+" | "+name+" ~ "+was.name);if(url&&!was.links.some(l=>l[1]===c.url))was.links.push([/43factory/.test(url)?"43 Factory":"Site","" +c.url]);continue}
+  // ---- roast, species, process, notes
+  const ro=roast(c.roast_text),choice=/au choix|city \/|deux options|Light \(hand|light \(pour|và Medium|lựa chọn|deux torréf/i.test((c.roast_text||"")+(c.extra||"")),eq=t=>t.replace(/perou/g,"peru").replace(/colombie/g,"colombia").replace(/bresil/g,"brazil").replace(/indonesie/g,"indonesia").replace(/ethiopie/g,"ethiopia").replace(/equateur/g,"ecuador").replace(/\binde\b/g,"india").replace(/tanzanie/g,"tanzania").replace(/thailande/g,"thailand").replace(/malaisie/g,"malaysia").replace(/bolivie/g,"bolivia").replace(/papouasie/g,"papua").replace(/mexique/g,"mexico"),x=eq(strip([name,c.origin,c.variety,c.process].join(" "))),X=eq(strip(name+" "+(c.origin||"")));
+  const mix=((c.extra||"").match(/\d+ % (?:de )?(?:arabica|robusta sẻ|robusta|liberica|excelsa|culi robusta|culi)(?: (?:Đà Lạt|Đắk Nông|Cầu Đất))?/g)||[]).slice(0,3);
+  if(species==="blend"&&!mix.length)for(const q of name.matchAll(/(\d+) ?% (Arabica|Robusta|Liberica|Culi)/gi))mix.push(q[1]+" % "+q[2].toLowerCase());
+  let P=proc(c.process);
+  const vs=(c.variety||"").replace(/\(.*?\)/g,"").trim(),V=vs&&vs.length<26&&!/robusta|arabica|liberica|không|blend|và|:|\.\.|\d\/|ethiopia|kenya|vietnam/i.test(vs)&&!strip(name).includes(strip(vs))?nd(vs):"";
+  if(species==="blend"&&mix.length>1)P=mix.join(", ")+(P?", "+P.toLowerCase():"");
+  else if(V)P=P?P+", "+V:"Variété "+V;
+  const africa=/kenya|rwanda|tanzan|uganda|burundi/.test(X),eth=/ethiopia|yirga|guji|sidam|hambel|shakis|gedeb|kochere|bench maji|limu/.test(X),
+   abroad=/colombia|peru|panama|brazil|costa rica|guatemala|honduras|nicaragua|salvador|ecuador|mexico|bolivia|papua|indonesia|sumatra|java|india|ratnagiri|thailand|laos|lao\b|malaysia|kinh|myanmar|cerro azul|jamaica|elida|kotowa|santuario|mama cata|finca|cauca|huila|cajamarca/.test(X)&&!/java lac duong/.test(X),
+   gesha=/gesha|geisha|giesha/.test(x),co=/co-?ferment|infusion|infuse|whisk|barrel|brandy|chanh vang\)|pineapple honey|banana honey|honey banana|lychee/.test(x),decaf=/decaf/.test(x)||/Décaf/.test(P),
+   ana=/anaerobic|macération|choc therm|froide|sel/i.test(P)||/cold ferment|triple ferment/.test(x),yeast=/levure|alcool de riz|kéfir/.test(P);
+  const rob=species==="robusta",lib=species==="liberica"||species==="excelsa",bl=species==="blend"||(!species&&/blend|mix|thunder|no\.\d|success|s18|phoi tron/.test(strip(name))),mixRob=Math.max(0,...mix.filter(s=>/robusta|culi/.test(s)).map(s=>parseInt(s)))>=50||bl&&!mix.length&&/phin|robusta(?!.*arabica)(?<!arabica.*)|truyen thong|manh|strong/.test(strip(name));
+  let kind=decaf?"decaf":co?"supernatural":lib?"excelsa":rob?(ana||yeast||/Winey/.test(P)?"fine-robusta":/oney/.test(P+name)?"robusta-honey":"robusta-classic"):bl?(mixRob?"blends-robusta":"blends")
+   :gesha?"gesha":/tha-?1/.test(x)?"tha1":eth?"ethiopia":africa?"africa":ana?"anaerobic":yeast?"yeast":/Wet hulled|Mouss/.test(P)||/sumatra/.test(X)&&!P?"wet-hulled":/oney/.test(P)&&!/ et /.test(P)?"honey":/^Natural/i.test(P)&&!/ et /.test(P)?"natural":/lavé/i.test(P)?(abroad?"washed-latam":"washed-vn"):abroad?"washed-latam":species==="arabica"?"arabica-vn":"blends";
+  // ---- taste, recipe, verdict, why
+  const liked=N.filter(n=>LIKED.includes(n)),sharp=N.filter(n=>SHARP.includes(n)),harsh=N.includes("amertume franche")||N.includes("amer")&&!liked.length&&!N.includes("doux")&&!N.includes("finale sucrée");
+  const per=sizes.length?sizes.slice().sort((a,b)=>Math.abs(a[0]-250)-Math.abs(b[0]-250))[0]:null,p100=per?per[1]/per[0]*100:0,min=sizes.length?sizes[0][0]:0;
+  let rec,verdict="ok",why=[];
+  if(butter){rec=[];verdict="avoid";why.push("Torréfié au beurre : tu ne l'aimes pas, et les grains gras encrassent le moulin")}
+  else if(ro===4){rec=[];verdict="avoid";why.push("Torréfaction foncée, donc amère : l'inverse de ce que tu cherches")}
+  else if(harsh&&(rob||bl||!species)){rec=[];verdict="avoid";why.push("La maison annonce elle-même une amertume franche")}
+  else if(co){rec=ro!==null&&ro>=2?["tetsu-devil"]:["one-and-done"];verdict="risky";const w=[["lavender","la lavande"],["bay leaf","le laurier"],["lychee","le litchi"],["strawberry","la fraise"],["lime","le citron vert"],["chanh vang","le citron"],["whisk","le whisky"],["brandy","le brandy"],["banana","la banane"],["pineapple","l'ananas"]].find(q=>x.includes(q[0]));why.push("Arôme ajouté pendant la fermentation"+(w?", "+w[1]:"")+" : une curiosité qui peut sembler artificielle")}
+  else if(lib){rec=ro===0||ro===1?["one-and-done"]:["brikka-classique","tetsu-devil"];verdict="risky";why.push("Goût de jacquier, à part : ton liberica a fait 6,8")}
+  else if(rob){rec=ro===0||ro===1&&!liked.length?["one-and-done"]:/fine-robusta/.test(kind)?["brikka-classique","tetsu-devil"]:["brikka-classique"];
+   if(kind==="fine-robusta"){why.push(N.some(n=>/fruit|baies|fraise|passion|mangue|jacquier/.test(n))?"Un robusta fruité, loin de l'amertume habituelle":"Robusta fermenté, un style que tu n'as jamais goûté")}
+   else if(liked.length)why.push(cap(liked.slice(0,2).join(" et "))+" en Brikka, avec du corps"); else why.push(kind==="robusta-honey"?"Robusta honey, plus doux qu'un robusta ordinaire":"Robusta simple : corps et caféine, peu de finesse")}
+  else if(ro===0||(ro===null&&!choice&&(eth||africa||gesha))){rec=["one-and-done"];verdict=p100>250000||sharp.length>1?"risky":"ok";
+   why.push(gesha?"Ton Gesha Jibabu a fait 7 à 8,5"+(p100>300000?", mais celui-ci coûte cher":""):sharp.length?cap(sharp.slice(0,2).join(" et "))+" : pour ta piste acidité, vif en bouche":liked.length?cap(liked.slice(0,2).join(" et "))+(ro===0?" malgré une torréfaction claire":" dans une origine plutôt vive"):ro===0?"Torréfaction claire : pour ta piste acidité":"")}
+  else {rec=bl&&(ro===3||mixRob)?["brikka-classique"]:ro===1?(sharp.length&&!liked.length||eth||africa||gesha?["one-and-done","tetsu-devil"]:["tetsu-devil","one-and-done"]):ro===3?["brikka-classique"]:["tetsu-devil","brikka-classique"];
+   if(gesha)why.push("Ton Gesha Jibabu a fait 7 à 8,5"+(p100>300000?", mais celui-ci coûte cher":""));
+   else if(liked.length>1&&ro!==1)why.push(cap(liked.slice(0,2).join(" et "))+(ro===2?" en medium, comme tu aimes":", comme tu aimes"));
+   else if(sharp.length)why.push(cap(sharp.slice(0,2).join(" et "))+" : plus vif que tes habitudes");
+   else if(kind==="honey")why.push("Un honey, le style sucré que tu n'as pas encore goûté");
+   else if(kind==="anaerobic")why.push("Fermentation sans oxygène : fruité, parfois vineux")}
+  if(p100>400000&&verdict==="ok")verdict="risky";
+  if(choice&&!butter)why.push("Torréfaction au choix, prends "+(eth||africa||gesha?"la plus claire":"Medium"));
+  const fx=facts(c.extra).filter(s=>!mix.length||!/^\d+ % /.test(s));
+  if(/Fiche presque vide/.test(c.extra||""))fx.push("Fiche presque vide, demande le détail avant");
+  if(/attendre 4 semaines/.test(c.extra||""))fx.push("À boire au moins 4 semaines après torréfaction");
+  if(weak)fx.unshift("Grains entiers à faire confirmer");
+  let W1=why.filter(Boolean);let len=W1.join(". ").length;
+  for(const s of fx){if(W1.length<3&&len+s.length<190){W1.push(cap(s));len+=s.length}}
+  if(min>=1000)W1.push("Vendu par "+(min/1000)+" kg au minimum");else if(min>=454)W1.push("Vendu par "+min+" g au minimum");
+  else if(min&&min<=100&&sizes.length>1&&verdict!=="avoid"&&(verdict==="risky"||p100>120000))W1.push(min+" g suffisent pour goûter");
+  if(!sizes.length&&!flat)W1.push("Poids à demander");
+  const beans=!proof||weak?"ask":/xay|option|Mức|Bột|chọn|\/|-/.test(proof)&&!/NGUYÊN HẠT\b.*SẢN PHẨM/.test(proof)?"choose":"yes";
+  let id=(PRE[roaster]||slug(roaster).split("-").slice(0,/^(ca|cao|la|le|the|son|mountain|blue|fine|from|sai|nam|tam|hello|phuc|me|king|1864)-/.test(slug(roaster)+"-")?2:1).join("-"))+"-"+slug(name.replace(new RegExp("^"+roaster.split(" ")[0]+" ","i"),"")).slice(0,42).replace(/-$/,"");
+  while(add.some(e=>e.id===id)||OLD.some(e=>e.id===id))id+="-b";
+  const links=[[/shopee/.test(url)?"Shopee":/43factory/.test(url)?"43 Factory":"Site",c.url]];if(c.shopee_url)links.push(["Shopee",c.shopee_url]);
+  const e={id,kind,name,roaster,species,origin:origin(c.origin),process:P,roast:ro,notes:cap(N.join(", ")),sizes,price,read:c.read_on||TODAY,links,beans,recipes:rec,verdict,why:W1.map(s=>s.trim()).filter(Boolean).map(s=>/[.!?]$/.test(s)?s:s+".").join(" ")};
+  if(c.stock==="in")e.stock="in"; if(c.roaster.startsWith("43 F"))Object.assign(e,{delivery:"2 à 3 jours ouvrés, depuis Đà Nẵng"});
+  if(/7[\u2013-]15 ngày/.test(c.delivery_text||"")&&/Roastology/.test(roaster))e.delivery="Sur commande, 7 à 15 jours";
+  e._p100=p100;e._src=f[0];
+  add.push(e);seen.set(xk,e);if(url)seen.set(url,e);
+ }}
+// ---- the coffees already in the list that an agent read again
+const patch={},known=new Map(OLD.map(c=>[c.id,c]));
+for(const u of updates){const o=known.get(u.id);if(!o){log.drop.push("update of an unknown id | "+u.id);continue}
+ const p=patch[u.id]={},m=new Map();(u.prices||[]).filter(q=>q.form!=="ground"&&q.grams).forEach(q=>{if(!m.has(q.grams))m.set(q.grams,Math.round(q.vnd))});
+ const sizes=[...m].sort((a,b)=>a[0]-b[0]);if(sizes.length){p.sizes=sizes;p.price=null}
+ if(u.page==="ok"||sizes.length)p.read=TODAY;
+ if(u.stock==="in"){p.stock="in";p.out=null} if(u.stock==="out"||u.page==="gone"){p.out=true;p.stock=null}
+ if(u.whole_bean_proof&&!["yes","choose"].includes(o.beans))p.beans="yes";
+ const ro=roast(u.roast_text);if(o.roast===null&&ro!==null)p.roast=ro;
+ if(!o.notes&&u.notes_text){const n=notes(u.notes_text).join(", ");if(n)p.notes=cap(n)}
+ if(!Object.keys(p).length)delete patch[u.id]}
+W(join(DIR,"new.json"),JSON.stringify({add,patch,log},null,1));
+const cnt=k=>{const m={};add.forEach(e=>m[e[k]]=(m[e[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e.join(":")).join(" | ")};
+console.log(add.length,"new;",log.dup.length,"dup;",log.drop.length,"dropped");for(const k of ["kind","verdict","beans","roast","roaster"])console.log(k,"=>",cnt(k));
+console.log(log.dup.join("\n"));console.log(log.drop.filter(s=>!/^out/.test(s)).join("\n"));
