@@ -43,7 +43,8 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   check("each entry has a link to order", BUY_LIST.every(c => c.links.length > 0), BUY_LIST.filter(c => !c.links.length).map(c => c.id).join());
   const badSizes = BUY_LIST.filter(c => (c.sizes || []).some(s => !(s[0] >= 10 && s[0] <= 5000) || !(s[1] >= 10000 && s[1] < 2e7))).map(c => c.id);
   check("weights and prices are plausible", badSizes.length === 0, badSizes.join());
-  const far = BUY_LIST.filter(c => buyPer100(c) && (buyPer100(c) < 10000 || buyPer100(c) > 3000000)).map(c => c.id + " " + buyPer100(c));
+  // The ceiling is a wild civet at 9 300 000 for 250 g, read on its page.
+  const far = BUY_LIST.filter(c => buyPer100(c) && (buyPer100(c) < 10000 || buyPer100(c) > 4000000)).map(c => c.id + " " + buyPer100(c));
   check("so are the prices per 100 g", far.length === 0, far.join());
   check("each reading day is a real day, not to come", BUY_LIST.every(c => /^2026-\d\d-\d\d$/.test(buyReadOn(c)) && !isNaN(new Date(buyReadOn(c)))));
   check("in stock and sold out never together", !BUY_LIST.some(c => c.out && c.stock));

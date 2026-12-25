@@ -125,6 +125,17 @@ const BUY_SHOPS = {
   "Cà Kể Specialty": { delivery: "Préparé en 1 à 2 jours, puis 1 à 5" },
   "Visty": { delivery: "Hanoï le jour même ou le lendemain, ailleurs 2 à 5 jours ouvrés", fast: true },
   "Ant Bee Coffee": { delivery: "Sous 24 h, 3 à 5 jours loin de Lâm Đồng", fast: true },
+  "Flusso": { delivery: "Hanoï 1 à 2 jours, ailleurs 2 à 4", fast: true },
+  "Dimension Coffee": { delivery: "3 à 5 jours" },
+  "The Espresso": { delivery: "3 à 5 jours, port 30 000 ₫" },
+  "Maison Coffee": { delivery: "Port 30 000 ₫, offert dès 500 000 ₫" },
+  "Huyền Thoại Núi": { delivery: "2 à 7 jours" },
+  "Quốc Lộc Coffee": { delivery: "1 à 5 jours" },
+  "Siori Coffee": { delivery: "2 à 5 jours depuis Đà Lạt, port 30 000 ₫" },
+  "DELIGHT Coffee Roasters": { delivery: "Hô Chi Minh en 2 à 6 heures", fast: true },
+  "DalatFarm": { delivery: "2 à 4 jours, port offert dès 350 000 ₫" },
+  "Dak Yang Coffee": { delivery: "2 à 5 jours ouvrés" },
+  "Message Coffee": { delivery: "2 à 3 jours, port 22 000 à 35 000 ₫" },
 };
 
 // The coffees: filled by js/buy-*.js, loaded after this file.

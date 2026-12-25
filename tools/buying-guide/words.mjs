@@ -219,7 +219,7 @@ export function roast(r){
  return null;
 }
 export function process(p){
- const t=(p||"").normalize("NFC").toLowerCase().replace(/men tự nhiên|nắng tự nhiên|nhầy tự nhiên/g,"").replace(/không cần lên men/,"");if(!t.trim())return "";
+ const t=(p||"").normalize("NFC").toLowerCase().replace("anaearobic natura","anaerobic natural").replace(/men tự nhiên|nắng tự nhiên|nhầy tự nhiên/g,"").replace(/không cần lên men/,"");if(!t.trim())return "";
  const h=x=>x.test(t),o=[];
  const an=h(/anaerobic|yếm khí|anoxic|anearobic|anaero/)&&!h(/aerobic(?<!anaerobic)$/);
  const dry=/natural|chế biến khô|sơ chế khô|chế biến chế khô|tự nhiên|phơi khô|\(khô\)|^khô|khô \(|\| ?khô|khô \+|nguyên quả|fruit dried/,wet=/wash|ướt|wet/,hon=/honey|mật ong/;
