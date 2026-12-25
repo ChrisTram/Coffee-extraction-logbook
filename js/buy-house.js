@@ -544,6 +544,11 @@ BUY_LIST.push(
     sizes: [[250, 110000], [500, 205000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://www.xuongcaphe.com/san-pham/ca-phe-arabica-cau-dat-xuong-thuong-hang"]], beans: "choose",
     recipes: ["one-and-done"], verdict: "risky", why: "Agrumes et acidité vive : pour ta piste acidité, vif en bouche." },
+  { id: "monday-arabica-nui-min", kind: "washed-vn", name: "Arabica Núi Min", roaster: "Monday Coffee Lab", species: "arabica",
+    origin: "Núi Min, Lâm Đồng", process: "Lavé, Catimor", roast: 2, notes: "Agrumes, herbes, fruits à coque, crémeux",
+    sizes: [[250, 200000], [500, 375000], [1000, 700000]], read: "2026-12-26", stock: "in",
+    links: [["Site", "https://mondaycoffee.shop/san-pham/Arabica-Nui-Min"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Agrumes : plus vif que tes habitudes." },
 
   // ---- Arabica du Vietnam, procédé non écrit ----
   { id: "stupiducks-cold-brew-asia", kind: "arabica-vn", name: "Cold Brew Asia", roaster: "Stupiducks", species: "arabica",

@@ -204,6 +204,11 @@ BUY_LIST.push(
     sizes: [[250, 141000], [1000, 466000]], read: "2026-12-25",
     links: [["Site", "https://antcoffeesupply.com/ca-phe-fine-robusta-anaerobic-natural-dac-san-golden-ant"]], beans: "yes",
     recipes: ["brikka-classique", "tetsu-devil"], verdict: "ok", why: "Un robusta fruité, loin de l'amertume habituelle." },
+  { id: "monday-fine-robusta-gia-lai", kind: "fine-robusta", name: "Fine Robusta Gia Lai", roaster: "Monday Coffee Lab", species: "robusta",
+    origin: "Gia Lai", process: "Anaerobic natural", roast: 2, notes: "Éclats de cacao, caramel, fruits à coque",
+    sizes: [[200, 140000]], read: "2026-12-26", stock: "in",
+    links: [["Site", "https://mondaycoffee.shop/san-pham/Fine-Robusta-Anaerobic"]], beans: "yes",
+    recipes: ["brikka-classique", "tetsu-devil"], verdict: "ok", why: "Un robusta fruité, loin de l'amertume habituelle." },
 
   // ---- Robusta honey pur ----
   { id: "homeroast-prune", kind: "robusta-honey", name: "Fine Robusta « Prune » Gia Lai", roaster: "Home Roast Coffee VN", species: "robusta",
@@ -621,6 +626,16 @@ BUY_LIST.push(
     sizes: [[150, 110000], [250, 180000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://www.xuongcaphe.com/san-pham/fine-robusta-80"]], beans: "choose",
     recipes: ["brikka-classique"], verdict: "ok", why: "Chocolat et miel en Brikka, avec du corps." },
+  { id: "bebari-buttery-robusta", kind: "robusta-honey", name: "Buttery Robusta", roaster: "Bebari", species: "robusta",
+    process: "Honey", roast: 4, notes: "Beurre",
+    price: "280 000 ₫, poids non écrit", read: "2026-12-26",
+    links: [["Site", "https://bestbarista.com/buttery-robusta-ti-le-chin-hon-98"]], beans: "ask",
+    recipes: [], verdict: "avoid", why: "Torréfaction foncée, donc amère : l'inverse de ce que tu cherches. Vendu surtout aux cafés, la fiche raisonne au kilo sans écrire le poids : à demander." },
+  { id: "bebari-phin-gu-dam", kind: "robusta-honey", name: "Phin Gu Đậm", roaster: "Bebari", species: "robusta",
+    process: "Honey", roast: null,
+    sizes: [[500, 170000]], read: "2026-12-26",
+    links: [["Site", "https://bestbarista.com/phin-gu-dam"]], beans: "ask",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Robusta honey, plus doux qu'un robusta ordinaire. Pour le phin : fais confirmer les grains entiers. Vendu par 500 g au minimum." },
 
   // ---- Excelsa et liberica ----
   { id: "96b-excelsa-anoxic", kind: "excelsa", name: "Excelsa Project '26 Anoxic Natural", roaster: "96B", species: "excelsa",
@@ -768,4 +783,9 @@ BUY_LIST.push(
     sizes: [[250, 77000], [500, 155000], [1000, 305000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://dalatcoffee.com.vn/hat-cherry-rang-vua-1"]], beans: "yes",
     recipes: ["brikka-classique", "tetsu-devil"], verdict: "risky", why: "Goût de jacquier, à part : ton liberica a fait 6,8. Souvent mélangé à d'autres grains, dit la maison." },
+  { id: "monday-liberica-gia-lai", kind: "excelsa", name: "Liberica Gia Lai", roaster: "Monday Coffee Lab", species: "liberica",
+    origin: "Gia Lai", process: "Natural", roast: 0, notes: "Jacquier, acidité vive, beurre, umami",
+    sizes: [[200, 235000]], read: "2026-12-26", stock: "in",
+    links: [["Site", "https://mondaycoffee.shop/san-pham/liberica-gia-lai"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Goût de jacquier, à part : ton liberica a fait 6,8." },
 );

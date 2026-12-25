@@ -8,7 +8,7 @@ BUY_LIST.push(
     process: "Honey", roast: 1, notes: "Nougat, chocolat noir",
     sizes: [[250, 165000]], read: "2026-12-25", out: true,
     links: [["Site", "https://laviet.coffee/san-pham/da-lat-serie-2-datanla/"], ["Shopee", "https://shopee.vn/product/254908605/18981959949"]], beans: "yes",
-    recipes: ["tetsu-devil", "brikka-classique"], verdict: "pick", why: "La boutique t'a dit le 25 décembre qu'elle n'en a plus, même si son site l'affiche en stock." },
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "pick", logbook: "Datanla", why: "Reçu le 26 décembre, pas encore ouvert. La veille, la boutique te disait ne plus en avoir, même si son site l'affiche en stock." },
   { id: "gioviet-honey", kind: "honey", name: "Arabica Honey Cầu Đất", roaster: "Gió Việt", species: "arabica",
     process: "Honey", roast: 2, notes: "Sucre brun, noix de coco séchée, biscuit au beurre, huile d'orange",
     sizes: [[250, 190000]], read: "2026-12-25", stock: "in",
@@ -640,6 +640,11 @@ BUY_LIST.push(
     sizes: [[120, 230000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://monstera.coffee/product/colombia-typica-watermelon/"]], beans: "ask",
     recipes: ["one-and-done"], verdict: "risky", why: "Arôme ajouté pendant la fermentation : une curiosité qui peut sembler artificielle." },
+  { id: "monday-zanya-lavender", kind: "supernatural", name: "Zanya Lavender", roaster: "Monday Coffee Lab", species: "arabica",
+    origin: "Langbiang, Lâm Đồng", process: "Co-fermenté à la lavande, 100 h", roast: 0, notes: "Lavande, cannelle, fruité",
+    sizes: [[200, 250000], [500, 500000]], read: "2026-12-26", stock: "in",
+    links: [["Site", "https://mondaycoffee.shop/san-pham/Lavender-Co-Fermentation"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Arôme ajouté pendant la fermentation, la lavande : une curiosité qui peut sembler artificielle." },
 
   // ---- Variété THA1 ----
   { id: "laviet-the1", kind: "tha1", name: "THE 1", roaster: "Là Việt", species: "arabica",
