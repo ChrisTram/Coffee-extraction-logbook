@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 1 199 coffees (v10.06 to v10.08), and how to go on.
+How the guide went from 200 to 1 402 coffees (v10.06 to v10.09), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
@@ -39,6 +39,9 @@ edit left the files in the shape the script writes.
 - Coffees are the same when house and name match, or the page address. Two lots or two processes of a farm are two coffees.
 - rosto.vn: the `#CF-...` anchor is the page, never strip it. fruzii.com writes price differences, not prices.
 - A page that vanished is not proof that a coffee is gone everywhere: the entry is marked `out`, never deleted.
+- Finding new shops: Google in the browser with `hl=vi&gl=vn` and `-site:shopee.vn -site:lazada.vn -site:facebook.com`
+  works far better than a general web search. After about ten queries in a row it shows a captcha: stop there.
+- A shop whose domain does not resolve may only be blocked by a VPN: check with 1.1.1.1 before writing it off.
 
 ## Where to look next
 

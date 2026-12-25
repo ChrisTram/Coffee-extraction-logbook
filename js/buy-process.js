@@ -274,6 +274,16 @@ BUY_LIST.push(
     sizes: [[250, 139000], [500, 259000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://caphethuonghang.vn/product/arabica-honey-cau-dat/"], ["Shopee", "https://shopee.vn/C%C3%A0-ph%C3%AA-ARABICA-HONEY-C%E1%BA%A6U-%C4%90%E1%BA%A4T-rang-xay-Th%C6%B0%E1%BB%A3ng-h%E1%BA%A1ng-_-Nguy%C3%AAn-ch%E1%BA%A5t-ch%E1%BA%A5t-l%C6%B0%E1%BB%A3ng-cao-_-%C4%90%E1%BA%B7c-s%E1%BA%A3n-C%E1%BA%A7u-%C4%90%E1%BA%A5t-%C4%90%C3%A0-L%E1%BA%A1t-SIORI-COFFEE.-i.113290078.6432856465"]], beans: "ask",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Un honey, le style sucré que tu n'as pas encore goûté." },
+  { id: "grajo-arabica-van-nam-honey", kind: "honey", name: "Arabica Vân Nam Honey", roaster: "GraJo Roaster", species: "arabica",
+    origin: "Vân Nam, Trung Quốc", process: "Honey, Catimor", roast: 2, notes: "Fleurs blanches, agrumes, pêche, miel",
+    sizes: [[100, 140000], [200, 265000], [400, 513000], [1000, 1200000]], read: "2026-12-25", stock: "in",
+    links: [["Site", "https://grajoroaster.com/products/ca-phe-arabica-van-nam-medium-roast"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Agrumes : plus vif que tes habitudes. Vient du Yunnan, en Chine : rare au Vietnam. 100 g suffisent pour goûter." },
+  { id: "ngon-arabica-cau-dat-red-honey", kind: "honey", name: "Arabica Cầu Đất Red Honey", roaster: "Ngon Avatar", species: "arabica",
+    origin: "Núi Min, Cầu Đất", process: "Red honey", roast: null, notes: "Fruité, acidité douce, finale sucrée",
+    sizes: [[250, 210000], [500, 419000], [1000, 837000]], read: "2026-12-25", stock: "in",
+    links: [["Site", "https://ngonavatar.com.vn/products/ca-phe-arabica-cau-dat-tru-danh-nguyen-chat-huong-trai-cay-thom-lau-hau-vi-ngot"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Un honey, le style sucré que tu n'as pas encore goûté. Torréfaction au choix, prends Medium." },
 
   // ---- Arabica anaerobic ----
   { id: "zanya-yellow-catuai", kind: "anaerobic", name: "Yellow Catuai", roaster: "Zanya", species: "arabica",
@@ -692,4 +702,9 @@ BUY_LIST.push(
     sizes: [[100, 150000], [200, 275000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://delightphin.com/products/delight-specialty-coffee"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "risky", why: "Agrumes et mandarine : pour ta piste acidité, vif en bouche. 100 g suffisent pour goûter." },
+  { id: "grajo-arabica-tha1", kind: "tha1", name: "Arabica THA1", roaster: "GraJo Roaster", species: "arabica",
+    origin: "Vietnam", process: "", roast: 2, notes: "Caramel, chocolat, fruité, thé",
+    sizes: [[100, 87000], [200, 146000], [400, 245000], [1000, 599000]], read: "2026-12-25", stock: "in",
+    links: [["Site", "https://grajoroaster.com/products/ca-phe-pha-espresso-arabica-tha1-medium-roasted-huong-thom-phuc-hop-caramel-trai-cay-chin-thoang-dac-san-viet-nam"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Caramel et chocolat en medium, comme tu aimes." },
 );
