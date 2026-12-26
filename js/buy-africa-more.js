@@ -177,7 +177,7 @@ BUY_LIST.push(
   { id: "flusso-kenya-mukunga-blackberry-aa-top-washed", kind: "africa", name: "Kenya Mukunga Blackberry AA TOP Washed", roaster: "Flusso", species: "arabica",
     origin: "Mukunga", process: "Lavé, Ruiru 11, SL28", roast: null, notes: "Floral, baies, amande",
     sizes: [[125, 115000], [250, 210000], [500, 410000]], read: "2026-12-25", stock: "in",
-    links: [["Site", "https://coffeeflusso.com/products/ca-phe-specialty-kenya-mukunga-blackberry-aa-top-washed"]], beans: "yes",
+    links: [["Site", "https://coffeeflusso.com/products/ca-phe-specialty-kenya-mukunga-blackberry-aa-top-washed"], ["Shopee", "https://shopee.vn/product/299299939/28571276950"]], beans: "yes", crowd: [4.9, 0,0, 114],
     recipes: ["one-and-done"], verdict: "ok", why: "" },
   { id: "dimension-kenya-karimikui-rungeto-aa-top", kind: "africa", name: "Kenya Karimikui Rungeto AA TOP", roaster: "Dimension Coffee", species: "arabica",
     origin: "Rungeto, Kirinyaga, Kenya", process: "Lavé, SL28 & SL34", roast: null, notes: "Orange, baies, sucre brun, thé noir, juteux, cerise",

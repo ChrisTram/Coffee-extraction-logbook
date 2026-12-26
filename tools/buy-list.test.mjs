@@ -34,7 +34,7 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   check("verdicts, beans and roasts are known values", BUY_LIST.every(c => ["pick", "ok", "risky", "avoid"].includes(c.verdict) &&
     ["yes", "seen", "likely", "ask", "no", "choose"].includes(c.beans) && (c.roast === null || (c.roast >= 0 && c.roast <= 4))));
   const crowd = BUY_LIST.filter(c => c.crowd);
-  check("what the buyers say: a mark, reviews, sales, and the Shopee sheet it comes from", crowd.length >= 20 && crowd.every(c => c.crowd.length === 3 && c.crowd[0] > 0 && c.crowd[0] <= 5 && c.crowd[2] > 0 && c.links.some(l => /shopee\.vn/.test(l[1]))));
+  check("what the buyers say: a mark, reviews, sales, and the Shopee sheet it comes from", crowd.length >= 20 && crowd.every(c => c.crowd.length === 4 && c.crowd[0] > 0 && c.crowd[0] <= 5 && (c.crowd[2] > 0 || c.crowd[3] > 0) && c.links.some(l => /shopee\.vn/.test(l[1]))));
   check("links are https", BUY_LIST.every(c => c.links.every(([l, u]) => l && /^https:\/\//.test(u))));
   const tops = BUY_LIST.filter(c => c.top).map(c => c.top).sort((a, b) => a - b).join();
   check("the top 10 of 25 December, once each", tops === "1,2,3,4,5,6,7,8,9,10", tops);

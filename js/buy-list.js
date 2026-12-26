@@ -30,8 +30,9 @@
  *   links     [label, url] pairs, the roaster's site first
  *   delivery  what the sheet says of the delay, when it is not the shop's
  *             (BUY_SHOPS)
- *   crowd     [mark out of 5, reviews, sold], read on its Shopee sheet that
- *             day; 1 000 and more are Shopee's own rounding (« 3k+ »)
+ *   crowd     [mark out of 5, reviews, sold, sold a month] on Shopee. The
+ *             month comes from the search page, the rest from the sheet; 0 is
+ *             not read, 1 000 and more are Shopee's own rounding (« 3k+ »)
  *   beans     yes (whole beans read on the sheet), seen (seen on other
  *             sheets of the same shop), likely, ask (nothing written, ask
  *             the seller), no (sold as « rang xay »), choose (grind picked
@@ -250,6 +251,11 @@ function buyProcessTags(c) {
    both the stock and the whole beans. */
 const buyProven = c => Number(c.stock === "in" && (c.beans === "yes" || c.beans === "choose"));
 const BUY_VERDICT_RANK = { pick: 0, ok: 1, risky: 2, avoid: 3 };
+// What Shopee's buyers say of a coffee, -1 when nobody looked. `proven`: enough of them for the mark to mean something.
+function buyCrowd(c) {
+  const [mark, reviews, sold, month] = c.crowd || [-1, -1, -1, -1];
+  return { mark, reviews, sold, month: month || 0, proven: Number(month >= 20 || reviews >= 50) - Number(!c.crowd) };
+}
 function buyOrder(a, b) {
   return (Number(!!a.out) - Number(!!b.out)) || (BUY_VERDICT_RANK[a.verdict] - BUY_VERDICT_RANK[b.verdict]) ||
     (Number(b.state === "ordered") - Number(a.state === "ordered")) ||

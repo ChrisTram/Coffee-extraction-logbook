@@ -20,7 +20,7 @@
   const { badgesHtml, recipeLinks, dong, readDay } = UI.buyParts;
   const attr = TOOLS.escapeHtml;
   const STEP = 24;
-  const SORTS = [["house", "mk_sort_house"], ["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["new", "mk_sort_new"]];
+  const SORTS = [["house", "mk_sort_house"], ["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["mark", "mk_sort_mark"], ["new", "mk_sort_new"]];
 
   // `house`: "" is all of them.
   const state = { q: "", chosen: {}, sort: "house", house: "", shown: STEP, list: [] };
@@ -48,8 +48,10 @@
     const by = { house: buyOrder, best: buyOrder,
       cheap: (a, b) => (Number(!buyPer100(a)) - Number(!buyPer100(b))) || buyPer100(a) - buyPer100(b),
       dear: (a, b) => buyPer100(b) - buyPer100(a),
-      // Without a Shopee sheet read for it, a coffee has no sales to rank: last.
-      crowd: (a, b) => (b.crowd ? b.crowd[2] : -1) - (a.crowd ? a.crowd[2] : -1) || buyOrder(a, b),
+      // Not read on Shopee, a coffee has nothing to rank: last (js/buy-list.js, buyCrowd).
+      crowd: (a, b) => buyCrowd(b).month - buyCrowd(a).month || buyCrowd(b).sold - buyCrowd(a).sold || buyOrder(a, b),
+      // Five stars from three buyers say little: the marks with some sales behind them come first.
+      mark: (a, b) => (buyCrowd(b).proven - buyCrowd(a).proven) || buyCrowd(b).mark - buyCrowd(a).mark || buyCrowd(b).month - buyCrowd(a).month || buyOrder(a, b),
       new: (a, b) => buyReadOn(b).localeCompare(buyReadOn(a)) || buyOrder(a, b) }[state.sort];
     return list.slice().sort(by);
   }
@@ -93,11 +95,12 @@
       ...f.process.filter(p => p !== "none").map(p => tag("process", p)), ...f.origin.filter(o => o !== "none").slice(0, 3).map(o => tag("origin", o)),
       f.roast[0] !== "none" ? tag("roast", f.roast[0]) : ""].join("");
   }
-  // What the buyers say: [mark, reviews, sold], read on its Shopee sheet.
+  // What the buyers say on Shopee, what was not read left out.
   function crowdHtml(c) {
     if (!c.crowd) return "";
-    const n = x => x.toLocaleString(I18N.locale()), [mark, reviews, sold] = c.crowd;
-    return '<p class="mk-crowd"><b>★ ' + attr(fmtDecimal(mark, 1)) + "</b> " + attr(I18N.t("mk_crowd", { n: n(reviews), s: n(sold) + (sold >= 1000 ? "+" : "") })) + "</p>";
+    const n = x => x.toLocaleString(I18N.locale()) + (x >= 1000 ? "+" : ""), k = buyCrowd(c);
+    const facts = [["mk_crowd_month", k.month], ["mk_crowd_reviews", k.reviews], ["mk_crowd_sold", k.month ? 0 : k.sold]].filter(x => x[1] > 0).map(x => I18N.t(x[0], { n: n(x[1]) }));
+    return '<p class="mk-crowd"><b>★ ' + attr(fmtDecimal(k.mark, 1)) + "</b> " + attr([I18N.t("mk_crowd"), ...facts].join(" · ")) + "</p>";
   }
   function cardHtml(c, withHouse) {
     const per100 = buyPer100(c);
