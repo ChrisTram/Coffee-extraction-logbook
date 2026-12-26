@@ -7,7 +7,8 @@ export const SITE=join(dirname(fileURLToPath(import.meta.url)),"../..");
 export const FILES={
  "buy-robusta":["fine and honey robusta, excelsa and liberica",["fine-robusta","robusta-honey","excelsa"]],
  "buy-robusta-classic":["classic robusta",["robusta-classic"]],
- "buy-africa":["Ethiopia, Kenya and neighbours, Gesha, the bright ones",["ordered","ethiopia","africa","gesha","acidity"]],
+ "buy-africa":["Ethiopia, Kenya and neighbours",["ordered","ethiopia","africa"]],
+ "buy-bright":["Gesha and the bright ones",["gesha","acidity"]],
  "buy-world":["Latin America, Asia, naturals",["washed-latam","wet-hulled","natural"]],
  "buy-process":["honey, anaerobic, yeast, barrels, rare varieties",["honey","anaerobic","yeast","supernatural","tha1"]],
  "buy-house":["Vietnamese arabicas, decaf, coffees to buy again",["washed-vn","arabica-vn","decaf","rebuy"]],

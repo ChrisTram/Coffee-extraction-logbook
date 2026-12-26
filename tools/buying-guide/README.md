@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 1 437 coffees (v10.06 to v10.10), and how to go on.
+How the guide went from 200 to 1 565 coffees (v10.06 to v10.11), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
@@ -33,8 +33,11 @@ edit left the files in the shape the script writes.
 ## Rules that cost time when forgotten
 
 - Never guess: a field that was not read stays empty. A sold out new coffee is not added; a known one is marked `out`.
-- A shop that refuses (403, captcha) is left alone. Shopee shows a captcha, then blocks reading altogether:
-  do not automate it, ask for a screenshot or a pasted sheet.
+- A shop that refuses (403, captcha) is left alone. Shopee is read only when Chris asks, in his own Chrome, after he
+  passed its captcha himself: one page every 10 seconds, whole shop lists first. It comes back after about 85 sheets:
+  stop there, never pass or work around it. Its prices may be shown "After Voucher": say so in `why`.
+- Most Shopee shops have a site of their own. Try the name as a domain (.vn, .com, .com.vn, coffee, caphe) and read that.
+  The Shopee shops found and not read yet are the `shopee.vn/shop/<id>` lines, `todo`, of `sites.json`.
 - Prices without VAT are said in `price`. Weights not written stay out of the price per 100 g.
 - Coffees are the same when house and name match, or the page address. Two lots or two processes of a farm are two coffees.
 - rosto.vn: the `#CF-...` anchor is the page, never strip it. fruzii.com writes price differences, not prices.

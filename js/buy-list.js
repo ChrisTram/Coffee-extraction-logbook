@@ -155,6 +155,17 @@ const BUY_SHOPS = {
   "Xưởng Cà Phê": { delivery: "Sous 48 h après torréfaction, port offert dès 300 000 ₫" },
   "Arocka Coffee": { delivery: "Transport en plus, délai non dit" },
   "Hoi An Roastery": { delivery: "Commande par message, délai non dit" },
+  "Dat Kafe": { delivery: "Envoi depuis Hanoï, délai non dit" },
+  "3C Roastery": { delivery: "Envoi depuis Hanoï, délai non dit" },
+  "Siêu Bình Thường": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "Lot 23 Coffee": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "Afterbeans": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "Anakin": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "Intenso Coffee Roasters": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "Phan Coffee": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
+  "MeGarden Coffee": { delivery: "Envoi depuis Lâm Đồng, délai non dit" },
+  "Simexco": { delivery: "Envoi depuis Đắk Lắk, délai non dit" },
+  "Enjoy Coffee": { delivery: "Envoi depuis Lâm Đồng, délai non dit" },
 };
 
 // The coffees: filled by js/buy-*.js, loaded after this file.

@@ -25,7 +25,7 @@
  *    logout stop working.
  */
 
-const VERSION = "10.10";
+const VERSION = "10.11";
 const CACHE_NAME = "carnet-extraction";
 
 const versioned = url => url + "?v=" + VERSION;
@@ -90,6 +90,7 @@ const PRECACHE_URLS = [
   "./js/buy-robusta.js",
   "./js/buy-robusta-classic.js",
   "./js/buy-africa.js",
+  "./js/buy-bright.js",
   "./js/buy-world.js",
   "./js/buy-process.js",
   "./js/buy-house.js",
