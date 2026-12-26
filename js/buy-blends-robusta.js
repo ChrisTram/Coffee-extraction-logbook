@@ -789,4 +789,9 @@ BUY_LIST.push(
     sizes: [[1000, 418000]], read: "2026-12-26", stock: "in",
     links: [["Site", "https://tiki.vn/ca-phe-pha-may-procaffe-miscela-hang-chinh-hang-p103640501.html"]], beans: "yes",
     recipes: ["brikka-classique"], verdict: "ok", why: "Une base robusta, avec un peu d'arabica pour l'arrondir. 42 000 ₫ les 100 g. Vendu par 1 kg au minimum." },
+  { id: "folliet-javador", kind: "blends-robusta", name: "Javador", roaster: "Folliet", species: "blend",
+    process: "80 % robusta, 20 % arabica", roast: null,
+    sizes: [[1000, 641250]], read: "2026-12-26", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/363344952/6372753273"]], beans: "yes",
+    recipes: ["brikka-classique"], verdict: "ok", why: "80 % robusta, 20 % arabica, d'une maison française qui torréfie à Cần Thơ. Vendu par 1 kg au minimum." },
 );

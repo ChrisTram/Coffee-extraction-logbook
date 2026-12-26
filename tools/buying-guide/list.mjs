@@ -5,11 +5,12 @@ import {fileURLToPath} from "node:url";
 export const SITE=join(dirname(fileURLToPath(import.meta.url)),"../..");
 // file -> [title, types]; a type too long for one file is split: [type, from, to]. 1200 lines at most per file (tested).
 export const FILES={
- "buy-robusta":["fine and honey robusta, excelsa and liberica",["fine-robusta","robusta-honey","excelsa"]],
+ "buy-robusta":["fine and honey robusta",["fine-robusta","robusta-honey"]],
  "buy-robusta-classic":["classic robusta",["robusta-classic"]],
  "buy-africa":["Ethiopia, Kenya and neighbours",["ordered","ethiopia","africa"]],
  "buy-bright":["Gesha, the bright ones, Vietnamese arabicas with no process said",["gesha","acidity","arabica-vn"]],
- "buy-world":["Latin America, Asia, naturals",["washed-latam","wet-hulled","natural"]],
+ "buy-world":["Latin America, Asia",["washed-latam","wet-hulled"]],
+ "buy-natural":["naturals, excelsa and liberica",["natural","excelsa"]],
  "buy-process":["honey, anaerobic, yeast, barrels, rare varieties",["honey","anaerobic","yeast","supernatural","tha1"]],
  "buy-house":["washed Vietnamese arabicas, decaf, coffees to buy again",["washed-vn","decaf","rebuy"]],
  "buy-blends-robusta":["blends with a robusta base",["blends-robusta"]],
