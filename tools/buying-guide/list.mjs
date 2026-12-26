@@ -6,7 +6,8 @@ export const SITE=join(dirname(fileURLToPath(import.meta.url)),"../..");
 // file -> [title, types]; a type too long for one file is split: [type, from, to]. 1200 lines at most per file (tested).
 export const FILES={
  "buy-robusta":["fine and honey robusta",["fine-robusta","robusta-honey"]],
- "buy-robusta-classic":["classic robusta",["robusta-classic"]],
+ "buy-robusta-classic":["classic robusta, first part",[["robusta-classic",0,150]]],
+ "buy-robusta-more":["classic robusta, second part",[["robusta-classic",150,1e9]]],
  "buy-africa":["Ethiopia, Kenya and neighbours",["ordered","ethiopia","africa"]],
  "buy-bright":["Gesha, the bright ones, Vietnamese arabicas with no process said",["gesha","acidity","arabica-vn"]],
  "buy-world":["Latin America, Asia",["washed-latam","wet-hulled"]],
