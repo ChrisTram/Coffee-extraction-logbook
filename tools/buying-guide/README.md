@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 1 565 coffees (v10.06 to v10.11), and how to go on.
+How the guide went from 200 to 1 725 coffees (v10.06 to v10.12), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
