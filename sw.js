@@ -25,7 +25,7 @@
  *    logout stop working.
  */
 
-const VERSION = "10.18";
+const VERSION = "10.19";
 const CACHE_NAME = "carnet-extraction";
 
 const versioned = url => url + "?v=" + VERSION;

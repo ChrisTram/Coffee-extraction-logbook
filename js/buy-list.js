@@ -30,6 +30,8 @@
  *   links     [label, url] pairs, the roaster's site first
  *   delivery  what the sheet says of the delay, when it is not the shop's
  *             (BUY_SHOPS)
+ *   crowd     [mark out of 5, reviews, sold], read on its Shopee sheet that
+ *             day; 1 000 and more are Shopee's own rounding (« 3k+ »)
  *   beans     yes (whole beans read on the sheet), seen (seen on other
  *             sheets of the same shop), likely, ask (nothing written, ask
  *             the seller), no (sold as « rang xay »), choose (grind picked

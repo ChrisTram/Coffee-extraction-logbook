@@ -16,11 +16,11 @@
 
 (() => {
 
-  const { $, titleAttr, setPressed, signatureTable } = UI;
+  const { $, titleAttr, fmtDecimal, setPressed, signatureTable } = UI;
   const { badgesHtml, recipeLinks, dong, readDay } = UI.buyParts;
   const attr = TOOLS.escapeHtml;
   const STEP = 24;
-  const SORTS = [["house", "mk_sort_house"], ["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["new", "mk_sort_new"]];
+  const SORTS = [["house", "mk_sort_house"], ["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["new", "mk_sort_new"]];
 
   // `house`: "" is all of them.
   const state = { q: "", chosen: {}, sort: "house", house: "", shown: STEP, list: [] };
@@ -48,6 +48,8 @@
     const by = { house: buyOrder, best: buyOrder,
       cheap: (a, b) => (Number(!buyPer100(a)) - Number(!buyPer100(b))) || buyPer100(a) - buyPer100(b),
       dear: (a, b) => buyPer100(b) - buyPer100(a),
+      // Without a Shopee sheet read for it, a coffee has no sales to rank: last.
+      crowd: (a, b) => (b.crowd ? b.crowd[2] : -1) - (a.crowd ? a.crowd[2] : -1) || buyOrder(a, b),
       new: (a, b) => buyReadOn(b).localeCompare(buyReadOn(a)) || buyOrder(a, b) }[state.sort];
     return list.slice().sort(by);
   }
@@ -91,6 +93,12 @@
       ...f.process.filter(p => p !== "none").map(p => tag("process", p)), ...f.origin.filter(o => o !== "none").slice(0, 3).map(o => tag("origin", o)),
       f.roast[0] !== "none" ? tag("roast", f.roast[0]) : ""].join("");
   }
+  // What the buyers say: [mark, reviews, sold], read on its Shopee sheet.
+  function crowdHtml(c) {
+    if (!c.crowd) return "";
+    const n = x => x.toLocaleString(I18N.locale()), [mark, reviews, sold] = c.crowd;
+    return '<p class="mk-crowd"><b>★ ' + attr(fmtDecimal(mark, 1)) + "</b> " + attr(I18N.t("mk_crowd", { n: n(reviews), s: n(sold) + (sold >= 1000 ? "+" : "") })) + "</p>";
+  }
   function cardHtml(c, withHouse) {
     const per100 = buyPer100(c);
     const facts = [c.origin, c.process].filter(Boolean).join(" · ");
@@ -101,7 +109,7 @@
       '<p class="mk-tags">' + badgesHtml(c) + cardTags(c) + "</p>" +
       (facts ? '<p class="mk-facts">' + attr(facts) + "</p>" : "") +
       (c.notes ? '<p class="mk-notes">' + attr(c.notes) + "</p>" : "") +
-      (c.why ? '<p class="mk-why">' + attr(c.why) + "</p>" : "") + recipeLinks(c) +
+      crowdHtml(c) + (c.why ? '<p class="mk-why">' + attr(c.why) + "</p>" : "") + recipeLinks(c) +
       '<div class="mk-foot"><p class="mk-price">' + attr(buyPriceText(c) || I18N.t("buy_price_unknown")) + "<small>" +
       attr([I18N.t("buy_beans_" + c.beans), I18N.t("buy_read", { d: readDay(buyReadOn(c)) })].join(" · ")) + "</small></p>" +
       '<p class="mk-links">' + c.links.map(([label, url]) => link(label, url, /shopee\.vn/.test(url) ? " is-shopee" : "")).join("") + "</p></div></li>";

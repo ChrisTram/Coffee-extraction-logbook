@@ -21,7 +21,7 @@ function line(c){
  const L1=[p("id",c.id),p("kind",c.kind),p("name",c.name),p("roaster",c.roaster),p("species",c.species||"")].join(", ");
  const L2=[...opt(["origin"]),p("process",c.process||""),"roast: "+(c.roast===undefined?null:c.roast),...opt(["notes"])].join(", ");
  const L3=[...opt(["sizes","price","read","stock"]),...(c.out?["out: true"]:[]),...opt(["delivery"]),...(c.fast?["fast: true"]:[])].join(", ");
- const L4=[p("links",c.links),p("beans",c.beans)].join(", ");
+ const L4=[p("links",c.links),p("beans",c.beans),...opt(["crowd"])].join(", ");
  const L5=[p("recipes",c.recipes||[]),p("verdict",c.verdict),...opt(["top","state","logbook"]),p("why",c.why||"")].join(", ");
  return `  { ${L1},\n    ${L2},\n    ${L3?L3+",\n    ":""}${L4},\n    ${L5} },`;
 }

@@ -896,6 +896,8 @@ Object.assign(I18N_FR, {
     keys_label_market: { fr: "Cafés à acheter" },
     mk_search: { fr: "Chercher un café, une maison, un goût" },
     mk_sort_house: { fr: "Par maison" },
+    mk_sort_crowd: { fr: "Les plus vendus" },
+    mk_crowd: { fr: "sur Shopee · {n} avis · {s} vendus" },
     mk_sort_new: { fr: "Lus récemment" },
     mk_filters: { fr: "Filtres" },
     mk_houses: { fr: "Les maisons" },

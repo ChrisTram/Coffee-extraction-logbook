@@ -1372,6 +1372,8 @@ const I18N_EN = {
     keys_label_market: "Coffees to buy",
     mk_search: "Search a coffee, a roaster, a taste",
     mk_sort_house: "By roaster",
+    mk_sort_crowd: "Best sellers",
+    mk_crowd: "on Shopee · {n} reviews · {s} sold",
     mk_sort_new: "Read lately",
     mk_filters: "Filters",
     mk_houses: "The roasters",
