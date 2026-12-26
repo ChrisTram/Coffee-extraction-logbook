@@ -354,6 +354,16 @@ BUY_LIST.push(
     sizes: [[200, 310000], [500, 700000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/291177469/50915828756"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Un honey indien : maïs doux, vanille et poire. Le domaine Ratnagiri est rare au Vietnam." },
+  { id: "lighthouse-costa-rica-brunca", kind: "honey", name: "Costa Rica Brunca", roaster: "Lighthouse Coffee Roasters", species: "",
+    origin: "Brunca, Costa Rica", process: "Honey", roast: 1, notes: "Fraise, chocolat, cerise",
+    sizes: [[200, 525000], [1000, 2700000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://lighthousedanang.com/san-pham/costa-brunca/"]], beans: "yes",
+    recipes: ["tetsu-devil", "one-and-done"], verdict: "ok", why: "Un honey, le style sucré que tu n'as pas encore goûté." },
+  { id: "mayaca-huong-bien-va-nang", kind: "honey", name: "Hương Biển và Nắng", roaster: "MaYaCa Coffee", species: "arabica",
+    origin: "Cầu Đất", process: "Honey", roast: 3, notes: "Herbes, fruité, acidité douce",
+    sizes: [[245, 139000], [455, 249000]], read: "2026-12-27",
+    links: [["Site", "https://mayacacoffee.com/san-pham/ca-phe-dac-san-huong-bien-va-nang"]], beans: "yes",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Un honey, le style sucré que tu n'as pas encore goûté." },
 
   // ---- Arabica anaerobic ----
   { id: "zanya-yellow-catuai", kind: "anaerobic", name: "Yellow Catuai", roaster: "Zanya", species: "arabica",
@@ -626,6 +636,16 @@ BUY_LIST.push(
     sizes: [[200, 310000], [500, 700000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/291177469/48616603746"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Fermenté sous azote : grenade, chocolat noir et vin rouge." },
+  { id: "tan-hue-chi-lang-anaerobic-black-honey", kind: "anaerobic", name: "Chi Lăng (Anaerobic Black Honey)", roaster: "tan.", species: "",
+    origin: "Bau Can, Chu Prong, Gia Lai, Vietnam", process: "Anaerobic black honey, TR4", roast: 2, notes: "Corsé, chocolat, caramel salé, fruits à coque, coco, doux, crémeux",
+    sizes: [[100, 120000], [250, 270000]], read: "2026-12-27",
+    links: [["Site", "https://tan-co.vn/products/#3"]], beans: "ask",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Chocolat et caramel salé en medium, comme tu aimes. Pas de panier sur leur site : écris-leur." },
+  { id: "tan-hue-som-hue", kind: "anaerobic", name: "Sớm Huế", roaster: "tan.", species: "",
+    origin: "Huila, Colombie, El Triunfo", process: "Natural, Pink Bourbon", roast: 0, notes: "Floral, acidité vive, pêche, cerise",
+    sizes: [[100, 390000], [250, 790000]], read: "2026-12-27",
+    links: [["Site", "https://tan-co.vn/products/#6"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "risky", why: "Acidité vive : pour ta piste acidité, vif en bouche. Pas de panier sur leur site : écris-leur. 100 g suffisent pour goûter." },
 
   // ---- Fermentation à la levure ou à l'alcool de riz ----
   { id: "soul-ngot-yeast", kind: "yeast", name: "Ngọt Brewing Fine Robusta Soul Yeast", roaster: "Soul Specialty Coffee", species: "robusta",
@@ -895,6 +915,11 @@ BUY_LIST.push(
     sizes: [[100, 165000], [200, 299000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/46832152/29187030154"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "risky", why: "Fermenté avec du tanin de vin rouge : raisin, fraise et crème. Une curiosité. 100 g suffisent pour goûter." },
+  { id: "lighthouse-honduras-masaguara", kind: "supernatural", name: "Honduras Masaguara", roaster: "Lighthouse Coffee Roasters", species: "",
+    origin: "Honduras", process: "Vieilli au whisky", roast: 1, notes: "Vanille, whisky, miel, chocolat",
+    sizes: [[200, 525000], [1000, 2560000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://lighthousedanang.com/san-pham/honduras-masaguara/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Arôme ajouté pendant la fermentation, le whisky : une curiosité qui peut sembler artificielle." },
 
   // ---- Variété THA1 ----
   { id: "laviet-the1", kind: "tha1", name: "THE 1", roaster: "Là Việt", species: "arabica",

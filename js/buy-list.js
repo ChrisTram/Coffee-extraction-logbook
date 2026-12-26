@@ -75,6 +75,9 @@ const BUY_KINDS = [
 /* What each shop writes about its delivery, in its own words, shortened.
    `fast`: two days or less promised, at least in the big cities. */
 const BUY_SHOPS = {
+  "Fin Coffee": { delivery: "2 à 4 jours, depuis Huế" },
+  "BMT Coffee": { delivery: "torréfié le mardi, expédié le jeudi, depuis Buôn Ma Thuột ; port offert dès 300 000 ₫ selon la zone" },
+  "Mộc Miên Coffee": { delivery: "depuis Đà Nẵng, port offert dès 500 000 ₫" },
   "Stupiducks": { delivery: "3 à 5 jours ouvrés au moins" },
   "Purio": { delivery: "Hô Chi Minh 1 à 2 jours ouvrés, ailleurs 2 à 4", fast: true },
   "KOKE Kaffe": { delivery: "3 à 5 jours ouvrés, depuis Hô Chi Minh" },

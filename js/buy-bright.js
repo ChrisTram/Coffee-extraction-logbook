@@ -319,6 +319,16 @@ BUY_LIST.push(
     sizes: [[200, 275000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1512683684/40533908774"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Un Gesha pensé pour l'espresso, en medium : baies et jasmin. Ton Gesha Jibabu a fait 7 à 8,5." },
+  { id: "lighthouse-exquisite-panama-lost-origin-castelara-ges", kind: "gesha", name: "Panama Lost Origin Castelara Gesha", roaster: "Lighthouse Coffee Roasters", species: "",
+    origin: "Boquete, Chiriquí, Panama", process: "", roast: 0, notes: "Fleur d'oranger, orange",
+    sizes: [[60, 600000], [200, 2000000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://lighthousedanang.com/san-pham/panama-lost-origin-castelara-gesha/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5, mais celui-ci coûte cher. 60 g et 200 g (le 200 g est sur commande). 60 g suffisent pour goûter." },
+  { id: "phe-la-geisha", kind: "gesha", name: "Phê Geisha", roaster: "Phê La", species: "",
+    origin: "Colombie", process: "", roast: null, notes: "Pêche, floral, ananas, juteux, doux",
+    sizes: [[150, 418000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://phela.vn/product/phe-geisha-tui-150gr/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5. Geisha de Colombie. Chaîne de cafés. Le site ne vend pas en ligne : à demander en boutique." },
 
   // ---- Piste acidité : clairs, vifs et fins ----
   { id: "dzungcapu-yirgacheffe", kind: "acidity", name: "Ethiopia Yirgacheffe G1 Washed, New Crop", roaster: "DzungCapu", species: "arabica",

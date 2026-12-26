@@ -664,6 +664,16 @@ BUY_LIST.push(
     sizes: [[250, 329000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1938036310/49623496876"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "risky", why: "Noisette, pomme et biscuit. Torréfié en Italie : vérifier la date." },
+  { id: "30s-laos-typica", kind: "washed-latam", name: "Laos Typica", roaster: "30S Roastery", species: "",
+    origin: "Nong Luang, Laos", process: "Lavé", roast: 0, notes: "Fleur d'oranger, thé noir",
+    price: "275 000 ₫, poids non écrit", read: "2026-12-27", stock: "in",
+    links: [["Site", "https://30sroastery.com/vi/coffee/laos-typica"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Torréfaction claire : pour ta piste acidité. Commande par Facebook. Poids à demander." },
+  { id: "phe-la-colombia", kind: "washed-latam", name: "Phê Colombia", roaster: "Phê La", species: "",
+    origin: "Colombie", process: "", roast: null, notes: "Pêche, réglisse, juteux, finale sucrée",
+    sizes: [[150, 295000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://phela.vn/product/phe-colombia-tui-150gr/"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Chaîne de cafés. Le site ne vend pas en ligne : à demander en boutique." },
 
   // ---- Wet hulled de Sumatra, moussonné d'Inde ----
   { id: "blagu-sumatra", kind: "wet-hulled", name: "Indonesia Sumatra", roaster: "Blagu", species: "arabica",

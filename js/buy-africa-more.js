@@ -294,4 +294,9 @@ BUY_LIST.push(
     price: "250 000 ₫, poids non écrit", read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/125894252/57073580881"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "ok", why: "Poids à demander." },
+  { id: "phe-la-kenya", kind: "africa", name: "Phê Kenya", roaster: "Phê La", species: "",
+    origin: "Kenya", process: "", roast: null, notes: "Mûre, baies, thé vert",
+    sizes: [[150, 270000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://phela.vn/product/phe-kenya-tui-150gr/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Chaîne de cafés. Le site ne vend pas en ligne : à demander en boutique." },
 );

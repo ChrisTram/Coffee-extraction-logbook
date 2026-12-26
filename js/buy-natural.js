@@ -604,6 +604,11 @@ BUY_LIST.push(
     sizes: [[250, 275000]], read: "2026-12-26", stock: "in",
     links: [["Site", "https://www.themarriedbeans.com/collections/all"], ["Shopee", "https://shopee.vn/product/355458703/9059815890"]], beans: "yes",
     recipes: ["tetsu-devil"], verdict: "ok", why: "Fruits tropicaux et vin de prune, en medium. Le catalogue du site est vide : commande sur Shopee, même prix." },
+  { id: "30s-starmaya-tram-hanh", kind: "natural", name: "Starmaya Trạm Hành", roaster: "30S Roastery", species: "",
+    origin: "Trạm Hành, Lâm Đồng", process: "Natural", roast: 0, notes: "Orange, amande, fleurs blanches, sucre brun, thé",
+    price: "325 000 ₫, poids non écrit", read: "2026-12-27", stock: "in",
+    links: [["Site", "https://30sroastery.com/vi/coffee/starmaya-tram-hanh"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Sucre brun malgré une torréfaction claire. Commande par Facebook. Poids à demander." },
 
   // ---- Excelsa et liberica ----
   { id: "96b-excelsa-anoxic", kind: "excelsa", name: "Excelsa Project '26 Anoxic Natural", roaster: "96B", species: "excelsa",
@@ -846,4 +851,9 @@ BUY_LIST.push(
     sizes: [[18, 59400]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1938799942/43537681286"]], beans: "yes",
     recipes: ["brikka-classique", "tetsu-devil"], verdict: "ok", why: "De l'excelsa, jamais goûté, fermenté sans oxygène. Une dose de 18 g pour une seule tasse, le moyen de goûter un café rare sans acheter un sachet." },
+  { id: "tan-hue-hoa-phuong", kind: "excelsa", name: "Hoa Phượng", roaster: "tan.", species: "liberica",
+    origin: "Huong Phung, Quang Tri, Vietnam", process: "Anaerobic natural", roast: 0, notes: "Fruits tropicaux, jacquier, mélasse, corsé",
+    sizes: [[100, 160000], [250, 350000]], read: "2026-12-27",
+    links: [["Site", "https://tan-co.vn/products/#5"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "risky", why: "Goût de jacquier, à part : ton liberica a fait 6,8. Pas de panier sur leur site : écris-leur. 100 g suffisent pour goûter." },
 );
