@@ -766,6 +766,7 @@ const I18N_FR = {
     keys_go_history: { fr: "journal par date" },
     keys_go_journal: { fr: "journal par sachet" },
     keys_go_tuning: { fr: "réglages gagnants" },
+    keys_go_market: { fr: "cafés à acheter" },
     keys_go_guide: { fr: "guide" },
     keys_go_settings: { fr: "paramètres" },
     empty_history_title: { fr: "Pas encore de tasse" },

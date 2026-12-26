@@ -7,21 +7,22 @@
 <!-- Site version, single source of truth: the footer reads it, and files
      loaded on demand put it in their URL. Set it with
      node tools/bump_version.mjs X, never by hand. -->
-<meta name="app-version" content="10.16">
-<link rel="stylesheet" href="css/base.css?v=10.16">
-<link rel="stylesheet" href="css/screens.css?v=10.16">
-<link rel="stylesheet" href="css/dialogs.css?v=10.16">
-<link rel="stylesheet" href="css/finishing.css?v=10.16">
-<link rel="stylesheet" href="css/stock.css?v=10.16">
-<link rel="stylesheet" href="css/extras.css?v=10.16">
-<link rel="stylesheet" href="css/journal.css?v=10.16">
-<link rel="stylesheet" href="css/home.css?v=10.16">
-<link rel="stylesheet" href="css/gestures.css?v=10.16">
-<link rel="stylesheet" href="css/moments.css?v=10.16">
-<link rel="stylesheet" href="css/panel.css?v=10.16">
-<link rel="stylesheet" href="css/aside.css?v=10.16">
-<link rel="stylesheet" href="css/feel.css?v=10.16">
-<link rel="stylesheet" href="css/morph.css?v=10.16">
+<meta name="app-version" content="10.17">
+<link rel="stylesheet" href="css/base.css?v=10.17">
+<link rel="stylesheet" href="css/screens.css?v=10.17">
+<link rel="stylesheet" href="css/dialogs.css?v=10.17">
+<link rel="stylesheet" href="css/finishing.css?v=10.17">
+<link rel="stylesheet" href="css/stock.css?v=10.17">
+<link rel="stylesheet" href="css/extras.css?v=10.17">
+<link rel="stylesheet" href="css/journal.css?v=10.17">
+<link rel="stylesheet" href="css/home.css?v=10.17">
+<link rel="stylesheet" href="css/gestures.css?v=10.17">
+<link rel="stylesheet" href="css/moments.css?v=10.17">
+<link rel="stylesheet" href="css/panel.css?v=10.17">
+<link rel="stylesheet" href="css/aside.css?v=10.17">
+<link rel="stylesheet" href="css/market.css?v=10.17">
+<link rel="stylesheet" href="css/feel.css?v=10.17">
+<link rel="stylesheet" href="css/morph.css?v=10.17">
 <!-- crossorigin use-credentials: without it the browser fetches the manifest
      WITHOUT cookies, the front door redirects it to /login, and it tries to
      parse HTML as JSON. Result: "Manifest: Syntax error" and a PWA that
@@ -65,7 +66,7 @@
      charts link. -->
 <link rel="preload" href="css/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="css/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="prefetch" href="js/vendor/chart.umd.js?v=10.16" as="script">
+<link rel="prefetch" href="js/vendor/chart.umd.js?v=10.17" as="script">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -111,6 +112,8 @@
       <button class="nav-btn rail-entry" data-screen="analytics"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><rect x="5" y="11" width="3.4" height="6" rx="1"/><rect x="10.3" y="5.5" width="3.4" height="11.5" rx="1"/><rect x="15.6" y="8.5" width="3.4" height="8.5" rx="1"/></svg><span>Analyses</span></button>
       <!-- O2 (v9.18): Mes cafés, a page now (the shelf of jars), no longer a window. -->
       <button class="nav-btn rail-entry" data-screen="coffees"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="3.5" rx="1"/><path d="M7 6h10a2 2 0 0 1 2 2v11a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19V8a2 2 0 0 1 2-2z"/><path d="M5 13.5c2.3-1.4 4.7-1.4 7 0s4.7 1.4 7 0"/></svg><span>Mes cafés</span></button>
+      <!-- v10.17: every coffee of the purchase research, by house (js/ui-market.js). -->
+      <button class="nav-btn rail-entry" data-screen="market"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5V20h15V9.5"/><path d="M3 9.5 5 4h14l2 5.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M9.5 20v-5h5v5"/></svg><span>Cafés à acheter</span></button>
       <button class="nav-btn rail-entry" data-screen="tuning"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M18 5h2.5a2.5 2.5 0 0 1-2.5 4"/><path d="M6 5H3.5A2.5 2.5 0 0 0 6 9"/></svg><span>Réglages gagnants</span></button>
       <button class="nav-btn rail-entry" data-screen="guide"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19"/><path d="M8 7.5h7"/></svg><span>Guide</span></button>
       <button class="nav-btn rail-entry" data-screen="settings"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><path d="M4 17h6"/><path d="M14 17h6"/><circle cx="16" cy="7" r="2"/><circle cx="12" cy="17" r="2"/></svg><span>Paramètres</span></button>
@@ -722,6 +725,8 @@
     <div id="warnings" class="warnings" aria-live="polite"></div>
     <!-- Derived from the bag's opening date, never entered here. -->
     <p class="age-pack" id="age-pack" hidden></p>
+    <!-- v10.17: the latest cups of this coffee with this recipe (js/ui-recent-cups.js). -->
+    <div class="recent-cups" id="recent-cups" hidden></div>
     </section>
 
     <section class="entry-block">
@@ -1177,6 +1182,17 @@
 </section>
 
 <!-- ================= SCREEN: MY SETTINGS ================= -->
+<section id="screen-market" class="screen">
+  <!-- v10.17: drawn by js/ui-market.js, from the entries of js/buy-*.js and their tags (js/buy-facets.js). -->
+  <div class="head-page">
+    <div class="head-titles">
+      <p class="highlight">Par maison, avec les liens</p>
+      <h2 class="title-page">Cafés à acheter</h2>
+    </div>
+  </div>
+  <div id="market-content"></div>
+</section>
+
 <section id="screen-tuning" class="screen">
   <div class="head-page">
     <div class="head-titles">
@@ -1588,6 +1604,7 @@
   <h2 id="gd-buy" class="ref-title">Quoi acheter</h2>
   <!-- v9.99: the buying list of the purchase research, by type, drawn from js/buy-*.js by js/ui-buy.js.
        Each recipe card lists the coffees that suit it and leads here. -->
+  <p><button type="button" class="btn btn-small" data-open-market>Parcourir par maison</button></p>
   <div id="buy-list" class="buy-list"></div>
 
   <div class="card ref-block">
@@ -2260,107 +2277,110 @@ Cảm ơn shop.</pre>
 <!-- ALL defer, and definitely not async: defer preserves order, async does not,
      and data.js would blow up looking for SYNC or GRIND. The download now
      runs in parallel with HTML parsing instead of blocking it. -->
-<script defer src="js/legacy-names.js?v=10.16"></script>
-<script defer src="js/tools.js?v=10.16"></script>
-<script defer src="js/i18n.fr.js?v=10.16"></script>
-<script defer src="js/i18n.fr2.js?v=10.16"></script>
-<script defer src="js/i18n.js?v=10.16"></script>
-<script defer src="js/grind.js?v=10.16"></script>
-<script defer src="js/recipes.js?v=10.16"></script>
-<script defer src="js/buy-list.js?v=10.16"></script>
-<script defer src="js/buy-robusta.js?v=10.16"></script>
-<script defer src="js/buy-robusta-classic.js?v=10.16"></script>
-<script defer src="js/buy-robusta-more.js?v=10.16"></script>
-<script defer src="js/buy-africa.js?v=10.16"></script>
-<script defer src="js/buy-africa-more.js?v=10.16"></script>
-<script defer src="js/buy-bright.js?v=10.16"></script>
-<script defer src="js/buy-arabica-vn.js?v=10.16"></script>
-<script defer src="js/buy-world.js?v=10.16"></script>
-<script defer src="js/buy-natural.js?v=10.16"></script>
-<script defer src="js/buy-process.js?v=10.16"></script>
-<script defer src="js/buy-house.js?v=10.16"></script>
-<script defer src="js/buy-blends-robusta.js?v=10.16"></script>
-<script defer src="js/buy-blends.js?v=10.16"></script>
-<script defer src="js/buy-blends-more.js?v=10.16"></script>
+<script defer src="js/legacy-names.js?v=10.17"></script>
+<script defer src="js/tools.js?v=10.17"></script>
+<script defer src="js/i18n.fr.js?v=10.17"></script>
+<script defer src="js/i18n.fr2.js?v=10.17"></script>
+<script defer src="js/i18n.js?v=10.17"></script>
+<script defer src="js/grind.js?v=10.17"></script>
+<script defer src="js/recipes.js?v=10.17"></script>
+<script defer src="js/buy-list.js?v=10.17"></script>
+<script defer src="js/buy-robusta.js?v=10.17"></script>
+<script defer src="js/buy-robusta-classic.js?v=10.17"></script>
+<script defer src="js/buy-robusta-more.js?v=10.17"></script>
+<script defer src="js/buy-africa.js?v=10.17"></script>
+<script defer src="js/buy-africa-more.js?v=10.17"></script>
+<script defer src="js/buy-bright.js?v=10.17"></script>
+<script defer src="js/buy-arabica-vn.js?v=10.17"></script>
+<script defer src="js/buy-world.js?v=10.17"></script>
+<script defer src="js/buy-natural.js?v=10.17"></script>
+<script defer src="js/buy-process.js?v=10.17"></script>
+<script defer src="js/buy-house.js?v=10.17"></script>
+<script defer src="js/buy-blends-robusta.js?v=10.17"></script>
+<script defer src="js/buy-blends.js?v=10.17"></script>
+<script defer src="js/buy-blends-more.js?v=10.17"></script>
+<script defer src="js/buy-facets.js?v=10.17"></script>
 <!-- sync.js BEFORE data.js: data.js uses it at load time. -->
-<script defer src="js/sync.js?v=10.16"></script>
-<script defer src="js/data-csv.js?v=10.16"></script>
-<script defer src="js/data-schema.js?v=10.16"></script>
-<script defer src="js/data-store.js?v=10.16"></script>
-<script defer src="js/data-calcs.js?v=10.16"></script>
-<script defer src="js/data-migrations.js?v=10.16"></script>
-<script defer src="js/data.js?v=10.16"></script>
-<script defer src="js/tuning.js?v=10.16"></script>
+<script defer src="js/sync.js?v=10.17"></script>
+<script defer src="js/data-csv.js?v=10.17"></script>
+<script defer src="js/data-schema.js?v=10.17"></script>
+<script defer src="js/data-store.js?v=10.17"></script>
+<script defer src="js/data-calcs.js?v=10.17"></script>
+<script defer src="js/data-migrations.js?v=10.17"></script>
+<script defer src="js/data.js?v=10.17"></script>
+<script defer src="js/tuning.js?v=10.17"></script>
 <!-- v9.18: the bags without the DOM (shelf rows, the next cup), read by the screens below. -->
-<script defer src="js/bags.js?v=10.16"></script>
-<script defer src="js/search.js?v=10.16"></script>
-<script defer src="js/compare.js?v=10.16"></script>
-<script defer src="js/milestones.js?v=10.16"></script>
-<script defer src="js/charts.js?v=10.16"></script>
-<script defer src="js/ui-core.js?v=10.16"></script>
-<script defer src="js/ui-accent.js?v=10.16"></script>
-<script defer src="js/ui-feel.js?v=10.16"></script>
-<script defer src="js/ui-morph.js?v=10.16"></script>
-<script defer src="js/ui-sync-bean.js?v=10.16"></script>
-<script defer src="js/ui-nav.js?v=10.16"></script>
-<script defer src="js/ui-scrub.js?v=10.16"></script>
-<script defer src="js/ui-pull.js?v=10.16"></script>
-<script defer src="js/ui-findings.js?v=10.16"></script>
-<script defer src="js/ui-last-cup.js?v=10.16"></script>
-<script defer src="js/ui-dashboard.js?v=10.16"></script>
-<script defer src="js/ui-home.js?v=10.16"></script>
-<script defer src="js/ui-home-open.js?v=10.16"></script>
-<script defer src="js/ui-home-charts.js?v=10.16"></script>
-<script defer src="js/ui-cup.js?v=10.16"></script>
-<script defer src="js/ui-dial.js?v=10.16"></script>
-<script defer src="js/ui-rating-dial.js?v=10.16"></script>
-<script defer src="js/ui-dictate.js?v=10.16"></script>
-<script defer src="js/ui-time-field.js?v=10.16"></script>
-<script defer src="js/ui-entry.js?v=10.16"></script>
-<script defer src="js/ui-blend.js?v=10.16"></script>
-<script defer src="js/ui-entry-aside.js?v=10.16"></script>
-<script defer src="js/ui-recipe-source.js?v=10.16"></script>
-<script defer src="js/ui-pills.js?v=10.16"></script>
-<script defer src="js/ui-chrono.js?v=10.16"></script>
-<script defer src="js/ui-draft.js?v=10.16"></script>
-<script defer src="js/ui-entry-cups.js?v=10.16"></script>
-<script defer src="js/ui-quick.js?v=10.16"></script>
-<script defer src="js/ui-history.js?v=10.16"></script>
-<script defer src="js/ui-journal.js?v=10.16"></script>
-<script defer src="js/ui-table.js?v=10.16"></script>
-<script defer src="js/ui-compare.js?v=10.16"></script>
-<script defer src="js/ui-recipe-compare.js?v=10.16"></script>
-<script defer src="js/ui-guide.js?v=10.16"></script>
-<script defer src="js/ui-buy.js?v=10.16"></script>
-<script defer src="js/ui-catalog.js?v=10.16"></script>
-<script defer src="js/ui-coffee-sheet.js?v=10.16"></script>
-<script defer src="js/ui-brew.js?v=10.16"></script>
-<script defer src="js/ui-drawings.js?v=10.16"></script>
-<script defer src="js/ui-bento.js?v=10.16"></script>
-<script defer src="js/ui-analytics.js?v=10.16"></script>
-<script defer src="js/ui-arrange.js?v=10.16"></script>
-<script defer src="js/ui-story.js?v=10.16"></script>
+<script defer src="js/bags.js?v=10.17"></script>
+<script defer src="js/search.js?v=10.17"></script>
+<script defer src="js/compare.js?v=10.17"></script>
+<script defer src="js/milestones.js?v=10.17"></script>
+<script defer src="js/charts.js?v=10.17"></script>
+<script defer src="js/ui-core.js?v=10.17"></script>
+<script defer src="js/ui-accent.js?v=10.17"></script>
+<script defer src="js/ui-feel.js?v=10.17"></script>
+<script defer src="js/ui-morph.js?v=10.17"></script>
+<script defer src="js/ui-sync-bean.js?v=10.17"></script>
+<script defer src="js/ui-nav.js?v=10.17"></script>
+<script defer src="js/ui-scrub.js?v=10.17"></script>
+<script defer src="js/ui-pull.js?v=10.17"></script>
+<script defer src="js/ui-findings.js?v=10.17"></script>
+<script defer src="js/ui-last-cup.js?v=10.17"></script>
+<script defer src="js/ui-dashboard.js?v=10.17"></script>
+<script defer src="js/ui-home.js?v=10.17"></script>
+<script defer src="js/ui-home-open.js?v=10.17"></script>
+<script defer src="js/ui-home-charts.js?v=10.17"></script>
+<script defer src="js/ui-cup.js?v=10.17"></script>
+<script defer src="js/ui-dial.js?v=10.17"></script>
+<script defer src="js/ui-rating-dial.js?v=10.17"></script>
+<script defer src="js/ui-dictate.js?v=10.17"></script>
+<script defer src="js/ui-time-field.js?v=10.17"></script>
+<script defer src="js/ui-entry.js?v=10.17"></script>
+<script defer src="js/ui-blend.js?v=10.17"></script>
+<script defer src="js/ui-entry-aside.js?v=10.17"></script>
+<script defer src="js/ui-recipe-source.js?v=10.17"></script>
+<script defer src="js/ui-recent-cups.js?v=10.17"></script>
+<script defer src="js/ui-pills.js?v=10.17"></script>
+<script defer src="js/ui-chrono.js?v=10.17"></script>
+<script defer src="js/ui-draft.js?v=10.17"></script>
+<script defer src="js/ui-entry-cups.js?v=10.17"></script>
+<script defer src="js/ui-quick.js?v=10.17"></script>
+<script defer src="js/ui-history.js?v=10.17"></script>
+<script defer src="js/ui-journal.js?v=10.17"></script>
+<script defer src="js/ui-table.js?v=10.17"></script>
+<script defer src="js/ui-compare.js?v=10.17"></script>
+<script defer src="js/ui-recipe-compare.js?v=10.17"></script>
+<script defer src="js/ui-guide.js?v=10.17"></script>
+<script defer src="js/ui-buy.js?v=10.17"></script>
+<script defer src="js/ui-market.js?v=10.17"></script>
+<script defer src="js/ui-catalog.js?v=10.17"></script>
+<script defer src="js/ui-coffee-sheet.js?v=10.17"></script>
+<script defer src="js/ui-brew.js?v=10.17"></script>
+<script defer src="js/ui-drawings.js?v=10.17"></script>
+<script defer src="js/ui-bento.js?v=10.17"></script>
+<script defer src="js/ui-analytics.js?v=10.17"></script>
+<script defer src="js/ui-arrange.js?v=10.17"></script>
+<script defer src="js/ui-story.js?v=10.17"></script>
 <!-- v9.13: the jar to the gram, the moments that move, the empty places. -->
-<script defer src="js/ui-jar.js?v=10.16"></script>
-<script defer src="js/ui-moments.js?v=10.16"></script>
-<script defer src="js/ui-celebrate.js?v=10.16"></script>
-<script defer src="js/ui-roll.js?v=10.16"></script>
-<script defer src="js/ui-brewer.js?v=10.16"></script>
-<script defer src="js/ui-arrivals.js?v=10.16"></script>
-<script defer src="js/ui-scenes.js?v=10.16"></script>
-<script defer src="js/ui-empty.js?v=10.16"></script>
+<script defer src="js/ui-jar.js?v=10.17"></script>
+<script defer src="js/ui-moments.js?v=10.17"></script>
+<script defer src="js/ui-celebrate.js?v=10.17"></script>
+<script defer src="js/ui-roll.js?v=10.17"></script>
+<script defer src="js/ui-brewer.js?v=10.17"></script>
+<script defer src="js/ui-arrivals.js?v=10.17"></script>
+<script defer src="js/ui-scenes.js?v=10.17"></script>
+<script defer src="js/ui-empty.js?v=10.17"></script>
 <!-- v9.18: Mes cafés as a page with its shelf and the entry jars (O2), the end of a bag (Q9). -->
-<script defer src="js/ui-coffees.js?v=10.16"></script>
-<script defer src="js/ui-shelf.js?v=10.16"></script>
-<script defer src="js/ui-bag-end.js?v=10.16"></script>
-<script defer src="js/ui-panel.js?v=10.16"></script>
-<script defer src="js/ui-panel-edit.js?v=10.16"></script>
-<script defer src="js/ui-rate-sheet.js?v=10.16"></script>
-<script defer src="js/ui-palette.js?v=10.16"></script>
-<script defer src="js/ui-shortcuts.js?v=10.16"></script>
-<script defer src="js/ui-tuning.js?v=10.16"></script>
-<script defer src="js/ui-share.js?v=10.16"></script>
-<script defer src="js/ui-welcome.js?v=10.16"></script>
-<script defer src="js/app.js?v=10.16"></script>
+<script defer src="js/ui-coffees.js?v=10.17"></script>
+<script defer src="js/ui-shelf.js?v=10.17"></script>
+<script defer src="js/ui-bag-end.js?v=10.17"></script>
+<script defer src="js/ui-panel.js?v=10.17"></script>
+<script defer src="js/ui-panel-edit.js?v=10.17"></script>
+<script defer src="js/ui-rate-sheet.js?v=10.17"></script>
+<script defer src="js/ui-palette.js?v=10.17"></script>
+<script defer src="js/ui-shortcuts.js?v=10.17"></script>
+<script defer src="js/ui-tuning.js?v=10.17"></script>
+<script defer src="js/ui-share.js?v=10.17"></script>
+<script defer src="js/ui-welcome.js?v=10.17"></script>
+<script defer src="js/app.js?v=10.17"></script>
 </body>
 </html>

@@ -28,7 +28,7 @@
 
   // The tab standing for each screen. The sheet's screens are under "Plus".
   const BAR_TABS = { dashboard: "dashboard", history: "history", entry: "entry", analytics: "analytics",
-    guide: "plus", coffees: "plus", tuning: "plus", settings: "plus" };
+    guide: "plus", coffees: "plus", market: "plus", tuning: "plus", settings: "plus" };
   const tabOf = screen => {
     const key = BAR_TABS[screen];
     if (!key) return null;

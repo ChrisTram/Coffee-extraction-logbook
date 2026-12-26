@@ -25,7 +25,7 @@
  *    logout stop working.
  */
 
-const VERSION = "10.16";
+const VERSION = "10.17";
 const CACHE_NAME = "carnet-extraction";
 
 const versioned = url => url + "?v=" + VERSION;
@@ -60,6 +60,8 @@ const PRECACHE_URLS = [
   "./css/panel.css",
   "./css/aside.css",
   // v9.24: the feel (the accent of the coffee, the little springs).
+  // v10.17: the coffees to buy by house, the latest cups of the entry.
+  "./css/market.css",
   "./css/feel.css",
   // v9.26: everything transforms (R15).
   "./css/morph.css",
@@ -101,6 +103,7 @@ const PRECACHE_URLS = [
   "./js/buy-blends-robusta.js",
   "./js/buy-blends.js",
   "./js/buy-blends-more.js",
+  "./js/buy-facets.js",
   // Loaded on demand since v7.56, precached so the demo works
   // offline like the rest of the site.
   "./js/demo-data.js",
@@ -139,6 +142,7 @@ const PRECACHE_URLS = [
   "./js/ui-entry.js",
   "./js/ui-blend.js",
   "./js/ui-entry-aside.js",
+  "./js/ui-recent-cups.js",
   "./js/ui-recipe-source.js",
   "./js/ui-pills.js",
   "./js/ui-chrono.js",
@@ -152,6 +156,7 @@ const PRECACHE_URLS = [
   "./js/ui-recipe-compare.js",
   "./js/ui-guide.js",
   "./js/ui-buy.js",
+  "./js/ui-market.js",
   "./js/ui-catalog.js",
   "./js/ui-coffee-sheet.js",
   "./js/ui-brew.js",

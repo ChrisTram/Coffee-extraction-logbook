@@ -110,6 +110,7 @@
   // Entry side panel: the selected recipe and coffee, in plain sight.
   function updateEntryAside() {
     updateRecipeBand();
+    UI.updateRecentCups();
     const coffeeZone = $("#aside-coffee");
     updateRecipeAside();
     if (!coffeeZone) return;

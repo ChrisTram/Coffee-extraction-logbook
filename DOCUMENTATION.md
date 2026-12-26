@@ -270,6 +270,8 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/buy-list.js` | la liste d'achat (v9.99) : la forme d'une fiche, les types, la livraison de chaque boutique ; `buyForRecipe` donne les cafés d'une recette, `buyOrder` l'ordre des listes |
 | `js/buy-robusta.js`, `buy-robusta-classic.js`, `buy-robusta-more.js`, `buy-africa.js`, `buy-africa-more.js`, `buy-bright.js`, `buy-arabica-vn.js`, `buy-world.js`, `buy-natural.js`, `buy-process.js`, `buy-house.js`, `buy-blends-robusta.js`, `buy-blends.js`, `buy-blends-more.js` | les cafés eux-mêmes (v10.06), par famille de types, chargés après `buy-list.js`. Réécrits par `tools/buying-guide/build.mjs`, retouchables à la main |
 | `js/ui-buy.js` | le guide d'achat (v10.06) : recherche, filtres, tri, listes par dix, et le bloc « Cafés à acheter » des recettes |
+| `js/buy-facets.js` | les étiquettes d'un café à acheter (v10.17) : type, caféine, procédé, origine, région, goût, torréfaction, prix, pratique ; `buyFacetsHold` filtre, `buyHouses` range par maison |
+| `js/ui-market.js` | l'écran « Cafés à acheter » (v10.17) : la recherche, un menu par groupe d'étiquettes, la liste des maisons et leurs cafés avec les liens du site et de Shopee ; `UI.showMarket({ house, tags, q })` l'ouvre déjà filtré |
 | `tools/buying-guide/` | la collecte de nouveaux cafés (v10.07) : consignes des agents, lecture des pages, fusion, contrôle, boutiques déjà essayées. Marche à suivre dans son `README.md` |
 | `js/sync.js` | synchronisation entre appareils, côté client : parle au réseau, rien d'autre |
 | `js/data-csv.js` | format CSV, pur |
@@ -302,6 +304,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-dictate.js` | dicter le commentaire, mot à mot (v8.43, R13 en v9.22) : `wireDictation`, et `mergeDictation`, `revealStep` purs. Chargé AVANT ui-entry.js, qui l'emprunte |
 | `js/ui-entry.js` | formulaire, chronomètre |
 | `js/ui-entry-cups.js` | les menus tasse et eau de la saisie, et le petit éditeur des tasses (sortis de ui-entry.js en v10.01) |
+| `js/ui-recent-cups.js` | dans la saisie, les dernières tasses du café choisi avec la recette choisie (v10.17) : cinq, dix, puis dix de plus ; « Refaire » reprend les réglages et garde ce qui est déjà tapé |
 | `js/ui-blend.js` | les autres cafés d'une tasse mélangée (v9.56, un troisième en v9.60) : les deux lignes du formulaire, ce qu'elles proposent, ce que l'enregistrement lit |
 | `js/ui-entry-aside.js` | panneau latéral de la saisie, tasses jumelles |
 | `js/ui-recipe-source.js` | la fiche recette face à sa source (v9.29) : tableau tasse, recette, source, « Essayer la source », « Garder pour cette recette », ligne « Source » du Guide et du panneau, et `UI.patchHtml` (les chiffres `data-live` roulent au lieu de redessiner) |
@@ -350,6 +353,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `css/gestures.css` | tirer pour synchroniser et la dictée (v9.22), chargée après `home.css` |
 | `css/moments.css` | la vapeur, la série, la phrase du palier et sa gerbe, la tuile des paliers (v9.23), chargée après `gestures.css` |
 | `css/feel.css` | l'accent qui glisse (R3) et les petits ressorts (R8) (v9.24), chargée après `moments.css` |
+| `css/market.css` | l'écran « Cafés à acheter » et les dernières tasses de la saisie (v10.17) |
 | `css/panel.css` | le panneau qu'on écrit, « à noter », la feuille de note, la roue de l'accueil (v9.27), chargée avant `feel.css` |
 | `css/aside.css` | le tableau recette et source de la saisie, la ligne « Source » (v9.29), après `panel.css`, avant `feel.css` |
 | `css/morph.css` | le fantôme et le détail transparent des morphings (v9.26, R15), chargée en dernier, après `feel.css` |

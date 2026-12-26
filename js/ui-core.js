@@ -671,7 +671,7 @@ const UI = (() => {
 
   /* "coffees" (v9.18, O2): Mes cafés, a page since its shelf of jars, no longer a window.
      "analytics" (O1, v9.21): the analyses, the calendar and the drawings, out of the home screen. */
-  const SCREEN_NAMES = ["dashboard", "entry", "history", "analytics", "coffees", "tuning", "guide", "settings"];
+  const SCREEN_NAMES = ["dashboard", "entry", "history", "analytics", "coffees", "market", "tuning", "guide", "settings"];
 
   /* Old screen names still present in a bookmark or a PWA shortcut: the
      French hashes of before v9.06 (#tableau, #saisie...) and "reference",
@@ -798,6 +798,7 @@ const UI = (() => {
     else if (nav.screenName === "tuning") UI.renderTuning();
     else if (nav.screenName === "history") UI.renderHistory();
     else if (nav.screenName === "coffees") UI.renderCoffeeList();
+    else if (nav.screenName === "market") UI.renderMarket();
     else if (nav.screenName === "settings") UI.renderParameters();
     else if (nav.screenName === "guide" && force) UI.renderConverter();
   }

@@ -40,6 +40,7 @@
     { group: "go", keys: ["G", "J"], then: true, screen: "journal" },
     { group: "go", keys: ["G", "N"], then: true, screen: "analytics", needs: "#screen-analytics" },
     { group: "go", keys: ["G", "C"], then: true, screen: "coffees", needs: "#screen-coffees" },
+    { group: "go", keys: ["G", "B"], then: true, screen: "market", needs: "#screen-market" },
     { group: "go", keys: ["G", "T"], then: true, screen: "tuning" },
     { group: "go", keys: ["G", "G"], then: true, screen: "guide" },
     { group: "go", keys: ["G", "P"], then: true, screen: "settings" },

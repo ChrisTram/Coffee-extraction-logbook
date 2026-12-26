@@ -359,5 +359,7 @@
     });
   }
 
-  Object.assign(UI, { wireBuy, recipeBuyBlock, renderBuyList, showBuy, showBuyFor, buySearchEntries, drawBuyRows });
+  // What « Cafés à acheter » (js/ui-market.js) draws the same way.
+  const buyParts = { badgesHtml, recipeLinks, dong, readDay };
+  Object.assign(UI, { buyParts, wireBuy, recipeBuyBlock, renderBuyList, showBuy, showBuyFor, buySearchEntries, drawBuyRows });
 })();

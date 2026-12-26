@@ -112,5 +112,43 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   check("a name leads to the buying guide, a recipe back to its card", /data-buy="/.test(guide) && /data-buy-recipe/.test(guide) && /UI\.showRecipe\(r\.dataset\.buyRecipe\)/.test(guide));
 }
 
+/* ---------- « Cafés à acheter » (v10.17): the tags and the houses ---------- */
+{
+  const F = new Function(["js/grind.js", "js/recipes.js", "js/buy-list.js", ...DATA_FILES.filter(f => !f.includes("facets")), "js/buy-facets.js"].map(read).join("\n") +
+    "\nreturn { BUY_LIST, BUY_FACETS, buyFacets, buyFacetsHold, buyHouses, buyLetter };")();
+  const { BUY_FACETS, buyFacets, buyFacetsHold, buyHouses, buyLetter } = F;
+  const none = () => Object.fromEntries(BUY_FACETS.map(g => [g.id, new Set()]));
+  const keep = tags => { const c = none(); tags.forEach(t => c[t[0]].add(t[1])); return F.BUY_LIST.filter(x => buyFacetsHold(x, c)); };
+  const known = Object.fromEntries(BUY_FACETS.map(g => [g.id, new Set(g.options.map(o => o[0]))]));
+  check("each tag of a coffee is one the screen offers", F.BUY_LIST.every(c => BUY_FACETS.every(g => buyFacets(c)[g.id].every(t => known[g.id].has(t)))));
+  check("no tag chosen: every coffee", keep([]).length === F.BUY_LIST.length);
+  const decaf = keep([["caffeine", "decaf"]]), co = keep([["caffeine", "decaf"], ["origin", "colombia"]]);
+  check("the decafs are the decafs, a second group narrows them", decaf.length >= 36 && co.length > 0 && co.length < decaf.length && co.every(c => decaf.includes(c)));
+  check("two tags of a group add up", keep([["origin", "colombia"], ["origin", "kenya"]]).length > keep([["origin", "colombia"]]).length);
+  check("the handy tags must all hold", keep([["handy", "shopee"], ["handy", "site"]].map(t => [BUY_FACETS.find(g => g.all).id, t[1]])).every(c => c.links.some(l => /shopee/.test(l[1])) && c.links.some(l => !/shopee/.test(l[1]))));
+  check("Catimor is a variety, not Timor", !keep([["origin", "timor"]]).some(c => /catimor/i.test(c.process + c.name) && !/(?<!ca)timor/i.test(c.origin + c.name)));
+  const houses = buyHouses(F.BUY_LIST);
+  check("every coffee sits in one house, the houses in order", houses.reduce((n, h) => n + h.coffees.length, 0) === F.BUY_LIST.length && new Set(houses.map(h => h.name)).size === houses.length);
+  check("the letter ignores the accents, the figures go together", buyLetter("Àla") === "A" && buyLetter("Đen") === "D" && buyLetter("1857 Coffee") === "0-9");
+}
+{
+  const html = read("index.html"), app = read("js/app.js"), core = read("js/ui-core.js");
+  check("the screen is in the main menu, wired, and offline", /rail-entry" data-screen="market"/.test(html) && html.includes('id="screen-market"') && app.includes("UI.wireMarket()") && core.includes("UI.renderMarket()") &&
+    ["js/buy-facets.js", "js/ui-market.js", "css/market.css"].every(f => html.includes(f + "?v=") && read("sw.js").includes('"./' + f + '"')));
+}
+
+/* ---------- The latest cups of a coffee with a recipe (v10.17) ---------- */
+{
+  const cup = (id, day, more) => ({ id, coffee_id: "a", recipe: "R", date_time: "2026-12-" + day + "T08:00", score_10: 7, ...more });
+  const list = [cup("1", "01"), cup("3", "03"), cup("2", "02"), cup("x", "04", { recipe: "S" }), cup("y", "05", { coffee_id: "b" }), cup("m", "06", { blend: true })];
+  const UI = { $: () => null, $$: () => [], entry: {} };
+  new Function("UI", "TOOLS", "DATA", "I18N", read("js/ui-recent-cups.js"))(UI, { escapeHtml: s => s, isBlend: e => !!e.blend }, { state: { extractions: list }, subscribe() {} }, { t: k => k });
+  check("same coffee, same recipe, the latest first, no blend", UI.recentCupsOf("a", "R").map(e => e.id).join() === "3,2,1");
+  check("nothing chosen, nothing listed", UI.recentCupsOf("", "R").length === 0 && UI.recentCupsOf("a", "").length === 0);
+  const src = read("js/ui-recent-cups.js");
+  check("five, then ten, then ten more", /FIRST = 5, SECOND = 10, STEP = 10;/.test(src));
+  check("it follows the form, and is wired", read("js/ui-entry-aside.js").includes("UI.updateRecentCups()") && read("js/app.js").includes("UI.wireRecentCups()") && read("index.html").includes('id="recent-cups"'));
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

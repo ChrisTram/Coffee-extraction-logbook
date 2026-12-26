@@ -482,8 +482,8 @@ const before = (from, k) => { const d = new Date(from); d.setDate(d.getDate() - 
   const rail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>"));
   const bar = html.slice(html.indexOf('<nav class="bottom-bar"'), html.indexOf("</nav>", html.indexOf('<nav class="bottom-bar"')));
   const order = [...rail.matchAll(/data-screen="(\w+)"><svg[\s\S]*?<span>([^<]+)<\/span>/g)].map(m => m[1] + ":" + m[2]);
-  check("the rail: Accueil, Journal, Analyses, Mes cafés, Réglages gagnants, Guide, Paramètres",
-    order.join() === "dashboard:Accueil,history:Journal,analytics:Analyses,coffees:Mes cafés,tuning:Réglages gagnants,guide:Guide,settings:Paramètres", order.join());
+  check("the rail: Accueil, Journal, Analyses, Mes cafés, Cafés à acheter, Réglages gagnants, Guide, Paramètres",
+    order.join() === "dashboard:Accueil,history:Journal,analytics:Analyses,coffees:Mes cafés,market:Cafés à acheter,tuning:Réglages gagnants,guide:Guide,settings:Paramètres", order.join());
   check("« Saisie » left the rail, « Nouvelle tasse » leads to the entry", !/rail-entry" data-screen="entry"/.test(rail) && /rail-new" data-go="entry"/.test(rail));
   check("Mes cafés (the stock group's page) stands right after Analyses, where N1 put it",
     /data-screen="analytics">[\s\S]*?<\/button>\s*(?:<!--[^>]*-->\s*)?<button class="nav-btn rail-entry" data-screen="coffees"/.test(rail));

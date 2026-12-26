@@ -50,6 +50,7 @@
     ["journal", "G J", "journal par sachet bag"],
     ["analytics", "G N", "analyses statistiques graphiques mois histoire analytics stats charts month story"],
     ["coffees", "G C", "mes cafes sachets bocaux stock etagere racheter coffees bags jars shelf"],
+    ["market", "G B", "cafes a acheter maisons boutiques torrefacteurs marques shopee decafeine coffees to buy roasters shops brands decaf"],
     ["tuning", "G T", "mes reglages gagnants meilleurs tuning best settings"],
     ["guide", "G G", "guide recettes vocabulaire recipes"],
     ["settings", "G P", "parametres reglages settings preferences"],

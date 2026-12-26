@@ -1151,7 +1151,7 @@
     wantedDial, STIRS, endEdit,
     wireSliders, wireEntry, currentCoffeeGround,
     selectableCoffees, loadExtractionIntoEntry, chooseMethod, UNEVEN_DIAG, UNDER_EXTRACTED_DIAGS, OVER_EXTRACTED_DIAGS, writeDuration, saveEntry,
-    readDuration, updateRatingDisplay, redoLast, redoCup, updateBagAge, updateAgitationFromRecipe,
+    readDuration, updateRatingDisplay, redoLast, redoCup, settingsOnly, updateBagAge, updateAgitationFromRecipe,
     updateWarnings, updatePreheatField, updateDiagnosticCorrection,
     updateSliders, updateMilk, updateLive, markDateTouched,
     entryRating, prefillFromRecipe, refreshEntryDate, refreshEntryGrind, resetEntry,

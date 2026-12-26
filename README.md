@@ -288,6 +288,8 @@ tracker/
   js/ui-entry.js        form and timer
   js/ui-entry-aside.js the entry side panel and twin cups
   js/ui-entry-cups.js   the cup and water menus of the entry
+  js/ui-recent-cups.js  the latest cups of a coffee with a recipe, in the entry
+  js/ui-market.js       the coffees to buy, by roaster (tags: js/buy-facets.js)
   js/ui-pills.js        diagnostic and taste pills
   js/ui-draft.js        entry draft (localStorage)
   js/ui-quick.js        quick entry sheet
