@@ -105,8 +105,8 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   check("the list loads after the recipes, everywhere", /recipes\.js\?v=[\d.]+"><\/script>\n<script defer src="js\/buy-list\.js/.test(html) && read("sw.js").includes('"./js/buy-list.js"'));
   check("a recipe shows its best coffees first, the rest folds", /advised, rowHtml, BUY_FIRST\)/.test(guide) && /BUY_FIRST = 8;/.test(guide));
   check("the buying guide can be searched", /id="buy-search"/.test(guide) && /applyFilters\(\)/.test(guide));
-  check("and filtered: recipe, roaster, roast, price, stock, whole beans, delivery, and sorted", ['"recipe"', '"roaster"', '"roast"', '"price"', '"sort"'].every(k => guide.includes("selectHtml(" + k)) &&
-    ['["stock"', '["beans"', '["fast"'].every(k => guide.includes(k)));
+  check("and filtered: recipe, roaster, roast, price, stock, whole beans, delivery, decaf, and sorted", ['"recipe"', '"roaster"', '"roast"', '"price"', '"sort"'].every(k => guide.includes("selectHtml(" + k)) &&
+    ['["stock"', '["beans"', '["fast"', '["decaf"'].every(k => guide.includes(k)));
   check("a type shows its ten first, then the next ones", /KIND_FIRST = 10;/.test(guide) && /data-buy-next/.test(guide));
   check("every data file is loaded after the logic and works offline", DATA_FILES.every(f => html.indexOf('src="js/buy-list.js') < html.indexOf('src="' + f) && read("sw.js").includes('"./' + f + '"')));
   check("a name leads to the buying guide, a recipe back to its card", /data-buy="/.test(guide) && /data-buy-recipe/.test(guide) && /UI\.showRecipe\(r\.dataset\.buyRecipe\)/.test(guide));

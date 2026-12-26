@@ -429,13 +429,14 @@
 .buy-kind > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 16px 22px; }
 .buy-kind > summary b { color: var(--ink); font-size: 1rem; }
 .buy-kind-note { color: var(--muted); font-size: 0.82rem; }
+.buy-kind-intro { margin: 0; padding: 0 22px 10px; color: var(--muted); font-size: 0.9rem; line-height: 1.55; }
 .buy-kind > summary .rbuy-count { margin-left: auto; }
 .buy-kind > .buy-rows { padding: 0 22px 12px; }
 .buy-item { scroll-margin-top: 90px; border-radius: var(--radius-small); transition: box-shadow var(--transition); }
 .buy-item.recipe-revealed { box-shadow: 0 0 0 2px var(--accent); }
 @media (max-width: 640px) {
   .buy-kind > summary { padding: 14px 16px; }
-  .buy-kind > .buy-rows { padding: 0 16px 10px; }
+  .buy-kind > .buy-rows, .buy-kind-intro { padding: 0 16px 10px; }
   .buy-kind > .buy-next { margin-left: 16px; }
   .buy-results { padding: 4px 16px 12px; }
   .buy-fields { grid-template-columns: 1fr 1fr; }

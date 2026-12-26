@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 2 079 coffees (v10.06 to v10.15), and how to go on.
+How the guide went from 200 to 2 247 coffees (v10.06 to v10.16), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
@@ -34,8 +34,8 @@ edit left the files in the shape the script writes.
 
 - Never guess: a field that was not read stays empty. A sold out new coffee is not added; a known one is marked `out`.
 - A shop that refuses (403, captcha) is left alone. Shopee is read only when Chris asks, in his own Chrome, after he
-  passed its captcha himself: one page every 10 seconds, whole shop lists first. It comes back after about 85 sheets:
-  stop there, never pass or work around it. Its prices may be shown "After Voucher": say so in `why`.
+  passed its captcha himself: one page every 10 seconds, sheets first (lists and searches count too). It came back after
+  2 to 150 sheets, or not at all in 230: when it does, stop there, never pass or work around it, and go on with other sites. Its prices may be shown "After Voucher": say so in `why`.
 - Most Shopee shops have a site of their own. Try the name as a domain (.vn, .com, .com.vn, coffee, caphe) and read that.
   The Shopee shops found and not read yet are the `shopee.vn/shop/<id>` lines, `todo`, of `sites.json`.
 - Prices without VAT are said in `price`. Weights not written stay out of the price per 100 g.

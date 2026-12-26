@@ -47,6 +47,8 @@
 
 const BUY_KINDS = [
   { id: "ordered", name: "Dernière commande" },
+  { id: "decaf", name: "Décaféinés", note: "pour le soir",
+    intro: "En général, il reste moins de 5 % de la caféine. Attention aux « half » : ils en gardent une bonne partie. La caféine part à l'eau (Swiss Water), à la canne à sucre ou au chlorure de méthylène : le procédé est écrit quand la maison le donne. Un déca s'extrait souvent plus vite, prends une eau un peu moins chaude." },
   { id: "honey", name: "Arabica honey", note: "jamais essayé" },
   { id: "fine-robusta", name: "Fine robusta fermenté, anaerobic, winey ou mosto", note: "jamais essayé" },
   { id: "robusta-honey", name: "Robusta honey pur", note: "jamais essayé" },
@@ -64,7 +66,6 @@ const BUY_KINDS = [
   { id: "supernatural", name: "Supernatural, co-ferments et fûts", note: "curiosités" },
   { id: "tha1", name: "Variété THA1", note: "jamais goûtée" },
   { id: "rebuy", name: "Déjà essayé : rachats sûrs" },
-  { id: "decaf", name: "Décaféiné, en tout ou partie", note: "pour le soir" },
   { id: "blends", name: "Assemblages pour la Brikka", note: "comme ton Lacàph" },
   { id: "blends-robusta", name: "Assemblages à dominante robusta, pour le phin et la Brikka" },
   { id: "washed-vn", name: "Arabica lavé vietnamien", note: "comme ton Balanced" },
@@ -167,7 +168,7 @@ const BUY_SHOPS = {
   "TBCafe": { delivery: "Envoi depuis Huế, délai non dit" },
   "Jring Café": { delivery: "Envoi depuis Lâm Đồng, délai non dit" },
   "Daktri": { delivery: "Envoi depuis Đắk Lắk, délai non dit" },
-  "Boutique de Gia Lai (Shopee)": { delivery: "Envoi depuis Gia Lai, délai non dit" },
+  "DEN Coffee": { delivery: "Envoi depuis Gia Lai, délai non dit" },
   "RiV Coffee": { delivery: "Envoi depuis Hô Chi Minh, délai non dit" },
   "The Cafe Land": { delivery: "Envoi depuis Hanoï, délai non dit" },
   "6 Thọ Coffee": { delivery: "Envoi depuis Lâm Đồng, délai non dit" },

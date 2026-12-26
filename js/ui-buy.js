@@ -155,7 +155,7 @@
 
   // ---------- The buying guide ----------
 
-  const NO_FILTER = { q: "", recipe: "", roaster: "", roast: "", price: "", sort: "", stock: false, beans: false, fast: false };
+  const NO_FILTER = { q: "", recipe: "", roaster: "", roast: "", price: "", sort: "", stock: false, beans: false, fast: false, decaf: false };
   const filters = { ...NO_FILTER };
   const filterCount = () => Object.keys(NO_FILTER).filter(k => k !== "q" && filters[k] !== NO_FILTER[k]).length;
   const isFiltering = () => filterCount() > 0 || filters.q.trim() !== "";
@@ -183,6 +183,7 @@
       if (filters.stock && (c.out || c.stock !== "in")) return false;
       if (filters.beans && c.beans !== "yes" && c.beans !== "choose") return false;
       if (filters.fast && !buyDelivery(c).fast) return false;
+      if (filters.decaf && c.kind !== "decaf") return false;
       return words.every(w => haystack(c).includes(w));
     });
     if (filters.sort) {
@@ -247,7 +248,7 @@
       selectHtml("price", I18N.t("buy_f_price"), [["", I18N.t("buy_all_m")], ...[60000, 100000, 150000, 250000].map(p => [String(p), I18N.t("buy_up_to", { p: dong(p) })])]) +
       selectHtml("sort", I18N.t("buy_f_sort"), [["", I18N.t("buy_sort_best")], ["cheap", I18N.t("buy_sort_cheap")], ["dear", I18N.t("buy_sort_dear")]]) +
       '</div><div class="buy-toggles">' +
-      [["stock", "buy_f_stock"], ["beans", "buy_f_beans"], ["fast", "buy_f_fast"]].map(([k, label]) =>
+      [["stock", "buy_f_stock"], ["beans", "buy_f_beans"], ["fast", "buy_f_fast"], ["decaf", "buy_f_decaf"]].map(([k, label]) =>
         '<button type="button" class="pill" aria-pressed="false" data-buy-toggle="' + k + '">' + attr(I18N.t(label)) + "</button>").join("") +
       '<button type="button" class="btn btn-small btn-subtle" data-buy-clear hidden>' + attr(I18N.t("buy_clear")) + "</button></div></details>";
   }
@@ -276,7 +277,7 @@
         if (!list.length) return "";
         return '<details class="card buy-kind" data-kind="' + attr(k.id) + '"' + (openKinds.has(k.id) ? " open" : "") + ">" +
           "<summary><b>" + attr(k.name) + "</b>" + (k.note ? '<span class="buy-kind-note">' + attr(k.note) + "</span>" : "") +
-          '<span class="rbuy-count">' + attr(I18N.t("buy_count", { n: list.length, s: plural(list.length) })) + "</span></summary>" +
+          '<span class="rbuy-count">' + attr(I18N.t("buy_count", { n: list.length, s: plural(list.length) })) + "</span></summary>" + (k.intro ? '<p class="buy-kind-intro">' + attr(k.intro) + "</p>" : "") +
           listHtml("kind:" + k.id, list, c => itemHtml(c, true), KIND_FIRST) + "</details>";
       }).join("");
     openKinds.forEach((n, id) => {

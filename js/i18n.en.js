@@ -1366,6 +1366,7 @@ const I18N_EN = {
     buy_f_stock: "In stock",
     buy_f_beans: "Whole beans confirmed",
     buy_f_fast: "Fast delivery",
+    buy_f_decaf: "Decaf",
     buy_clear: "Clear all",
     buy_list_intro: "{n} coffees found on roasters' sites, on Shopee, Lazada and Tiki. Each entry says the day its page was read: what was not written there is not guessed. Each one names its recipes, and each recipe of the Guide lists its own.",
     // recipes (v9.98)
@@ -2218,7 +2219,7 @@ const I18N_EN = {
       "Parmi les meilleurs rapports qualité prix de la liste, chez le torréfacteur dont j'aime déjà le Balanced, 125 000 ₫ les 250 g. Décembre 2026 : la Serie 2 Datanla est épuisée, même si leur site l'affiche encore en stock. Pour changer, la Serie 3 Prenn, lavée et plus claire, 220 000 ₫ les 250 g.": "Among the best value on the list, from the roaster whose Balanced I already love, 125 000 ₫ for 250 g. December 2026: the Serie 2 Datanla is sold out, even though their site still shows it in stock. For a change, the Serie 3 Prenn, washed and lighter, 220 000 ₫ for 250 g.",
       "Buôn Ma Thuột · deux soeurs Q-Grader CQI et SCA": "Buôn Ma Thuột · two sisters, CQI and SCA Q-Graders",
       "Đà Lạt · travail direct avec les fermes de Cầu Đất": "Đà Lạt · direct work with Cầu Đất farms",
-      "Décembre 2026 : tout leur catalogue est vide, rien à commander pour l'instant. À surveiller pour deux cafés : leur Cầu Đất lavé, mon étalon pour juger ce que la fermentation ajoute aux autres, et leur Robusta Honey, le meilleur corps sur prix du guide.": "December 2026: their whole catalogue is empty, nothing to order for now. Worth watching for two coffees: their washed Cầu Đất, my yardstick for what fermentation adds to the others, and their Robusta Honey, the best body for the price in the guide.",
+      "Décembre 2026 : leur site ne vend plus rien, mais leur boutique Shopee a deux cafés en grains : le Robusta Honey, le meilleur corps sur prix du guide, et un Yellow Bourbon natural. À surveiller : leur Cầu Đất lavé, mon étalon pour juger ce que la fermentation ajoute aux autres.": "December 2026: their site sells nothing any more, but their Shopee shop has two coffees as whole beans: the Robusta Honey, the best body for the price in this guide, and a natural Yellow Bourbon. Worth watching: their washed Cầu Đất, my yardstick for what fermentation adds to the others.",
       "Hô Chi Minh · sourcing à Xuân Thọ, 1350 m": "Ho Chi Minh City · sourcing in Xuân Thọ, 1350 m",
       "Le seul du relevé à publier ses recettes complètes : méthode, température, TDS de l'eau, temps. Leur Proud (50 % lavé, 50 % natural) a gagné le championnat national barista 2022 : acidité douce, corps soyeux, finale chocolat, la seule fiche du guide qui annonce les trois ensemble.": "The only one in the survey to publish full recipes: method, temperature, water TDS, time. Their Proud (50 percent washed, 50 percent natural) won the 2022 national barista championship: gentle acidity, silky body, chocolate finish, the only product page in the guide claiming all three at once.",
       "Hô Chi Minh · gamme entièrement en 200 g": "Ho Chi Minh City · whole range in 200 g",

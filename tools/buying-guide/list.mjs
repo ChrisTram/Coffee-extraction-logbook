@@ -8,15 +8,17 @@ export const FILES={
  "buy-robusta":["fine and honey robusta",["fine-robusta","robusta-honey"]],
  "buy-robusta-classic":["classic robusta, first part",[["robusta-classic",0,150]]],
  "buy-robusta-more":["classic robusta, second part",[["robusta-classic",150,1e9]]],
- "buy-africa":["Ethiopia, Kenya and neighbours",["ordered","ethiopia","africa"]],
- "buy-bright":["Gesha, the bright ones, Vietnamese arabicas with no process said",["gesha","acidity","arabica-vn"]],
+ "buy-africa":["Ethiopia",["ordered","ethiopia"]],
+ "buy-africa-more":["Kenya and neighbours",["africa"]],
+ "buy-bright":["Gesha, the bright ones",["gesha","acidity"]],
+ "buy-arabica-vn":["Vietnamese arabicas with no process said",["arabica-vn"]],
  "buy-world":["Latin America, Asia",["washed-latam","wet-hulled"]],
  "buy-natural":["naturals, excelsa and liberica",["natural","excelsa"]],
  "buy-process":["honey, anaerobic, yeast, barrels, rare varieties",["honey","anaerobic","yeast","supernatural","tha1"]],
  "buy-house":["washed Vietnamese arabicas, decaf, coffees to buy again",["washed-vn","decaf","rebuy"]],
  "buy-blends-robusta":["blends with a robusta base",["blends-robusta"]],
- "buy-blends":["blends, first part",[["blends",0,150]]],
- "buy-blends-more":["blends, second part",[["blends",150,1e9]]],
+ "buy-blends":["blends, first part",[["blends",0,200]]],
+ "buy-blends-more":["blends, second part",[["blends",200,1e9]]],
 };
 // a file just added to FILES does not exist until the first build
 const code=["buy-list",...Object.keys(FILES)].filter(f=>existsSync(join(SITE,"js",f+".js"))).map(f=>readFileSync(join(SITE,"js",f+".js"),"utf8").replace('"use strict";',"")).join("\n");

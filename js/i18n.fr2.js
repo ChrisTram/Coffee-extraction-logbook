@@ -892,6 +892,7 @@ Object.assign(I18N_FR, {
     buy_f_stock: { fr: "En stock" },
     buy_f_beans: { fr: "Grains confirmés" },
     buy_f_fast: { fr: "Livraison rapide" },
+    buy_f_decaf: { fr: "Décaféiné" },
     buy_clear: { fr: "Tout effacer" },
     buy_list_intro: { fr: "{n} cafés repérés sur les sites des torréfacteurs, sur Shopee, Lazada et Tiki. Chaque fiche dit le jour où sa page a été lue : ce qui n'y était pas écrit n'est pas deviné. Chacun dit ses recettes, et chaque recette du Guide liste les siens." },
 });
