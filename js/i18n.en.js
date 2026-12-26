@@ -1367,7 +1367,7 @@ const I18N_EN = {
     buy_f_beans: "Whole beans confirmed",
     buy_f_fast: "Fast delivery",
     buy_clear: "Clear all",
-    buy_list_intro: "{n} coffees found on roasters' sites and on Shopee. Each entry says the day its page was read: what was not written there is not guessed. Each one names its recipes, and each recipe of the Guide lists its own.",
+    buy_list_intro: "{n} coffees found on roasters' sites, on Shopee, Lazada and Tiki. Each entry says the day its page was read: what was not written there is not guessed. Each one names its recipes, and each recipe of the Guide lists its own.",
     // recipes (v9.98)
     rc_title: "Compare the Switch recipes",
     rc_note: "From the clearest to the roundest. The drawing has one scale for all: 0 to 4 minutes, a tick per minute. The levels are landmarks between these recipes, not measures: your score decides. Tap a name to open the recipe.",

@@ -536,6 +536,11 @@ BUY_LIST.push(
     sizes: [[50, 90000], [200, 201000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/70340003/7291823479"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Fermentation sans oxygène : fruité, parfois vineux. Prix en promotion de 9 % le jour de la lecture. Un échantillon de 50 g existe." },
+  { id: "cupncare-arabica-catimor-quang-tri", kind: "anaerobic", name: "Arabica Catimor Quảng Trị", roaster: "Cup'n'Care", species: "arabica",
+    origin: "Quảng Trị", process: "Natural, double anaérobie, Catimor", roast: null, notes: "Cassis, prune, vin rouge, durian",
+    sizes: [[105, 250000], [250, 625000]], read: "2026-12-26", stock: "in",
+    links: [["Site", "https://cupncare.com.vn/products/arabica-catimor-natural-long-fermentation-105g"]], beans: "ask",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Cassis, prune et même durian, après deux fermentations. Dans les vingt cafés préférés du Pacific Rim Coffee Summit 2022, d'après la maison. La fiche ne parle pas de grains : demander." },
 
   // ---- Fermentation à la levure ou à l'alcool de riz ----
   { id: "soul-ngot-yeast", kind: "yeast", name: "Ngọt Brewing Fine Robusta Soul Yeast", roaster: "Soul Specialty Coffee", species: "robusta",
