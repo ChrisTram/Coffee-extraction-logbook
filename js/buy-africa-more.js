@@ -299,4 +299,9 @@ BUY_LIST.push(
     sizes: [[150, 270000]], read: "2026-12-27", stock: "in",
     links: [["Site", "https://phela.vn/product/phe-kenya-tui-150gr/"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "ok", why: "Chaîne de cafés. Le site ne vend pas en ligne : à demander en boutique." },
+  { id: "purus-kenya-riara-ab", kind: "africa", name: "Kenya Riara AB", roaster: "Purus Roastery", species: "arabica",
+    origin: "Kiambu, Kenya", process: "Lavé, SL28, SL34", roast: 0, notes: "Cassis, citron, thé vert",
+    sizes: [[100, 230000], [200, 400000]], read: "2026-12-27", stock: "in",
+    links: [["Site", "https://puruscoffee.com/ken-riara-ab-sl28-sl34-washed-specialty-coffee"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Citron : pour ta piste acidité, vif en bouche. 100 g suffisent pour goûter." },
 );

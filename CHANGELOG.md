@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v10.22 : 49 cafés de plus dans le guide (2 507) et six maisons nouvelles, lues sur leurs propres sites : Purus Roastery (torréfaction très claire), Tractor Coffee Roasters, Lâm Đồng FarmGo, Mộc Nguyên Coffee, A-kopi et Xì Phố Cafe. Un Yirgacheffe de plus chez iCup, deux cafés iCup marqués épuisés.
 - v10.21 : 110 cafés de plus dans le guide (2 458), tous lus sur Shopee parmi les plus vendus et les mieux notés, avec leur note et leurs ventes par mois : Cafe76, PM Coffee, H'Đak, L'amant, Nero, Gió Việt, 9 Minutes to Miracle... 77 cafés déjà connus gagnent un lien Shopee ou leurs chiffres de vente.
 - v10.20 : les cafés les plus vendus de Shopee, tous styles. 210 cafés de l'écran « Cafés à acheter » affichent leur note et leurs ventes par mois, 97 reçoivent un lien Shopee vers leur fiche exacte, et un tri « Les mieux notés » s'ajoute à « Les plus vendus » (les notes données par trop peu d'acheteurs passent après).
 - v10.19 : les décaféinés les plus populaires, lus sur Shopee. Les cartes de l'écran « Cafés à acheter » disent maintenant la note, le nombre d'avis et les ventes (24 décas pour commencer), et un tri « Les plus vendus » les range. Liens Shopee ajoutés à Message, Mr. Phin, Rey Cafe, Laven, Silvi et Dimension ; procédé de Dimension trouvé (canne à sucre) ; un déca de plus, Night Light de Blue Bottle.
