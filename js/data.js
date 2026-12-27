@@ -102,6 +102,8 @@ const DATA = (() => {
 
   async function addPurchase(purchase) {
     const a = stampRow(normalizePurchase(purchase));
+    // The gauge of the bag it follows; none when it is the first one recorded.
+    if (currentBag(a.coffee_id)) Object.assign(a, TOOLS.fullFromNow(a, state.extractions, bagGauge(a.coffee_id, currentSettings().dose_g), localMinute()));
     a.id = newId("a", state.purchases);
     state.purchases.push(a);
     // The coffee record follows the latest bag: format, price and roast date
@@ -121,11 +123,14 @@ const DATA = (() => {
      bag; with no bag recorded for this coffee, creates one dated today, in the
      coffee's format, to hold the count. The time is the cups' one, local and to
      the minute, so that "the cups after" compares as text. */
+  const localMinute = () => {
+    const d = new Date(clockNow());
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
   async function correctStock(coffeeId, grams) {
     const g = Math.round(Number(grams) * 10) / 10;
     if (!Number.isFinite(g) || g < 0) return null;
-    const d = new Date(clockNow());
-    const when = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const when = localMinute();
     const bag = currentBag(coffeeId);
     if (!bag) {
       const coffee = state.coffees.find(c => c.id === coffeeId);
@@ -146,15 +151,22 @@ const DATA = (() => {
 
   async function deletePurchase(id) {
     markDeleted("purchases", id);
+    // The only bag of its coffee: the implicit one of js/data-migrations.js must not take its place.
+    const gone = state.purchases.find(x => x.id === id);
+    if (gone && !state.purchases.some(x => x.id !== id && x.coffee_id === gone.coffee_id)) markDeleted("purchases", "a-" + gone.coffee_id);
     state.purchases = state.purchases.filter(x => x.id !== id);
     await persist();
   }
 
-  async function saveLocal() {
+  // `filesNext`: the linked folder's files are written right after.
+  async function saveLocal(filesNext) {
     await kvSetMany({
       coffees: state.coffees, extractions: state.extractions, recipes: state.recipes,
       cups: state.cups, demoActive: state.demoActive, purchases: state.purchases,
       settings: state.settings, tombstones: state.tombstones,
+      /* The files are behind until writeCsvFiles is done (v10.27): closed in
+         between, the next opening read the OLD files as a spreadsheet edit. */
+      ...(filesNext && state.dirHandle ? { csvPending: true } : {}),
     });
   }
 
@@ -181,6 +193,7 @@ const DATA = (() => {
 
   async function writeCsvFiles() {
     for (const table of TABLE_NAMES) await writeFile(state.dirHandle, csvFileName(table), CSV_TEXT[table]());
+    await kvSet("csvPending", false);
   }
 
   // { table: text or null }, the English file first, the French one otherwise.
@@ -201,7 +214,7 @@ const DATA = (() => {
     for (const table of TABLE_NAMES) {
       if (texts[table] === null) continue;
       const def = IMPORT[table];
-      state[table] = carryTimestamps(csvParse(texts[table]).map(def.norm), state[table], def.cols());
+      state[table] = carryTimestamps(csvParse(texts[table]).map(def.norm), state[table], def.cols(), def.flat);
     }
     state.settings = state.settings.slice(0, 1);
   }
@@ -322,7 +335,7 @@ const DATA = (() => {
   const IMPORT = {
     coffees: { cols: () => COFFEE_COLS, norm: r => normalizeCoffee(r), pref: "c" },
     extractions: { cols: () => EXT_COLS, norm: r => normalizeExtraction(r), pref: "e" },
-    recipes: { cols: () => RECIPE_COLS, norm: r => normalizeRecipe(r), pref: "r" },
+    recipes: { cols: () => RECIPE_COLS, norm: r => normalizeRecipe(r), pref: "r", flat: recipeToRow },
     cups: { cols: () => CUP_COLS, norm: r => normalizeCup(r), pref: "t" },
     purchases: { cols: () => PURCHASE_COLS, norm: r => normalizePurchase(r), pref: "a" },
     settings: { cols: () => SETTINGS_COLS, norm: r => normalizeSettings(r), pref: "g" },
@@ -351,7 +364,7 @@ const DATA = (() => {
       if (byId.has(l.id)) duplicates++;
       byId.set(l.id, l);
     });
-    const stamped = carryTimestamps([...byId.values()], currentRows, def.cols());
+    const stamped = carryTimestamps([...byId.values()], currentRows, def.cols(), def.flat);
     const known = new Map(currentRows.map(l => [l.id, l]));
     const added = stamped.filter(l => !known.has(l.id)).length;
     const modified = stamped.filter(l => known.has(l.id) && l.updated_at !== known.get(l.id).updated_at).length;
@@ -591,7 +604,7 @@ const DATA = (() => {
       state.syncSize = Number(received.size) || 0;
       state.syncCap = Number(received.cap) || 0;
       migrateData();
-      await saveLocal();
+      await saveLocal(true);
       saveFiles();
       state.syncState = "ok";
       state.syncedAt = Date.now();
@@ -648,7 +661,7 @@ const DATA = (() => {
   async function persist() {
     generation++;
     try {
-      await saveLocal();
+      await saveLocal(true);
     } catch (e) {
       console.error("Local storage unavailable", e);
       if (typeof window !== "undefined" && window.dispatchEvent) window.dispatchEvent(new CustomEvent("carnet-storage-failed"));
@@ -664,6 +677,8 @@ const DATA = (() => {
   async function restoreExtraction(ext) {
     if (!ext || !ext.id) return null;
     const e = stampRow(normalizeExtraction(ext));
+    // Always after its own tombstone, even when a slow sync has just moved the clock back (v10.27).
+    e.updated_at = Math.max(e.updated_at, (Number((state.tombstones.extractions || {})[ext.id]) || 0) + 1);
     e.id = ext.id;
     const i = state.extractions.findIndex(x => x.id === e.id);
     if (i >= 0) state.extractions[i] = e;
@@ -672,14 +687,19 @@ const DATA = (() => {
     return e;
   }
 
+  function changeBags(bags) {
+    bags.forEach(next => {
+      const bag = state.purchases.find(a => a.id === next.id);
+      if (bag) stampRow(Object.assign(bag, next));
+    });
+  }
+
   async function addExtraction(ext) {
     const e = stampRow(normalizeExtraction(ext));
     e.id = newId("e", state.extractions);
     // A bag still in the cupboard is opened by its first cup (TOOLS.bagsOpenedByCup).
-    TOOLS.bagsOpenedByCup(state.purchases, state.extractions, e).forEach(next => {
-      const bag = state.purchases.find(a => a.id === next.id);
-      if (bag) { bag.opened_date = next.opened_date; stampRow(bag); }
-    });
+    changeBags(TOOLS.bagsOpenedByCup(state.purchases, state.extractions, e, id => bagGauge(id, currentSettings().dose_g)));
+    changeBags(TOOLS.countsBeforeCup(state.purchases, e));
     state.extractions.push(e);
     await persist();
     return e;
@@ -690,6 +710,13 @@ const DATA = (() => {
     if (idx < 0) return null;
     const e = stampRow(normalizeExtraction(ext));
     e.id = id;
+    /* Moved to another day or another coffee: only a bag already opened may
+       have its opening moved back (v10.27). Editing never opens a bag. */
+    const was = state.extractions[idx];
+    if (was.date_time !== e.date_time || was.coffee_id !== e.coffee_id) {
+      changeBags(TOOLS.bagsOpenedByCup(state.purchases, state.extractions, e)
+        .filter(next => (state.purchases.find(a => a.id === next.id) || {}).opened_date));
+    }
     state.extractions[idx] = e;
     await persist();
     return e;
@@ -858,7 +885,9 @@ const DATA = (() => {
       // The permission will be requested on the first user gesture; we try a
       // silent re-read if it is already granted.
       try {
-        if (await handle.queryPermission({ mode: "readwrite" }) === "granted") adoptCsvFiles(await readCsvFiles());
+        if (await handle.queryPermission({ mode: "readwrite" }) === "granted") {
+          if (await kvGet("csvPending")) saveFiles(); else adoptCsvFiles(await readCsvFiles());
+        }
       } catch (e) { console.warn("Could not reread the linked folder", e); }
     }
     if (doc.tombstones && typeof doc.tombstones === "object") state.tombstones = doc.tombstones;

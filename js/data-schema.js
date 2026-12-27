@@ -83,15 +83,20 @@ const DATA_SCHEMA = (() => {
 
      If the CONTENT changed compared with what we had in memory, we stamp it
      now: a spreadsheet edit is a deliberate act, it must win the merge. An
-     unknown row is new, so it is stamped too. */
-  function carryTimestamps(readRows, known, cols) {
+     unknown row is new, so it is stamped too.
+
+     `flat` gives the columns of a row that does not use their names: a recipe
+     says `dose`, its column `dose_g` (v10.27). Without it both sides read as
+     empty, the row passed for unchanged and the sync undid the import. */
+  function carryTimestamps(readRows, known, cols, flat = r => r) {
     const byId = new Map((known || []).map(r => [r.id, r]));
     const fields = cols.filter(c => c !== "id");
     return readRows.map(row => {
       const prev = byId.get(row.id);
       if (!prev) return stampRow(row);
+      const before = flat(prev), after = flat(row);
       const same = fields.every(c => {
-        const a = prev[c], b = row[c];
+        const a = before[c], b = after[c];
         return String(a === undefined || a === null ? "" : a) === String(b === undefined || b === null ? "" : b);
       });
       row.updated_at = same ? (Number(prev.updated_at) || 0) : clockNow();

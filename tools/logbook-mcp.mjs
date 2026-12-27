@@ -725,6 +725,8 @@ export function createLogbookServer(options = {}) {
       const bag = newBag(snap, coffee, {
         purchase_date: purchaseDate, bag_size_g: size, price_vnd: price, roast_date: roastDate, opened_date: openedDate,
       });
+      // Opened after a cup of today, drawn from the old bag (v10.27), as in the app.
+      if (snap.calcs.currentBag(current.id)) Object.assign(bag, app.TOOLS.fullFromNow(bag, snap.state.extractions, snap.calcs.bagGauge(current.id, snap.dose), localMinute()));
       const after = await write(token, { purchases: [bag], coffees: [withStored(snap, "coffees", coffee)] });
       const stored = after.state.coffees.find(c => c.id === coffee.id) || coffee;
       return "Sachet ajouté pour " + coffeeTitle(stored) + " : " + (bag.bag_size_g !== "" ? grams(bag.bag_size_g) : "taille inconnue") +
@@ -906,9 +908,13 @@ export function createLogbookServer(options = {}) {
       }));
       cup.id = S.newId("e", snap.state.extractions);
       // A bag still in the cupboard is opened by its first cup (v9.75), as in the app.
-      const opened = app.TOOLS.bagsOpenedByCup(snap.state.purchases, snap.state.extractions, cup)
+      const opened = app.TOOLS.bagsOpenedByCup(snap.state.purchases, snap.state.extractions, cup, id => snap.calcs.bagGauge(id, snap.dose))
         .map(bag => withStored(snap, "purchases", S.stampRow(bag)));
-      const after = await write(token, opened.length ? { extractions: [cup], purchases: opened } : { extractions: [cup] });
+      // A count of this very minute moves before the cup (v10.27), as in the app.
+      const recounted = app.TOOLS.countsBeforeCup(snap.state.purchases, cup).filter(bag => !opened.some(o => o.id === bag.id))
+        .map(bag => withStored(snap, "purchases", S.stampRow(bag)));
+      const bags = opened.concat(recounted);
+      const after = await write(token, bags.length ? { extractions: [cup], purchases: bags } : { extractions: [cup] });
       const stored = after.state.extractions.find(e => e.id === cup.id) || cup;
       const stocks = [coffee].concat(added.map(p => p.coffee))
         .map(c => (after.state.coffees.find(x => x.id === c.id) || c)).map(c => c.name + ", " + stockText(after, c));

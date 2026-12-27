@@ -11,7 +11,12 @@ const DATA_MIGRATIONS = (() => {
 
   function forState(state, helpers) {
     const { markDeleted, currentSettings } = helpers;
-    const { HISTORICAL_FIRE_POWER, stampRow, newId, localDateToday, normalizeSettings,
+    /* A MIGRATION IS NOT AN EDIT (v10.27, after v10.25 for the settings). A
+       row it touches is dated one millisecond after its former date, never
+       now: a new or emptied browser replays every step before its first sync,
+       and dated now, its starting recipes erased Chris's own on every device. */
+    const stampRow = row => { row.updated_at = (Number(row.updated_at) || 0) + 1; return row; };
+    const { HISTORICAL_FIRE_POWER, localDateToday, normalizeSettings,
       normalizeRecipe, normalizePurchase, defaultRecipes, defaultCups } = DATA_SCHEMA;
 
     // ---------- Migration: old recipe names and old coffee cards ----------
@@ -793,12 +798,15 @@ const DATA_MIGRATIONS = (() => {
       state.coffees.forEach(c => {
         if (!(Number(c.bag_size_g) > 0)) return;
         if (state.purchases.some(a => a.coffee_id === c.id)) return;
+        // Its only bag was deleted on purpose (DATA.deletePurchase): it does not come back.
+        if (((state.tombstones || {}).purchases || {})["a-" + c.id]) return;
         const dates = state.extractions
           .filter(e => e.coffee_id === c.id && e.date_time)
           .map(e => e.date_time).sort();
         const date = c.added_date || (dates.length ? dates[0].slice(0, 10) : localDateToday());
         state.purchases.push(normalizePurchase({
-          id: newId("a", state.purchases),
+          // The same id on every device (v10.27): drawn at random, two devices made two bags of one coffee.
+          id: "a-" + c.id,
           coffee_id: c.id,
           purchase_date: date,
           bag_size_g: c.bag_size_g,

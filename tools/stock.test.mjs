@@ -247,6 +247,8 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   check("a cup before the purchase opens nothing", opens([bag("a", "g", "2026-12-06")], [], cup("e1", "g", "2026-12-01")) === "");
   check("a blend opens the added coffee's bag too",
     opens([bag("a", "g", "2026-12-06"), bag("b", "h", "2026-12-06")], [], cup("e1", "g", "2026-12-11", { blend_coffee_id: "h", blend_g: 4 })) === "a@2026-12-11,b@2026-12-11");
+  check("« finished » means the same thing here and in js/bags.js (v10.27)",
+    [[10, 15], [11, 15], [11.25, 15], [12, 15], [0, 0], [1, 0], [0, 15]].every(([grams, dose]) => T.gaugeSpent({ grams, dose }) === BAGS.isSpent({ grams, dose })));
   const data = read("js/data.js"), mcp = read("tools/logbook-mcp.mjs");
   check("the app and the connector both open it", /TOOLS\.bagsOpenedByCup\(state\.purchases/.test(data) && /app\.TOOLS\.bagsOpenedByCup\(snap\.state\.purchases/.test(mcp));
 }
@@ -265,7 +267,7 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
     sheet.includes("adjustStock, freshnessWindow"));
   check("the home card opens it, beside « Brasser »", home.includes('class="btn btn-small btn-subtle ho-grams" data-adjust-stock="') && sheet.includes('closest("[data-adjust-stock]")'));
   check("the end of a bag opens it too: « Il en reste »", end.includes('btn("grams", I18N.t("be_grams"), "btn-subtle")') && end.includes('if (action === "grams") { if (UI.adjustStock) UI.adjustStock(id); return; }'));
-  check("the next bag takes the grams left in the old one", end.includes("const carry = before && before.grams >= 1") && end.includes("remaining_g: bagSize(c) + carry, remaining_at: now"));
+  check("the next bag takes the grams left in the old one", end.includes("const carry = before && before.grams >= 1 && BAGS.isSpent(before)") && end.includes("remaining_g: bagSize(c) + carry, remaining_at: now"));
   const keys = ["be_toast_open_carry", "be_grams", "be_corner_crumbs", "grams_title", "grams_help", "grams_jar", "grams_less", "grams_more", "grams_btn", "grams_aria"];
   check("its words in French and in English", keys.every(k => fr2.includes("    " + k + ": { fr: ") && en.includes("    " + k + ": ")), keys.filter(k => !en.includes("    " + k + ": ")).join());
 }

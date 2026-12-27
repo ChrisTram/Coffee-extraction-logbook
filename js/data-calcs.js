@@ -215,18 +215,27 @@ const DATA_CALCS = (() => {
          unknown, never counted free. */
       const blendG = TOOLS.blendGrams(ext);
       const added = TOOLS.blendParts(ext).map(p => ({ id: p.id, g: p.g, coffee: state.coffees.find(c => c.id === p.id) || null }));
+      /* The price of the bag the cup came from (v10.27), the coffee record
+         only without one: the record follows the LATEST bag, and buying a
+         dearer one raised the price of every past cup. */
+      const perGram = (id, c) => {
+        const bag = bagAtDate(id, ext.date_time);
+        const from = bag && Number(bag.price_vnd) > 0 && Number(bag.bag_size_g) > 0 ? bag : c;
+        return from && Number(from.price_vnd) > 0 && Number(from.bag_size_g) > 0 ? from.price_vnd / from.bag_size_g : 0;
+      };
+      const mainPerGram = coffee ? perGram(ext.coffee_id, coffee) : 0;
       let cost = "", realCost = "";
-      if (coffee && coffee.price_vnd && coffee.bag_size_g && ext.dose_g) {
+      if (mainPerGram && ext.dose_g) {
         if (blendG > 0) {
-          if (added.every(p => p.coffee && p.coffee.price_vnd && p.coffee.bag_size_g)) {
-            cost = Math.round(coffee.price_vnd / coffee.bag_size_g * (ext.dose_g - blendG) +
-              added.reduce((sum, p) => sum + p.coffee.price_vnd / p.coffee.bag_size_g * p.g, 0));
+          if (added.every(p => p.coffee && perGram(p.id, p.coffee))) {
+            cost = Math.round(mainPerGram * (ext.dose_g - blendG) +
+              added.reduce((sum, p) => sum + perGram(p.id, p.coffee) * p.g, 0));
           }
         } else {
-          cost = Math.round(coffee.price_vnd / coffee.bag_size_g * ext.dose_g);
+          cost = Math.round(mainPerGram * ext.dose_g);
           const pct = coffee.real_coffee_pct === "" || coffee.real_coffee_pct === undefined ? 100 : Number(coffee.real_coffee_pct);
           if (pct < 100 && pct > 0) {
-            realCost = Math.round(coffee.price_vnd / (coffee.bag_size_g * pct / 100) * ext.dose_g);
+            realCost = Math.round(mainPerGram * 100 / pct * ext.dose_g);
           }
         }
       }

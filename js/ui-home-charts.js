@@ -811,7 +811,12 @@
       // A blend (v9.56) counts on both its bags, each for its own grams.
       const cups = o.exts.filter(e => TOOLS.drawsFrom(e, id) && (stock.corrected ? String(e.date_time) > String(stock.corrected) : dayOf(e.date_time) >= since))
         .map(e => ({ date_time: e.date_time, grams: TOOLS.gramsFrom(e, id, UI.fallbacks.dose) }));
-      const pace = BAGS.pace(cups, since, todayKey, undefined, UI.awayPeriods());
+      /* The pace reads every cup of the bag, count or not (v10.27), as « Mes
+         cafés » does (js/ui-shelf.js): the same bag ended on two different days. */
+      const start = stock.since || todayKey;
+      const all = o.exts.filter(e => TOOLS.drawsFrom(e, id) && dayOf(e.date_time) >= start)
+        .map(e => ({ date_time: e.date_time, grams: TOOLS.gramsFrom(e, id, UI.fallbacks.dose) }));
+      const pace = BAGS.pace(all, start, todayKey, undefined, UI.awayPeriods());
       // v9.80: the roast's window, when the bag says its roast date.
       const win = BAGS.roastWindow(stock.roastDate, s.coffee.roast);
       return { id: id, since: since, pace: pace, win: win, line: bagLine(s.leftover, cups, since, o.now, pace ? pace.perDay : 0) };

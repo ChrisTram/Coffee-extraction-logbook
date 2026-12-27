@@ -3727,3 +3727,32 @@ cœurs, avec leurs effacements, coûteraient plus que ce qu'elles protègent.
 
 « DERNIERS AJOUTÉS ». L'entrée triait sur le jour de lecture : un vieux café
 relu passait devant un nouveau. Chaque café ajouté porte son jour (`added`).
+
+
+### v10.27 : les grammes et les synchros, passés au crible
+
+Deux relectures ont rejoué le vrai code avec deux appareils simulés.
+
+LES GRAMMES. Cinq cas les faussaient. Le sachet acheté d'avance ne s'ouvrait
+jamais une fois l'ancien fini : la première tasse l'ouvre maintenant, et il
+reprend les derniers grammes. Peser puis brasser dans la même minute n'enlevait
+pas la tasse : `countsBeforeCup` recule la pesée d'une minute. Une tasse saisie
+avant le jour d'ouverture disparaissait : l'ouverture recule jusqu'à elle, y
+compris quand on modifie une tasse (seule exception à la règle de la v9.75).
+« Nouveau sachet » ouvert le jour même prenait la tasse du matin
+(`fullFromNow`). Un café archivé racheté ne reprend plus son vieux reste : seul
+un sachet fini se verse dans le suivant. L'app et le connecteur lisent les
+mêmes fonctions de `TOOLS`.
+
+UNE MIGRATION N'EST PAS UNE SAISIE. La règle de la v10.25 vaut pour toutes les
+lignes : un navigateur neuf rejoue les migrations avant sa première synchro, et
+ses recettes Brikka de départ, datées de maintenant, écrasaient les vraies.
+
+LE SACHET IMPLICITE a un identifiant fixe, `a-` et celui du café : tiré au
+sort, deux appareils en créaient deux. Supprimer le seul sachet d'un café pose
+aussi une pierre sur cet identifiant, sinon il revenait plein.
+
+ACCEPTÉ. Un téléphone dont l'horloge avance de plusieurs minutes peut encore
+l'emporter sur une saisie plus récente faite ailleurs. Deux onglets ouverts hors
+ligne sur le même appareil : le dernier qui enregistre gagne. Deux cas rares,
+dont la correction toucherait au cœur de la synchro.

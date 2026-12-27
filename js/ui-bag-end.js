@@ -366,7 +366,8 @@
            new one (Chris pours the last 4 g into the next bag of the same
            coffee): the new bag starts at its size plus them. */
         const before = DATA.bagGauge(id, fallbacks.dose);
-        const carry = before && before.grams >= 1 ? Math.round(before.grams * 10) / 10 : 0;
+        // Only from a FINISHED bag: an archived coffee may still count grams that are long gone (v10.27).
+        const carry = before && before.grams >= 1 && BAGS.isSpent(before) ? Math.round(before.grams * 10) / 10 : 0;
         await DATA.addPurchase({ coffee_id: id, purchase_date: today, bag_size_g: bagSize(c), price_vnd: c.price_vnd,
           roast_date: "", opened_date: today, ...(sameDay || carry ? { remaining_g: bagSize(c) + carry, remaining_at: now } : {}) });
         // Bought again from the finished shelf: back among the open ones.

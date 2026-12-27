@@ -4250,5 +4250,69 @@ for (const sheet of CSS_SHEETS) {
   console.error = quiet;
 }
 
+// ---------- v10.27: what a sync, a migration or a bag must not lose ----------
+{
+  const quiet27 = console.error; console.error = () => {}; // no IndexedDB here
+  const S = DATA.state, keep = { coffees: S.coffees, extractions: S.extractions, purchases: S.purchases, recipes: S.recipes, settings: S.settings, tombstones: S.tombstones };
+  const clean = () => { S.coffees = []; S.extractions = []; S.purchases = []; S.recipes = []; S.settings = []; S.tombstones = {}; };
+  const today = DATA.localDateToday ? DATA.localDateToday() : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const day = n => new Date(Date.parse(today + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+  const coffee = o => ({ active: 1, species: "arabica", real_coffee_pct: 100, added_date: day(-20), roast_date: "", id: "x", name: "X", bag_size_g: 250, price_vnd: 250000, updated_at: 10, ...o });
+  const bag = o => ({ opened_date: "", roast_date: "", remaining_g: "", remaining_at: "", id: "a1", coffee_id: "x", purchase_date: day(-20), bag_size_g: 250, price_vnd: 250000, updated_at: 10, ...o });
+  const cup = (when, o) => ({ coffee_id: "x", method: "Switch", dose_g: 15, water_g: 225, date_time: when, ...o });
+  const left = () => DATA.bagStock("x", 15).remaining;
+
+  clean();
+  S.recipes = [DATA.normalizeRecipe({ id: "b", name: "B", method: "Brikka", heat_level: 3, water: 100, dose: 14, updated_at: 500 })];
+  DATA.migrateData();
+  check("a migration never dates a recipe now: Chris's own version wins", S.recipes[0].updated_at < 1000, String(S.recipes[0].updated_at));
+
+  clean(); S.coffees = [coffee()]; DATA.migrateData();
+  const first = S.purchases.map(p => p.id).join();
+  clean(); S.coffees = [coffee()]; DATA.migrateData();
+  check("two devices make the same bag of a new coffee", first === "a-x" && S.purchases.map(p => p.id).join() === first, first);
+  await DATA.deletePurchase("a-x"); DATA.migrateData();
+  check("a coffee's only bag, deleted, does not come back", S.purchases.length === 0);
+
+  clean(); S.recipes = [DATA.normalizeRecipe({ id: "r", name: "R", method: "Switch", dose: 16, updated_at: 500 })];
+  const sheet = DATA.csvParse(DATA.csvRecipes()); sheet[0].dose_g = 13;
+  check("a recipe changed in its CSV is seen as changed", DATA.analyzeImport(DATA.csvSerialize(sheet, DATA.RECIPE_COLS)).modified === 1);
+
+  clean(); S.tombstones = { extractions: { e9: Date.now() + 60000 } };
+  const back = await DATA.restoreExtraction({ id: "e9", ...cup(today + "T08:00") });
+  check("an undone deletion always comes after its tombstone", back.updated_at > S.tombstones.extractions.e9);
+
+  clean(); S.coffees = [coffee()];
+  S.purchases = [bag({ opened_date: day(-15), remaining_g: 2, remaining_at: day(-3) + "T09:00" }), bag({ id: "a2", purchase_date: day(-10) })];
+  await DATA.addExtraction(cup(day(-1) + "T08:00"));
+  check("the old bag finished, the one bought ahead opens and takes the last grams", S.purchases[1].opened_date === day(-1) && left() === 237, left() + " " + S.purchases[1].opened_date);
+
+  clean(); S.coffees = [coffee()]; S.purchases = [bag({ opened_date: day(-15) }), bag({ id: "a2", purchase_date: day(-10) })];
+  await DATA.addExtraction(cup(day(-1) + "T08:00"));
+  check("it still waits while the old one runs", S.purchases[1].opened_date === "" && left() === 235);
+
+  clean(); S.coffees = [coffee()]; S.purchases = [bag({ opened_date: day(-15), remaining_g: 180, remaining_at: day(-1) + "T09:00" })];
+  await DATA.addExtraction(cup(day(-1) + "T09:00"));
+  check("a cup of the same minute as the count comes off it", left() === 165, String(left()));
+
+  clean(); S.coffees = [coffee()]; S.purchases = [bag()];
+  const late = await DATA.addExtraction(cup(day(-1) + "T08:00"));
+  await DATA.editExtraction(late.id, { ...late, date_time: day(-2) + "T08:00" });
+  await DATA.addExtraction(cup(day(-4) + "T08:00"));
+  check("a cup moved or entered before the opening still counts", left() === 220 && S.purchases[0].opened_date === day(-4), left() + " " + S.purchases[0].opened_date);
+
+  clean(); S.coffees = [coffee()]; S.purchases = [bag({ opened_date: day(-15), remaining_g: 16, remaining_at: day(-1) + "T09:00" })];
+  await DATA.addExtraction(cup(today + "T00:00"));
+  await DATA.addPurchase({ coffee_id: "x", purchase_date: today, bag_size_g: 250, price_vnd: 300000, opened_date: today });
+  check("this morning's cup stays on the old bag", left() === 250, String(left()));
+
+  clean(); S.coffees = [coffee({ price_vnd: 300000 })];
+  S.purchases = [bag({ opened_date: day(-15), price_vnd: 200000 }), bag({ id: "a2", purchase_date: day(-2), opened_date: day(-2), price_vnd: 300000 })];
+  check("a dearer bag leaves the past cups at their price",
+    DATA.calcs(cup(day(-10) + "T08:00")).cup_cost_vnd === 12000 && DATA.calcs(cup(day(-1) + "T08:00")).cup_cost_vnd === 18000);
+  Object.assign(S, keep);
+  console.error = quiet27;
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

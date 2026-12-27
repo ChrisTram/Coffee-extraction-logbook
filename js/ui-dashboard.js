@@ -329,11 +329,13 @@
     return machines.size < 2 ? "empty_duel_one_machine" : "empty_duel";
   }
 
-  /* The caffeine of a cup, estimated from its dose and its coffee. */
-  const caffeineOf = e => {
-    const coffee = DATA.coffeeOf(e);
-    return caffeineMg(e.dose_g || 0, coffee ? coffee.species : "", coffee ? coffee.real_coffee_pct : 100);
-  };
+  /* The caffeine of a cup, estimated from its dose and its coffee. A blend
+     (v10.27) counts each coffee for its own grams: 11 g of robusta under 4 g of
+     arabica was read as 15 g of arabica. */
+  const caffeineOf = e => [{ id: e.coffee_id, g: TOOLS.gramsFrom(e, e.coffee_id, 0) }].concat(TOOLS.blendParts(e)).reduce((sum, p) => {
+    const coffee = DATA.state.coffees.find(c => c.id === p.id);
+    return sum + caffeineMg(p.g || 0, coffee ? coffee.species : "", coffee ? coffee.real_coffee_pct : 100);
+  }, 0);
 
   /* THE HOME (L1, v9.21). Three questions: where are my open coffees
      (js/ui-home-open.js), what did I drink (the last cup), how is my week

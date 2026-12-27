@@ -177,8 +177,35 @@ const TOOLS = (() => {
      while the old one runs. The « no cup since » guard keeps old bags
      recorded without an opening date as they are: opening them now would
      restart their stock from full. Pure: returns the bags to write, with
-     their new date, and changes nothing. */
-  function bagsOpenedByCup(purchases, extractions, cup) {
+     their new date, and changes nothing.
+
+     Two more cases (v10.27), both of which lost grams:
+     - THE OLD BAG IS FINISHED. A bag bought ahead waited behind it for ever,
+       and the home stayed at 0 g. `gaugeOf(id)` (DATA.bagGauge, before this
+       cup) says so; the bag that waited longest is then opened. The grams the
+       old one still holds go into it, as when a bag is opened from the end of
+       a bag (v9.93), and so does nothing of that day's earlier cups.
+     - A CUP ENTERED LATE, before the day the only bag was opened: it can only
+       come from that bag, whose opening moves back to it. */
+  const LAST_CUP_SHARE = 0.75; // as BAGS.isSpent (js/bags.js), a test keeps them equal
+  const gaugeSpent = g => !!g && (g.dose > 0 ? g.grams < g.dose * LAST_CUP_SHARE : g.grams <= 0);
+  const minuteBefore = t => new Date(Date.parse(String(t).slice(0, 16) + ":00Z") - 60000).toISOString().slice(0, 16);
+  function nextBagOf(id, purchases, extractions, cup, day, gaugeOf) {
+    const own = (purchases || []).filter(a => a && a.coffee_id === id && String(a.purchase_date || "").slice(0, 10) <= day);
+    const old = own.filter(a => a.opened_date && String(a.opened_date).slice(0, 10) <= day)
+      .sort((a, b) => String(b.opened_date).localeCompare(String(a.opened_date)))[0];
+    const next = own.filter(a => !a.opened_date && old && String(a.purchase_date) >= String(old.purchase_date))
+      .sort((a, b) => String(a.purchase_date).localeCompare(String(b.purchase_date)))[0];
+    const others = (extractions || []).filter(e => e && e.id !== cup.id && drawsFrom(e, id));
+    if (!next || !gaugeOf || others.some(e => String(e.date_time) > String(cup.date_time))) return null;
+    const gauge = gaugeOf(id);
+    if (!gaugeSpent(gauge)) return null;
+    const carry = gauge.grams >= 1 ? Math.round(gauge.grams * 10) / 10 : 0;
+    const sameDay = others.some(e => String(e.date_time).slice(0, 10) === day);
+    const counted = (carry || sameDay) && Number(next.bag_size_g) > 0 && !next.remaining_at;
+    return { ...next, opened_date: day, ...(counted ? { remaining_g: Number(next.bag_size_g) + carry, remaining_at: minuteBefore(cup.date_time) } : {}) };
+  }
+  function bagsOpenedByCup(purchases, extractions, cup, gaugeOf) {
     if (!cup || !cup.coffee_id) return [];
     const day = String(cup.date_time || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
@@ -187,7 +214,17 @@ const TOOLS = (() => {
     ids.forEach(id => {
       const bags = (purchases || []).filter(a => a && a.coffee_id === id && String(a.purchase_date || "").slice(0, 10) <= day &&
         !(a.opened_date && String(a.opened_date).slice(0, 10) > day));
-      if (!bags.length || bags.some(a => a.opened_date)) return;
+      if (!bags.length) {
+        const later = (purchases || []).filter(a => a && a.coffee_id === id && a.opened_date && String(a.purchase_date || "").slice(0, 10) <= day)
+          .sort((a, b) => String(a.opened_date).localeCompare(String(b.opened_date)))[0];
+        if (later) out.push({ ...later, opened_date: day });
+        return;
+      }
+      if (bags.some(a => a.opened_date)) {
+        const next = nextBagOf(id, purchases, extractions, cup, day, gaugeOf);
+        if (next) out.push(next);
+        return;
+      }
       const bag = bags.slice().sort((a, b) => String(b.purchase_date).localeCompare(String(a.purchase_date)))[0];
       const since = String(bag.purchase_date || "").slice(0, 10);
       const drawn = (extractions || []).some(e => e && e !== cup && e.id !== cup.id && drawsFrom(e, id) &&
@@ -195,6 +232,26 @@ const TOOLS = (() => {
       if (!drawn) out.push({ ...bag, opened_date: day });
     });
     return out;
+  }
+
+  /* THE CUP OF THE SAME MINUTE (v10.27). The stock subtracts the cups AFTER the
+     manual count, to the minute: « Ajuster » then « Brasser » in one go gave
+     both the same minute, and the cup was never taken off. A cup saved after
+     the count comes after it: the count moves one minute back. */
+  function countsBeforeCup(purchases, cup) {
+    if (!cup || !cup.date_time) return [];
+    return (purchases || []).filter(a => a && a.remaining_at && String(a.remaining_at) === String(cup.date_time) && drawsFrom(cup, a.coffee_id))
+      .map(a => ({ ...a, remaining_at: minuteBefore(a.remaining_at) }));
+  }
+  /* A BAG OPENED TODAY, AFTER A CUP OF TODAY (v10.27): bags count by day, so the
+     morning's cup, from the old bag, came off the new one. The new bag is then
+     marked full at this minute, as the end of a bag does (js/ui-bag-end.js).
+     Not when the old bag is short of it: that cup came from the new one. */
+  function fullFromNow(bag, extractions, gauge, now) {
+    const today = String(now).slice(0, 10);
+    if (!gauge || !(gauge.remaining >= 0) || bag.remaining_at || !(Number(bag.bag_size_g) > 0) || String(bag.opened_date).slice(0, 10) !== today) return {};
+    return (extractions || []).some(e => drawsFrom(e, bag.coffee_id) && String(e.date_time).slice(0, 10) === today)
+      ? { remaining_g: Number(bag.bag_size_g), remaining_at: now } : {};
   }
 
   /* WHAT A COFFEE IS, IN A FEW WORDS (v9.67, Chris: « des badges descriptifs
@@ -307,5 +364,5 @@ const TOOLS = (() => {
 
   return { average, localDateKey, versionSite, versionedUrl, escapeHtml, awayParse, awaySerialize, isAway, awayDaysBetween,
     blendParts, blendGrams, isBlend, drawsFrom, gramsFrom, parseDuration, WATERS, waterChoices, lastWater,
-    bagsOpenedByCup, coffeeTraits, coffeeBadges };
+    bagsOpenedByCup, countsBeforeCup, fullFromNow, gaugeSpent, coffeeTraits, coffeeBadges };
 })();
