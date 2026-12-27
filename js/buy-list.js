@@ -269,6 +269,12 @@ const BUY_SHOPS = {
   "EaTu Cafe": { delivery: "J&T dans tout le pays, 18 000 ₫ au Đắk Lắk et 25 000 ₫ ailleurs jusqu'à 3 kg, délai non dit" },
   "DaLaVi": { delivery: "Port offert dès 1 000 000 ₫" },
   "Farmer Coffee": { delivery: "Port offert dès 1 000 000 ₫" },
+  "B'rule Coffee": { delivery: "Port offert dès 300 000 ₫" },
+  "Cà Phê Sạch Vũng Tàu": { delivery: "3 à 5 jours en province" },
+  "Gia Nguyên Roastery": { delivery: "1 à 2 jours ouvrés à Đà Nẵng, 3 à 5 ailleurs, port offert dès 500 000 ₫" },
+  "Phin Lady": { delivery: "Par Farmers Market : 2 h en ville, 24 h en périphérie" },
+  "TheorganiKcoffee": { delivery: "Par Farmers Market : 2 h en ville, 24 h en périphérie" },
+  "Eros": { delivery: "Par Epicure : 12 à 24 h au centre de Hồ Chí Minh, port offert dès 3 000 000 ₫" },
 };
 
 // The coffees: filled by js/buy-*.js, loaded after this file.

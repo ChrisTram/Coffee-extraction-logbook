@@ -344,6 +344,16 @@ BUY_LIST.push(
     sizes: [[200, 875000], [500, 1750000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1095960494/57223434385"]], beans: "ask", crowd: [5, 1,3, 3],
     recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5. Très cher : garde-le pour une occasion." },
+  { id: "monstera-peru-gesha-jhisela-sanchez-natural", kind: "gesha", name: "Peru Gesha, Jhisela Sanchez Natural", roaster: "Monstera Coffee Roastery", species: "arabica",
+    origin: "Pérou", process: "Natural", roast: 1, notes: "Floral, baies, gingembre",
+    sizes: [[120, 272000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
+    links: [["Site", "https://monstera.coffee/product/peru-gesha-jhisela-sanchez-natural/"]], beans: "ask",
+    recipes: ["one-and-done", "tetsu-devil"], verdict: "ok", why: "Ton Gesha Jibabu a fait 7 à 8,5. Boîte de 120 g ou sachet de 200 g pour un seul prix affiché : choisis le format et vérifie." },
+  { id: "xliii-nueva-alianza-inca-gesha-recolte-2026", kind: "gesha", name: "Nueva Alianza Inca Gesha (récolte 2026)", roaster: "XLIII Coffee", species: "arabica",
+    origin: "Cusco, La Convención, Pérou", process: "Lavé", roast: null,
+    sizes: [[100, 600000], [250, 1500000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
+    links: [["Site", "https://xliiicoffee.com/en/product/nueva-alianza-inca-gesha-100gram/"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5, mais celui-ci coûte cher. 100 g suffisent pour goûter." },
 
   // ---- Piste acidité : clairs, vifs et fins ----
   { id: "dzungcapu-yirgacheffe", kind: "acidity", name: "Ethiopia Yirgacheffe G1 Washed, New Crop", roaster: "DzungCapu", species: "arabica",
