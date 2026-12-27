@@ -617,6 +617,26 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   const v = Number(DATA.currentSettings().schema_version);
   check("the schema version is written afterwards", v > 0, String(v));
   check("it is stamped like the rest", DATA.state.settings[0].updated_at > 0);
+  /* v10.25: stamped « now », the settings of a device opened late erased, on the
+     server too, what the others had chosen since: the dose, the coffees put aside. */
+  {
+    const chosen = DATA.normalizeSettings({ dose_g: 17, buy_saved: "bmr-a,bmr-b", schema_version: v, updated_at: 5000 });
+    const meets = mine => mergePayloads(sanitisePayload({ tables: { settings: [chosen] } }), sanitisePayload({ tables: { settings: [mine] } }), 9000).tables.settings[0];
+    before();
+    DATA.state.settings = [DATA.normalizeSettings({ schema_version: v - 1, updated_at: 4000 })];
+    DATA.migrateData();
+    check("a device opened late catches up without erasing later settings", meets(DATA.state.settings[0]).buy_saved === "bmr-a,bmr-b", JSON.stringify(meets(DATA.state.settings[0])));
+    check("and its version still beats the same row without it", DATA.state.settings[0].updated_at === 4001 && Number(DATA.state.settings[0].schema_version) === v);
+    before();
+    DATA.migrateData();
+    check("a brand-new device neither", meets(DATA.state.settings[0]).buy_saved === "bmr-a,bmr-b", String(DATA.state.settings[0].updated_at));
+    before();
+    DATA.state.settings = [DATA.normalizeSettings({ schema_version: v })];
+    DATA.migrateData();
+  }
+  before();
+  DATA.state.settings = [];
+  DATA.migrateData();
 
   /* Replaying must do NOTHING: otherwise a setting put back by hand would fall back
      to the migrated value on the next load. */

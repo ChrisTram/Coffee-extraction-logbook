@@ -581,11 +581,18 @@ const DATA_MIGRATIONS = (() => {
     function applySchema() {
       const version = Number(currentSettings().schema_version) || 0;
       if (version >= CURRENT_SCHEMA) return false;
+      /* ONE MILLISECOND LATER, NOT « NOW » (v10.25). All the settings share one
+         row: stamped now, a device opened after the others erased what they
+         had chosen since (dose, trips, coffees put aside), on the server too.
+         One more than before still beats the same row without the version,
+         and loses to any choice really made later. */
+      const before = Number(currentSettings().updated_at) || 0;
       SCHEMA_STEPS.filter(p => p.v > version).forEach(p => p.apply(version));
-      state.settings = [stampRow(normalizeSettings({
+      state.settings = [normalizeSettings({
         ...currentSettings(),
         schema_version: CURRENT_SCHEMA,
-      }))];
+        updated_at: before + 1,
+      })];
       return true;
     }
 

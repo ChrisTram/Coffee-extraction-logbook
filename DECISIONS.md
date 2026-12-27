@@ -3710,3 +3710,20 @@ que la fiche ne l'écrit pas.
 LA CARTE DIT MOINS. Goûts, étiquettes, prix, liens. L'avis, les recettes, les
 grains et le jour de lecture passent sous « Détails » ; sans notes de goût,
 l'avis reste visible, sinon la carte serait muette.
+
+
+### v10.25 : une montée de version n'est pas un choix
+
+LE TAMPON D'UNE MILLISECONDE. Tous les réglages tiennent sur une ligne, et la
+plus récente gagne. La montée de schéma la tamponnait à l'heure du moment : un
+ordinateur ouvert le lendemain, avec ses vieux réglages, l'emportait sur les
+cœurs posés la veille au téléphone, et le serveur suivait. `applySchema` ajoute
+maintenant une milliseconde au tampon d'avant : la version voyage, un vrai choix
+fait ailleurs garde la main.
+
+CE QUI RESTE VRAI. Deux appareils qui changent un réglage hors ligne : le
+dernier gagne pour toute la ligne, cœurs compris. Des lignes à part pour les
+cœurs, avec leurs effacements, coûteraient plus que ce qu'elles protègent.
+
+« DERNIERS AJOUTÉS ». L'entrée triait sur le jour de lecture : un vieux café
+relu passait devant un nouveau. Chaque café ajouté porte son jour (`added`).

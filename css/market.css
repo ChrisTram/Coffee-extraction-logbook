@@ -129,6 +129,12 @@
   .mk-menu-tags { left: 14px; right: 14px; }
   .mk-group-links { margin-left: 0; }
   .mk-letter-go { min-width: 44px; min-height: 44px; }
+  /* Outside the card: the margin of the page, not the card's. */
+  .mk-letters { margin-inline: -12px; padding-inline: 12px; }
+}
+@media (max-width: 380px) {
+  .mk-tab { padding: 0 4px; font-size: 0.8rem; }
+  .mk-tab .mk-n { display: none; }
 }
 
 /* THE LATEST CUPS, in the entry form (js/ui-recent-cups.js). */

@@ -116,7 +116,7 @@ for(const f of files){const a=JSON.parse(R(join(OUT,f),"utf8"));updates.push(...
   let id=(PRE[roaster]||slug(roaster).split("-").slice(0,/^(ca|cao|la|le|the|son|mountain|blue|fine|from|sai|nam|tam|hello|phuc|me|king|1864)-/.test(slug(roaster)+"-")?2:1).join("-"))+"-"+slug(name.replace(new RegExp("^"+roaster.split(" ")[0]+" ","i"),"")).slice(0,42).replace(/-$/,"");
   while(add.some(e=>e.id===id)||OLD.some(e=>e.id===id))id+="-b";
   const links=[[/shopee/.test(url)?"Shopee":/43factory/.test(url)?"43 Factory":"Site",c.url]];if(c.shopee_url)links.push(["Shopee",c.shopee_url]);
-  const e={id,kind,name,roaster,species,origin:origin(c.origin),process:P,roast:ro,notes:cap(N.join(", ")),sizes,price,read:c.read_on||TODAY,links,beans,recipes:rec,verdict,why:W1.map(s=>s.trim()).filter(Boolean).map(s=>/[.!?]$/.test(s)?s:s+".").join(" ")};
+  const e={id,kind,name,roaster,species,origin:origin(c.origin),process:P,roast:ro,notes:cap(N.join(", ")),sizes,price,read:c.read_on||TODAY,added:TODAY,links,beans,recipes:rec,verdict,why:W1.map(s=>s.trim()).filter(Boolean).map(s=>/[.!?]$/.test(s)?s:s+".").join(" ")};
   if(c.stock==="in")e.stock="in"; if(c.roaster.startsWith("43 F"))Object.assign(e,{delivery:"2 à 3 jours ouvrés, depuis Đà Nẵng"});
   if(/7[\u2013-]15 ngày/.test(c.delivery_text||"")&&/Roastology/.test(roaster))e.delivery="Sur commande, 7 à 15 jours";
   e._p100=p100;e._src=f[0];

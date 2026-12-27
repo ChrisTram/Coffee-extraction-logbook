@@ -306,7 +306,7 @@ BUY_LIST.push(
     recipes: ["one-and-done"], verdict: "ok", why: "Citron : pour ta piste acidité, vif en bouche. 100 g suffisent pour goûter." },
   { id: "andao-kenya-nyeri-faq-aa", kind: "africa", name: "Kenya Nyeri FAQ AA", roaster: "ANDAO Coffee Roastery", species: "arabica",
     origin: "Kenya", process: "Lavé, SL28, SL34", roast: 1, notes: "Baies, cassis, aubépine, cèdre",
-    sizes: [[250, 300000]], read: "2026-12-27",
+    sizes: [[250, 300000]], read: "2026-12-27", added: "2026-12-27",
     links: [["Site", "https://andaocoffee.com/coffee/kenya-nyeri-aa/"]], beans: "yes",
     recipes: ["one-and-done", "tetsu-devil"], verdict: "ok", why: "Commande par WhatsApp." },
 
@@ -518,7 +518,7 @@ BUY_LIST.push(
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "risky", why: "Sans caféine, pour le soir : doux, malté, sans amertume d'après la fiche. Mais envoyé de Corée, au prix de quatre décas d'ici, et jamais vendu par cette boutique (la marque y est traduite « Chai xanh »). Ni procédé ni date de torréfaction écrits." },
   { id: "andao-colombia-huila-decaf", kind: "decaf", name: "Colombia Huila Decaf", roaster: "ANDAO Coffee Roastery", species: "arabica",
     origin: "Colombie", process: "Décaféiné à la canne à sucre", roast: 2, notes: "Beurre, cacahuète grillée, caramel, chocolat noir",
-    sizes: [[250, 390000]], read: "2026-12-27",
+    sizes: [[250, 390000]], read: "2026-12-27", added: "2026-12-27",
     links: [["Site", "https://andaocoffee.com/coffee/colombia-huila-decaf/"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Caramel et chocolat noir en medium, sans caféine. Commande par WhatsApp." },
 

@@ -48,6 +48,7 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   // The ceiling is a wild civet at 9 300 000 for 250 g, read on its page.
   const far = BUY_LIST.filter(c => buyPer100(c) && (buyPer100(c) < 10000 || buyPer100(c) > 4000000)).map(c => c.id + " " + buyPer100(c));
   check("so are the prices per 100 g", far.length === 0, far.join());
+  check("the coffees of v10.24 on say the day they came in", BUY_LIST.filter(c => c.added).length >= 140 && BUY_LIST.every(c => !c.added || /^2026-\d\d-\d\d$|^20(2[7-9]|3\d)-\d\d-\d\d$/.test(c.added)));
   check("each reading day is a real day, not to come", BUY_LIST.every(c => /^2026-\d\d-\d\d$/.test(buyReadOn(c)) && !isNaN(new Date(buyReadOn(c)))));
   check("in stock and sold out never together", !BUY_LIST.some(c => c.out && c.stock));
   const same = new Map();

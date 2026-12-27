@@ -25,8 +25,9 @@
 
   /* `view`: "coffees", "houses" or "aside". `house`: "" is all of them, only
      among the coffees. `table`: how the coffees put aside show, null until
-     Chris says (a table on a wide screen, cards on a phone). */
-  const state = { view: "coffees", q: "", chosen: {}, sort: "best", houseSort: "az", house: "", table: null, shown: STEP, list: [] };
+     Chris says (a table on a wide screen, cards on a phone). `back`: where the
+     page was when a house was opened, to come back to the same place. */
+  const state = { view: "coffees", q: "", chosen: {}, sort: "best", houseSort: "az", house: "", table: null, shown: STEP, list: [], back: null };
   BUY_FACETS.forEach(g => { state.chosen[g.id] = new Set(); });
 
   // Inside the screen: drawn by this file, so looked up in it.
@@ -45,15 +46,27 @@
     // Already painted here: the write does not draw the screen again, the open details stay open.
     drawnFor = signature(next);
     DATA.updateSettings({ buy_saved: next.join() });
-    if (state.view === "aside") { update(); return; }
+    if (state.view === "aside") {
+      update();
+      // The row is gone at once: one tap brings it back.
+      if (had.includes(id)) {
+        UI.toastAction(I18N.t("mk_unsaved", { c: BUY_LIST.find(c => c.id === id).name }), I18N.t("toast_undo"), () => {
+          if (savedIds().includes(id)) return;
+          DATA.updateSettings({ buy_saved: had.filter(x => x === id || savedIds().includes(x)).concat(savedIds().filter(x => !had.includes(x))).join() });
+          drawnFor = signature(savedIds());
+          update();
+        });
+      }
+      return;
+    }
     paintSaved();
   }
   function paintSaved() {
     const ids = new Set(savedIds());
     all("[data-mk-save]").forEach(b => {
-      const on = ids.has(b.dataset.mkSave), c = BUY_LIST.find(x => x.id === b.dataset.mkSave);
-      setPressed(b, on);
-      b.title = I18N.t(on ? "mk_unsave" : "mk_save", { c: c.name });
+      // One label, pressed or not: a reader that says both would contradict itself.
+      setPressed(b, ids.has(b.dataset.mkSave));
+      b.title = I18N.t("mk_save", { c: BUY_LIST.find(x => x.id === b.dataset.mkSave).name });
       b.setAttribute("aria-label", b.title);
     });
     at("#mk-n-aside").textContent = BUY_LIST.filter(c => ids.has(c.id)).length || "";
@@ -79,7 +92,7 @@
       crowd: (a, b) => buyCrowd(b).month - buyCrowd(a).month || buyCrowd(b).sold - buyCrowd(a).sold || buyOrder(a, b),
       // Five stars from three buyers say little: the marks with some sales behind them come first.
       mark: (a, b) => (buyCrowd(b).proven - buyCrowd(a).proven) || buyCrowd(b).mark - buyCrowd(a).mark || buyCrowd(b).month - buyCrowd(a).month || buyOrder(a, b),
-      new: (a, b) => buyReadOn(b).localeCompare(buyReadOn(a)) || buyOrder(a, b) }[state.sort];
+      new: (a, b) => (b.added || "").localeCompare(a.added || "") || buyReadOn(b).localeCompare(buyReadOn(a)) || buyOrder(a, b) }[state.sort];
     return list.slice().sort(by);
   }
 
@@ -252,21 +265,22 @@
   function update() {
     // A region without its country would filter unseen.
     BUY_FACETS.forEach(g => { if (g.needs && !state.chosen[g.needs[0]].has(g.needs[1])) state.chosen[g.id].clear(); });
-    const f = found(), ids = savedIds(), aside = state.view === "aside";
-    const mine = c => !aside || ids.includes(c.id);
-    const said = f.said.filter(mine), list = f.list.filter(mine);
+    const ids = savedIds(), aside = state.view === "aside";
+    // Put aside, all of them show: what was searched and chosen waits for the other tabs. At a house, everything counts its coffees only.
+    const f = aside ? null : found(), mine = c => (aside ? ids.includes(c.id) : !state.house || c.roaster === state.house);
+    const said = (aside ? BUY_LIST : f.said).filter(mine), list = aside ? said : f.list.filter(mine);
     paintTags(said);
     state.houses = buyHouses(list);
-    state.list = sorted(state.house ? list.filter(c => c.roaster === state.house) : list);
+    state.list = sorted(list);
     // A handful of coffees put aside: nothing to look for among them.
-    at(".mk-moods").hidden = at(".mk-menus").hidden = aside;
+    at(".mk-moods").hidden = at(".mk-menus").hidden = at("#mk-search").hidden = at("#mk-chips").hidden = aside;
     all("[data-mk-tab]").forEach(b => setPressed(b, b.dataset.mkTab === state.view));
     const houses = state.view === "houses", sort = at("#mk-sort"), h = state.houses.length;
     const options = (houses ? HOUSE_SORTS : SORTS).map(([v, k]) => '<option value="' + v + '">' + attr(I18N.t(k)) + "</option>").join("");
     if (sort.dataset.of !== state.view) { sort.innerHTML = options; sort.dataset.of = state.view; }
     sort.value = houses ? state.houseSort : state.sort;
-    at("#mk-found").textContent = I18N.t("mk_found", { c: count(list.length), h: h, s: h > 1 ? "s" : "" });
-    at("#mk-clear").hidden = !chosenCount() && !state.q;
+    at("#mk-found").textContent = state.house ? count(list.length) : I18N.t("mk_found", { c: count(list.length), h: h, s: h > 1 ? "s" : "" });
+    at("#mk-clear").hidden = aside || (!chosenCount() && !state.q);
     drawCards();
     paintSaved();
   }
@@ -275,10 +289,22 @@
 
   // Another view, or a house: from its top when the page was further down.
   function go(view, house) {
+    const left = state.house, back = state.back;
+    if (house && !left) state.back = { view: state.view, y: window.scrollY, shown: state.shown };
+    else if (!house) state.back = null;
     state.view = view;
     state.house = house || "";
-    if (view === "aside") { clearTags(); state.q = at("#mk-search").value = ""; }
+    // Back from a house: the same place in the list, the same house under the finger.
+    if (left && !house && back && back.view === view) {
+      state.shown = back.shown;
+      update();
+      const same = all("[data-mk-house]").find(b => b.dataset.mkHouse === left);
+      if (same) same.focus({ preventScroll: true });
+      window.scrollTo({ top: back.y, behavior: "instant" });
+      return;
+    }
     changed();
+    if (house) at(".mk-back").focus({ preventScroll: true });
     const top = at("#mk-body").getBoundingClientRect().top + window.scrollY - 12;
     if (window.scrollY > top || house) window.scrollTo({ top: Math.min(top, document.documentElement.scrollHeight) });
   }
@@ -322,14 +348,15 @@
     update();
   }
 
-  /* Opens the screen on something: a house, words, tags ({ caffeine: "decaf" }).
+  /* Opens the screen on something: a tab, a house, words, tags ({ caffeine: "decaf" }).
      The filters start from scratch. */
   function showMarket(on) {
     const o = on || {};
     BUY_FACETS.forEach(g => { state.chosen[g.id] = new Set(o.tags && o.tags[g.id] ? [o.tags[g.id]] : []); });
     state.q = o.q || "";
     state.house = o.house || "";
-    state.view = "coffees";
+    state.view = o.view || "coffees";
+    state.back = null;
     state.sort = "best";
     state.shown = STEP;
     drawnFor = "";
@@ -392,10 +419,14 @@
         return;
       }
       if (from("#mk-clear")) {
+        // The sort of a way in goes with it; one chosen by hand stays.
+        if (all("[data-mk-mood]").some(b => b.getAttribute("aria-pressed") === "true")) state.sort = "best";
         clearTags();
         state.q = "";
         at("#mk-search").value = "";
         changed();
+        // The button just hid: the keyboard goes back to the search.
+        at("#mk-search").focus({ preventScroll: true });
         return;
       }
       const recipe = from("[data-buy-recipe]");
@@ -408,7 +439,7 @@
     });
     document.addEventListener("click", ev => {
       all(".mk-menu[open]").forEach(d => { if (!d.contains(ev.target)) d.open = false; });
-      if (ev.target.closest && ev.target.closest("[data-open-market]")) showMarket();
+      if (ev.target.closest && ev.target.closest("[data-open-market]")) showMarket({ view: "houses" });
     });
   }
 

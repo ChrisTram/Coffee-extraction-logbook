@@ -341,7 +341,7 @@ BUY_LIST.push(
     recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5, mais celui-ci coûte cher." },
   { id: "blue-in-peru-gesha-la-huaca-anaerobic", kind: "gesha", name: "Peru Gesha Finca La Huaca Anaerobic Washed", roaster: "Blue in Green", species: "arabica",
     origin: "Pérou", process: "Anaerobic lavé, Gesha", roast: 0, notes: "Fleurs, fruits à noyau mûrs, miel",
-    sizes: [[200, 875000], [500, 1750000]], read: "2026-12-27", stock: "in",
+    sizes: [[200, 875000], [500, 1750000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1095960494/57223434385"]], beans: "ask", crowd: [5, 1,3, 3],
     recipes: ["one-and-done"], verdict: "risky", why: "Ton Gesha Jibabu a fait 7 à 8,5. Très cher : garde-le pour une occasion." },
 
@@ -473,7 +473,7 @@ BUY_LIST.push(
     recipes: ["one-and-done"], verdict: "risky", why: "Le même lot en grains peaberry. Très cher." },
   { id: "9min-peru-montegrande", kind: "acidity", name: "Peru Cajamarca Jaén Montegrande", roaster: "9 Minutes to Miracle", species: "arabica",
     origin: "Jaén, Cajamarca, Pérou", process: "Lavé, Caturra, Typica", roast: 0, notes: "Mandarine, abricot, canne à sucre, thé noir",
-    sizes: [[200, 203000]], read: "2026-12-27", stock: "in",
+    sizes: [[200, 203000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/975949949/45723035040"]], beans: "ask", crowd: [5, 1,13, 13],
     recipes: ["one-and-done"], verdict: "ok", why: "Mandarine et abricot, clair mais annoncé doux plutôt que vif." },
 );
