@@ -1,17 +1,16 @@
-/* CAFÉS À ACHETER (v10.17): every coffee of the purchase research, browsed by
- * house. Chris: « un menu accessible depuis le menu principal qui me permet
- * de parcourir tous les cafés que tu as trouvés, bien trié par maison ».
+/* CAFÉS À ACHETER (v10.17, redrawn in v10.23): every coffee of the purchase
+ * research. Chris: « un menu accessible depuis le menu principal qui me permet
+ * de parcourir tous les cafés que tu as trouvés, bien trié par maison », then
+ * « améliore bien le catalogue, qu'il soit intuitif, pratique ».
  *
- *   - on top, the search and the tags (js/buy-facets.js). Each tag says how
- *     many coffees it would leave, with the other groups as they are;
- *   - on the left, the houses, by letter, with what is left of each;
- *   - on the right, the coffees of the chosen house, or of all of them.
+ *   - three tabs: the coffees, the houses, the coffees put aside (synced, the
+ *     settings column buy_saved), which compare in a table;
+ *   - the ways in (BUY_MOODS, js/buy-facets.js): one tap for a set of tags;
+ *   - then the menus of tags, each saying how many coffees it would leave,
+ *     and what is chosen, each with its cross.
  *
- * On a phone the houses fill the screen, and a tap opens the coffees over
- * them, with a way back. The recipe side (« quel café pour cette recette »)
- * stays in the Guide, js/ui-buy.js.
- *
- * 2,000 coffees and more: the cards come by 24, never all at once. */
+ * The recipe side (« quel café pour cette recette ») stays in the Guide,
+ * js/ui-buy.js. 2,500 coffees: the cards come by 24, never all at once. */
 "use strict";
 
 (() => {
@@ -20,10 +19,14 @@
   const { badgesHtml, recipeLinks, dong, readDay } = UI.buyParts;
   const attr = TOOLS.escapeHtml;
   const STEP = 24;
-  const SORTS = [["house", "mk_sort_house"], ["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["mark", "mk_sort_mark"], ["new", "mk_sort_new"]];
+  const SORTS = [["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["mark", "mk_sort_mark"], ["new", "mk_sort_new"]];
+  const HOUSE_SORTS = [["az", "mk_hs_az"], ["many", "mk_hs_many"], ["cheap", "buy_sort_cheap"]];
+  const HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.6-9.2-8.7C1 8 2.7 4.6 6.1 4.6c2.300 0 4.100 1.300 5.900 3.600 1.800-2.300 3.600-3.600 5.900-3.600 3.400 0 5.100 3.400 3.300 6.700C19 15.400 12 20 12 20z"/></svg>';
 
-  // `house`: "" is all of them.
-  const state = { q: "", chosen: {}, sort: "house", house: "", shown: STEP, list: [] };
+  /* `view`: "coffees", "houses" or "aside". `house`: "" is all of them, only
+     among the coffees. `table`: how the coffees put aside show, null until
+     Chris says (a table on a wide screen, cards on a phone). */
+  const state = { view: "coffees", q: "", chosen: {}, sort: "best", houseSort: "az", house: "", table: null, shown: STEP, list: [] };
   BUY_FACETS.forEach(g => { state.chosen[g.id] = new Set(); });
 
   // Inside the screen: drawn by this file, so looked up in it.
@@ -31,6 +34,30 @@
   const all = sel => [...$("#market-content").querySelectorAll(sel)];
   const count = n => I18N.t("buy_count", { n: n.toLocaleString(I18N.locale()), s: n > 1 ? "s" : "" });
   const chosenCount = () => BUY_FACETS.reduce((n, g) => n + state.chosen[g.id].size, 0);
+
+  // ---------- The coffees put aside ----------
+
+  const savedIds = () => DATA.currentSettings().buy_saved.split(",").filter(Boolean);
+  // What the drawing depends on: the badges speak of the logbook, the hearts of what is put aside.
+  const signature = saved => [DATA.state.coffees, DATA.state.purchases, DATA.state.extractions, DATA.state.recipes].map(signatureTable).join("|") + "|" + saved.join() + "|" + I18N.locale();
+  function toggleSaved(id) {
+    const had = savedIds(), next = had.includes(id) ? had.filter(x => x !== id) : had.concat(id);
+    // Already painted here: the write does not draw the screen again, the open details stay open.
+    drawnFor = signature(next);
+    DATA.updateSettings({ buy_saved: next.join() });
+    if (state.view === "aside") { update(); return; }
+    paintSaved();
+  }
+  function paintSaved() {
+    const ids = new Set(savedIds());
+    all("[data-mk-save]").forEach(b => {
+      const on = ids.has(b.dataset.mkSave), c = BUY_LIST.find(x => x.id === b.dataset.mkSave);
+      setPressed(b, on);
+      b.title = I18N.t(on ? "mk_unsave" : "mk_save", { c: c.name });
+      b.setAttribute("aria-label", b.title);
+    });
+    at("#mk-n-aside").textContent = BUY_LIST.filter(c => ids.has(c.id)).length || "";
+  }
 
   // ---------- What is found ----------
 
@@ -45,7 +72,7 @@
     return { said, list: said.filter(c => buyFacetsHold(c, state.chosen)) };
   }
   function sorted(list) {
-    const by = { house: buyOrder, best: buyOrder,
+    const by = { best: buyOrder,
       cheap: (a, b) => (Number(!buyPer100(a)) - Number(!buyPer100(b))) || buyPer100(a) - buyPer100(b),
       dear: (a, b) => buyPer100(b) - buyPer100(a),
       // Not read on Shopee, a coffee has nothing to rank: last (js/buy-list.js, buyCrowd).
@@ -105,60 +132,95 @@
   function cardHtml(c, withHouse) {
     const per100 = buyPer100(c);
     const facts = [c.origin, c.process].filter(Boolean).join(" · ");
+    const why = c.why ? '<p class="mk-why">' + attr(c.why) + "</p>" : "";
+    // Without tasting notes, the reason is all there is to read: in sight.
+    const more = (facts ? '<p class="mk-facts">' + attr(facts) + "</p>" : "") + (c.notes ? why : "") + recipeLinks(c) +
+      '<p class="mk-facts">' + attr([I18N.t("buy_beans_" + c.beans), I18N.t("buy_read", { d: readDay(buyReadOn(c)) }), buyDelivery(c).text].filter(Boolean).join(" · ")) + "</p>";
     return '<li class="card mk-card v-' + c.verdict + (c.out ? " is-out" : "") + '">' +
       '<div class="mk-card-head"><h4 class="mk-name">' + attr(c.name) + "</h4>" +
-      (per100 ? '<span class="mk-per100"><b>' + attr(dong(Math.round(per100 / 100) * 100)) + "</b><small>" + attr(I18N.t("mk_per100")) + "</small></span>" : "") + "</div>" +
+      '<button type="button" class="mk-save" aria-pressed="false" data-mk-save="' + attr(c.id) + '">' + HEART + "</button></div>" +
       (withHouse ? '<button type="button" class="mk-house-link" data-mk-house="' + attr(c.roaster) + '">' + attr(c.roaster) + "</button>" : "") +
-      '<p class="mk-tags">' + badgesHtml(c) + cardTags(c) + "</p>" +
-      (facts ? '<p class="mk-facts">' + attr(facts) + "</p>" : "") +
-      (c.notes ? '<p class="mk-notes">' + attr(c.notes) + "</p>" : "") +
-      crowdHtml(c) + (c.why ? '<p class="mk-why">' + attr(c.why) + "</p>" : "") + recipeLinks(c) +
-      '<div class="mk-foot"><p class="mk-price">' + attr(buyPriceText(c) || I18N.t("buy_price_unknown")) + "<small>" +
-      attr([I18N.t("buy_beans_" + c.beans), I18N.t("buy_read", { d: readDay(buyReadOn(c)) })].join(" · ")) + "</small></p>" +
-      '<p class="mk-links">' + c.links.map(([label, url]) => link(label, url, /shopee\.vn/.test(url) ? " is-shopee" : "")).join("") + "</p></div></li>";
+      (c.notes ? '<p class="mk-notes">' + attr(c.notes) + "</p>" : why) +
+      '<p class="mk-tags">' + badgesHtml(c) + cardTags(c) + "</p>" + crowdHtml(c) +
+      '<div class="mk-foot"><p class="mk-price">' + (per100 ? "<b>" + attr(dong(Math.round(per100 / 100) * 100)) + "</b> " + attr(I18N.t("mk_per100")) : "") +
+      "<small>" + attr(buyPriceText(c) || I18N.t("buy_price_unknown")) + "</small></p>" +
+      '<p class="mk-links">' + linksHtml(c) + "</p></div>" +
+      '<details class="mk-detail"><summary>' + attr(I18N.t("mk_details")) + "</summary>" + more + "</details></li>";
+  }
+  const linksHtml = c => c.links.map(([label, url]) => link(label, url, /shopee\.vn/.test(url) ? " is-shopee" : "")).join("");
+
+  /* The coffees put aside, side by side. The lowest price per 100 g and the
+     best mark are said in bold: what one compares first. */
+  function tableHtml(list) {
+    const cheapest = Math.min(...list.map(buyPer100).filter(Boolean)), best = Math.max(...list.map(c => buyCrowd(c).mark));
+    const mark = (on, text) => (on && list.length > 1 ? "<b>" + text + "</b>" : text);
+    const none = '<span class="mk-unsaid">?</span>';
+    const heads = ["coffee", "per100", "bag", "roast", "taste", "mark"].map(k => '<th scope="col">' + attr(I18N.t("mk_c_" + k)) + "</th>").join("");
+    return '<div class="card mk-table-wrap" tabindex="0" role="region" aria-label="' + titleAttr(I18N.t("mk_tab_aside")) + '"><table class="mk-table"><thead><tr>' + heads + "</tr></thead><tbody>" + list.map(c => {
+      const per100 = buyPer100(c), crowd = buyCrowd(c);
+      return '<tr><th scope="row"><button type="button" class="mk-save" aria-pressed="true" data-mk-save="' + attr(c.id) + '">' + HEART + "</button>" + '<span class="mk-t-name">' + attr(c.name) + '</span><button type="button" class="mk-house-link" data-mk-house="' + attr(c.roaster) + '">' + attr(c.roaster) + "</button>" +
+        (c.out ? '<span class="buy-badge out">' + attr(I18N.t("buy_out")) + "</span>" : "") +
+        '<span class="mk-links">' + linksHtml(c) + "</span></th>" +
+        "<td>" + (per100 ? mark(per100 === cheapest, attr(dong(Math.round(per100 / 100) * 100))) : none) + "</td><td class=\"mk-t-bags\">" + (c.price ? attr(c.price) : buyPriceText(c).split(", ").map(attr).join("<br>") || none) + "</td>" +
+        "<td>" + (c.roast === null || c.roast === undefined ? none : attr(I18N.tr(ROAST_LEVELS[c.roast]))) + (c.process ? '<span class="mk-t-process">' + attr(c.process) + "</span>" : "") + "</td><td>" + (attr(c.notes || "") || none) + "</td>" +
+        "<td>" + (crowd.mark > 0 ? mark(crowd.mark === best, "★ " + attr(fmtDecimal(crowd.mark, 1))) : none) + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
   }
 
-  function housesHtml(houses, total) {
-    let letter = "";
-    const row = (name, label, n, from) => '<button type="button" class="mk-house' + (state.house === name ? " on" : "") + '" data-mk-house="' + attr(name) + '"' +
-      (state.house === name ? ' aria-current="true"' : "") + '><span class="mk-house-name">' + attr(label) + '</span><span class="mk-house-n">' + n.toLocaleString(I18N.locale()) + "</span>" +
-      (from ? '<small class="mk-house-from">' + attr(I18N.t("mk_from", { p: dong(Math.round(from / 100) * 100) })) + "</small>" : "") + "</button>";
-    return row("", I18N.t("mk_all_houses"), total, 0) + houses.map(h => {
-      const l = buyLetter(h.name), head = l !== letter ? '<h3 class="mk-letter">' + l + "</h3>" : "";
-      letter = l;
-      return head + row(h.name, h.name, h.coffees.length, h.from);
-    }).join("");
+  // The houses, as a directory: by letter with its row of letters, or by size, or by price.
+  function housesHtml(houses) {
+    const tile = h => {
+      const delivery = (BUY_SHOPS[h.name] || {}).delivery || "";
+      return '<li><button type="button" class="card mk-tile" data-mk-house="' + attr(h.name) + '"><span class="mk-tile-name">' + attr(h.name) + '</span><span class="mk-tile-n">' + attr(count(h.coffees.length)) +
+        (h.from ? " · " + attr(I18N.t("mk_from", { p: dong(Math.round(h.from / 100) * 100) })) : "") + "</span>" + (delivery ? '<span class="mk-tile-more">' + attr(delivery) + "</span>" : "") + "</button></li>";
+    };
+    const grid = list => '<ul class="mk-tiles">' + list.map(tile).join("") + "</ul>";
+    if (state.houseSort !== "az") {
+      return grid(houses.slice().sort(state.houseSort === "many" ? (a, b) => b.coffees.length - a.coffees.length : (a, b) => (Number(!a.from) - Number(!b.from)) || a.from - b.from));
+    }
+    const letters = new Map();
+    houses.forEach(h => { const l = buyLetter(h.name); if (!letters.has(l)) letters.set(l, []); letters.get(l).push(h); });
+    return '<div class="mk-letters">' + [...letters.keys()].map(l => '<button type="button" class="mk-letter-go" data-mk-letter="' + l + '">' + l + "</button>").join("") + "</div>" +
+      [...letters].map(([l, list]) => '<section><h3 class="mk-letter" id="mk-letter-' + l + '">' + l + "</h3>" + grid(list) + "</section>").join("");
   }
   // The head of a house, over its coffees.
   function houseHead(name, n) {
     const p = placesOf(name), shop = BUY_SHOPS[name];
-    return '<div class="mk-group-head"><h3>' + attr(name) + '</h3><span class="mk-group-n">' + attr(count(n)) + "</span>" +
+    return '<button type="button" class="btn btn-small mk-back" data-mk-view="houses">← ' + attr(I18N.t("mk_all_houses")) + "</button>" +
+      '<div class="mk-group-head"><h3>' + attr(name) + '</h3><span class="mk-group-n">' + attr(count(n)) + "</span>" +
       '<span class="mk-group-links">' + (p.site ? link(I18N.t("mk_site"), p.site) : "") + (p.shopee ? link(I18N.t("mk_shopee"), p.shopee, " is-shopee") : "") + "</span>" +
       (shop && shop.delivery ? '<p class="mk-delivery">' + attr(shop.delivery) + "</p>" : "") + "</div>";
   }
+  // The houses whose name holds the words searched: straight to them.
+  function matchHtml() {
+    const q = buyPlain(state.q).trim();
+    if (q.length < 2 || state.house || state.view !== "coffees") return "";
+    const hits = buyHouses(BUY_LIST).filter(h => buyPlain(h.name).includes(q)).slice(0, 5);
+    return !hits.length ? "" : '<p class="mk-match"><span>' + attr(I18N.t("mk_tab_houses")) + "</span>" + hits.map(h =>
+      '<button type="button" class="pill mk-pill" data-mk-house="' + attr(h.name) + '">' + attr(h.name) + ' <span class="mk-n">' + h.coffees.length + "</span></button>").join("") + "</p>";
+  }
 
-  // The cards up to state.shown: under their house, or in one go when sorted by price.
+  const asTable = () => (state.table === null ? window.matchMedia("(min-width: 1024px)").matches : state.table) && state.list.length > 1;
+  // What the chosen view shows, the cards up to state.shown.
   function drawCards() {
-    const zone = at("#mk-cards");
-    const grouped = !state.house && state.sort === "house";
+    const zone = at("#mk-cards"), more = at("#mk-more"), aside = state.view === "aside";
     const cut = state.list.slice(0, state.shown);
+    more.hidden = true;
+    if (state.view === "houses" && state.houses.length) { zone.innerHTML = housesHtml(state.houses); return; }
     if (!state.list.length) {
-      zone.innerHTML = '<div class="card mk-none"><p>' + attr(I18N.t(state.house ? "mk_none_house" : "buy_none_found", { h: state.house })) + "</p>" +
-        (state.house ? '<button type="button" class="btn btn-small" data-mk-house="">' + attr(I18N.t("mk_all_houses")) + "</button>" : "") + "</div>";
-    } else if (grouped) {
-      const totals = new Map();
-      state.list.forEach(c => totals.set(c.roaster, (totals.get(c.roaster) || 0) + 1));
-      const groups = new Map();
-      cut.forEach(c => { if (!groups.has(c.roaster)) groups.set(c.roaster, []); groups.get(c.roaster).push(c); });
-      zone.innerHTML = [...groups].map(([name, cs]) => '<section class="mk-group">' + houseHead(name, totals.get(name)) +
-        '<ul class="mk-grid">' + cs.map(c => cardHtml(c, false)).join("") + "</ul></section>").join("");
-    } else {
-      zone.innerHTML = (state.house ? houseHead(state.house, state.list.length) : "") +
-        '<ul class="mk-grid">' + cut.map(c => cardHtml(c, !state.house)).join("") + "</ul>";
+      const nothing = aside && !savedIds().length;
+      zone.innerHTML = (state.house ? houseHead(state.house, 0) : "") + '<div class="card mk-none"><p>' + attr(I18N.t(nothing ? "mk_aside_none" : state.house ? "mk_none_house" : "buy_none_found", { h: state.house })) + "</p>" +
+        (nothing ? '<button type="button" class="btn btn-small" data-mk-view="coffees">' + attr(I18N.t("mk_tab_coffees")) + "</button>" : "") + "</div>";
+      return;
     }
-    const left = state.list.length - cut.length, more = at("#mk-more");
+    const table = aside && asTable();
+    zone.innerHTML = (state.house ? houseHead(state.house, state.list.length) : matchHtml()) +
+      (aside && state.list.length > 1 ? '<p class="mk-aside-bar"><button type="button" class="btn btn-small" id="mk-as-table">' + attr(I18N.t(table ? "mk_as_cards" : "mk_as_table")) + "</button></p>" : "") +
+      (table ? tableHtml(state.list) : '<ul class="mk-grid">' + cut.map(c => cardHtml(c, !state.house)).join("") + "</ul>");
+    const left = table ? 0 : state.list.length - cut.length;
     more.hidden = left <= 0;
     more.textContent = I18N.t("buy_next", { n: left.toLocaleString(I18N.locale()) });
+    paintSaved();
   }
 
   // The tags: which are on, how many coffees each would leave; and what each menu holds.
@@ -166,52 +228,59 @@
     BUY_FACETS.forEach(g => {
       const n = {};
       said.filter(c => buyFacetsHold(c, state.chosen, g.all ? "" : g.id)).forEach(c => buyFacets(c)[g.id].forEach(t => { n[t] = (n[t] || 0) + 1; }));
-      all('[data-mk-tag^="' + g.id + ':"]').forEach(b => {
+      all('.mk-menu [data-mk-tag^="' + g.id + ':"]').forEach(b => {
         const id = b.dataset.mkTag.split(":")[1], on = state.chosen[g.id].has(id);
         setPressed(b, on);
         b.querySelector(".mk-n").textContent = (n[id] || 0).toLocaleString(I18N.locale());
-        // Nothing left behind this tag: out of its menu, dimmed in the row that is always in sight.
-        const none = !on && !n[id];
-        b.classList.toggle("is-none", none);
-        b.hidden = none && !!b.closest(".mk-menu");
+        // Nothing left behind this tag: out of its menu.
+        b.hidden = !on && !n[id];
       });
       const menu = at('[data-mk-group="' + g.id + '"]');
       if (!menu) return;
       if (g.needs) menu.hidden = !state.chosen[g.needs[0]].has(g.needs[1]);
-      const on = g.options.filter(o => state.chosen[g.id].has(o[0])).map(o => I18N.tr(o[1]));
-      menu.classList.toggle("has-choice", on.length > 0);
-      menu.querySelector(".mk-chosen").textContent = on.length > 2 ? on[0] + " +" + (on.length - 1) : on.join(", ");
+      const on = state.chosen[g.id].size;
+      menu.classList.toggle("has-choice", on > 0);
+      menu.querySelector(".mk-chosen").textContent = on || "";
     });
+    const mood = BUY_MOODS.find(m => buyMoodOn(m, state.chosen, state.sort));
+    all("[data-mk-mood]").forEach(b => setPressed(b, !!mood && mood.id === b.dataset.mkMood));
+    // What is chosen, each with its cross; a mood says it by itself.
+    at("#mk-chips").innerHTML = mood ? "" : BUY_FACETS.map(g => g.options.filter(o => state.chosen[g.id].has(o[0])).map(o =>
+      '<button type="button" class="mk-chip" data-mk-tag="' + g.id + ":" + o[0] + '" title="' + titleAttr(I18N.t("mk_drop")) + '">' + attr(I18N.tr(o[1])) + ' <span aria-hidden="true">×</span></button>').join("")).join("");
   }
 
   function update() {
     // A region without its country would filter unseen.
     BUY_FACETS.forEach(g => { if (g.needs && !state.chosen[g.needs[0]].has(g.needs[1])) state.chosen[g.id].clear(); });
-    const { said, list } = found();
+    const f = found(), ids = savedIds(), aside = state.view === "aside";
+    const mine = c => !aside || ids.includes(c.id);
+    const said = f.said.filter(mine), list = f.list.filter(mine);
     paintTags(said);
-    const houses = buyHouses(list);
-    const order = new Map(houses.map((h, i) => [h.name, i]));
-    let own = sorted(state.house ? list.filter(c => c.roaster === state.house) : list);
-    if (!state.house && state.sort === "house") own = own.sort((a, b) => order.get(a.roaster) - order.get(b.roaster));
-    state.list = own;
-    at("#mk-houses").innerHTML = housesHtml(houses, list.length);
-    at("#mk-found").textContent = I18N.t("mk_found", { c: count(list.length), h: houses.length, s: houses.length > 1 ? "s" : "" });
+    state.houses = buyHouses(list);
+    state.list = sorted(state.house ? list.filter(c => c.roaster === state.house) : list);
+    // A handful of coffees put aside: nothing to look for among them.
+    at(".mk-moods").hidden = at(".mk-menus").hidden = aside;
+    all("[data-mk-tab]").forEach(b => setPressed(b, b.dataset.mkTab === state.view));
+    const houses = state.view === "houses", sort = at("#mk-sort"), h = state.houses.length;
+    const options = (houses ? HOUSE_SORTS : SORTS).map(([v, k]) => '<option value="' + v + '">' + attr(I18N.t(k)) + "</option>").join("");
+    if (sort.dataset.of !== state.view) { sort.innerHTML = options; sort.dataset.of = state.view; }
+    sort.value = houses ? state.houseSort : state.sort;
+    at("#mk-found").textContent = I18N.t("mk_found", { c: count(list.length), h: h, s: h > 1 ? "s" : "" });
     at("#mk-clear").hidden = !chosenCount() && !state.q;
     drawCards();
+    paintSaved();
   }
   function changed() { state.shown = STEP; update(); }
+  function clearTags() { BUY_FACETS.forEach(g => state.chosen[g.id].clear()); }
 
-  // A phone shows the houses or the coffees, a wide screen both (css/market.css).
-  function openCoffees(open) {
-    at("#mk-body").classList.toggle("coffees-open", open);
-  }
-  function chooseHouse(name) {
-    state.house = name;
+  // Another view, or a house: from its top when the page was further down.
+  function go(view, house) {
+    state.view = view;
+    state.house = house || "";
+    if (view === "aside") { clearTags(); state.q = at("#mk-search").value = ""; }
     changed();
-    openCoffees(true);
     const top = at("#mk-body").getBoundingClientRect().top + window.scrollY - 12;
-    // On a phone the coffees take the place of the list: straight to them.
-    if (window.scrollY > top || window.matchMedia("(max-width: 1023px)").matches) window.scrollTo({ top });
+    if (window.scrollY > top || house) window.scrollTo({ top: Math.min(top, document.documentElement.scrollHeight) });
   }
 
   // ---------- The screen ----------
@@ -227,32 +296,28 @@
       return '<details class="mk-menu" name="mk-menu" data-mk-group="' + g.id + '"><summary>' + attr(I18N.tr(g.label)) + ' <b class="mk-chosen"></b></summary><div class="mk-menu-tags">' +
         options.map(o => pill(g, o)).join("") + "</div></details>";
     };
-    const decaf = BUY_FACETS.find(g => g.id === "caffeine");
-    const quick = BUY_FACETS.find(g => g.all);
-    return '<div class="card mk-filters"><div class="mk-search-row"><input type="search" id="mk-search" autocomplete="off" enterkeyhint="search" aria-label="' + titleAttr(I18N.t("mk_search")) +
-      '" placeholder="' + titleAttr(I18N.t("mk_search")) + '"><label class="mk-sort"><span>' + attr(I18N.t("buy_f_sort")) + '</span><select id="mk-sort">' +
-      SORTS.map(([v, k]) => '<option value="' + v + '">' + attr(I18N.t(k)) + "</option>").join("") + "</select></label></div>" +
-      '<div class="mk-menus" role="group" aria-label="' + titleAttr(I18N.t("mk_filters")) + '">' + BUY_FACETS.filter(g => !g.all).map(menu).join("") + "</div>" +
-      '<div class="mk-quick">' + pill(decaf, decaf.options[0]) + quick.options.map(o => pill(quick, o)).join("") + "</div>" +
-      '<div class="mk-status"><span id="mk-found" role="status"></span><button type="button" class="btn btn-small btn-subtle" id="mk-clear" hidden>' + attr(I18N.t("buy_clear")) + "</button></div></div>" +
-      '<div class="mk-body" id="mk-body"><nav class="card mk-houses" id="mk-houses" aria-label="' + titleAttr(I18N.t("mk_houses")) + '"></nav>' +
-      '<div class="mk-coffees"><button type="button" class="btn btn-small mk-back" id="mk-back">← ' + attr(I18N.t("mk_houses")) + '</button><div id="mk-cards"></div>' +
-      '<button type="button" class="btn mk-more" id="mk-more" hidden></button></div></div>';
+    const tab = (id, n) => '<button type="button" class="mk-tab" aria-pressed="false" data-mk-tab="' + id + '" data-mk-view="' + id + '">' + attr(I18N.t("mk_tab_" + id)) + ' <span class="mk-n"' + (id === "aside" ? ' id="mk-n-aside"' : "") + ">" + n + "</span></button>";
+    return '<div class="card mk-filters"><div class="mk-search-row"><div class="mk-tabs" role="group" aria-label="' + titleAttr(I18N.t("mk_views")) + '">' + tab("coffees", BUY_LIST.length.toLocaleString(I18N.locale())) + tab("houses", buyHouses(BUY_LIST).length) + tab("aside", "") + "</div>" +
+      '<input type="search" id="mk-search" autocomplete="off" enterkeyhint="search" aria-label="' + titleAttr(I18N.t("mk_search")) +
+      '" placeholder="' + titleAttr(I18N.t("mk_search")) + '"></div>' +
+      '<div class="mk-moods" role="group" aria-label="' + titleAttr(I18N.t("mk_moods")) + '">' + BUY_MOODS.map(m => '<button type="button" class="pill mk-pill" aria-pressed="false" data-mk-mood="' + m.id + '">' + attr(I18N.tr(m.label)) + "</button>").join("") + "</div>" +
+      '<div class="mk-menus" role="group" aria-label="' + titleAttr(I18N.t("mk_filters")) + '">' + BUY_FACETS.map(menu).join("") + "</div>" +
+      '<div class="mk-status"><span id="mk-found" role="status"></span><span class="mk-chips" id="mk-chips"></span><button type="button" class="btn btn-small btn-subtle" id="mk-clear" hidden>' + attr(I18N.t("buy_clear")) + "</button>" +
+      '<label class="mk-sort"><span>' + attr(I18N.t("buy_f_sort")) + '</span><select id="mk-sort"></select></label></div></div>' +
+      '<div id="mk-body"><div id="mk-cards"></div><button type="button" class="btn mk-more" id="mk-more" hidden></button></div>';
   }
 
   let drawnFor = "";
   function renderMarket() {
     const zone = $("#market-content");
     if (!zone || typeof BUY_LIST === "undefined" || !BUY_LIST.length) return;
-    // The badges say what is in the logbook: drawn again when it moved.
-    const now = [DATA.state.coffees, DATA.state.purchases, DATA.state.extractions, DATA.state.recipes].map(signatureTable).join("|") + "|" + I18N.locale();
+    const now = signature(savedIds());
     if (now === drawnFor) return;
     const locale = drawnFor.split("|").pop();
     drawnFor = now;
     if (locale !== I18N.locale()) {
       zone.innerHTML = skeletonHtml();
       at("#mk-search").value = state.q;
-      at("#mk-sort").value = state.sort;
     }
     update();
   }
@@ -264,11 +329,12 @@
     BUY_FACETS.forEach(g => { state.chosen[g.id] = new Set(o.tags && o.tags[g.id] ? [o.tags[g.id]] : []); });
     state.q = o.q || "";
     state.house = o.house || "";
+    state.view = "coffees";
+    state.sort = "best";
     state.shown = STEP;
     drawnFor = "";
     UI.activateScreen("market");
     renderMarket();
-    openCoffees(!!(o.house || o.tags || o.q));
   }
 
   function wireMarket() {
@@ -278,12 +344,29 @@
       if (ev.target.id === "mk-search") { state.q = ev.target.value; changed(); }
     }, 120));
     zone.addEventListener("change", ev => {
-      if (ev.target.id === "mk-sort") { state.sort = ev.target.value; changed(); }
+      if (ev.target.id === "mk-sort") { state[state.view === "houses" ? "houseSort" : "sort"] = ev.target.value; changed(); }
     });
     zone.addEventListener("click", ev => {
       const from = sel => ev.target.closest(sel);
+      const save = from("[data-mk-save]");
+      if (save) { toggleSaved(save.dataset.mkSave); return; }
       const house = from("[data-mk-house]");
-      if (house) { chooseHouse(house.dataset.mkHouse); return; }
+      if (house) { go("coffees", house.dataset.mkHouse); return; }
+      const view = from("[data-mk-view]");
+      if (view) { go(view.dataset.mkView); return; }
+      const letter = from("[data-mk-letter]");
+      if (letter) { at("#mk-letter-" + letter.dataset.mkLetter).scrollIntoView({ block: "start" }); return; }
+      const mood = from("[data-mk-mood]");
+      if (mood) {
+        const m = BUY_MOODS.find(x => x.id === mood.dataset.mkMood), was = mood.getAttribute("aria-pressed") === "true";
+        clearTags();
+        state.sort = was ? "best" : m.sort;
+        if (!was) Object.entries(m.tags).forEach(([g, ids]) => { state.chosen[g] = new Set(ids); });
+        // Among the houses, the mood says which ones have some.
+        go(state.view === "houses" ? "houses" : "coffees");
+        return;
+      }
+      if (from("#mk-as-table")) { state.table = !asTable(); drawCards(); at("#mk-as-table").focus(); return; }
       const tag = from("[data-mk-tag]");
       if (tag) {
         const [g, id] = tag.dataset.mkTag.split(":");
@@ -296,7 +379,7 @@
         const [g, id] = add.dataset.mkAdd.split(":");
         state.chosen[g].add(id);
         // One coffee's tag asks for the others like it, at every house.
-        chooseHouse("");
+        go("coffees");
         return;
       }
       if (from("#mk-more")) {
@@ -308,9 +391,8 @@
         if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); }
         return;
       }
-      if (from("#mk-back")) { openCoffees(false); return; }
       if (from("#mk-clear")) {
-        BUY_FACETS.forEach(g => state.chosen[g.id].clear());
+        clearTags();
         state.q = "";
         at("#mk-search").value = "";
         changed();

@@ -25,7 +25,7 @@ const DATA_SCHEMA = (() => {
   const SETTINGS_ID = "moi";
 
   const SETTINGS_COLS = ["id", "dose_g", "heat_level", "grind_dial", "schema_version", "boil_s",
-    "step_clicks", "step_degrees", "step_heat", "step_water_g", "step_dose_g", "drawings", "bubbles_s", "jar_tare_g", "away", "grinder", "grinder_zero"];
+    "step_clicks", "step_degrees", "step_heat", "step_water_g", "step_dose_g", "drawings", "bubbles_s", "jar_tare_g", "away", "grinder", "grinder_zero", "buy_saved"];
 
   const RECIPE_COLS = ["id", "name", "number", "method", "family", "variant", "subtitle", "dose_g", "water_g",
     "temperature_c", "temp_text", "grind_dial", "ratio_text", "total_text", "milk",
@@ -295,6 +295,11 @@ const DATA_SCHEMA = (() => {
          that moved his settings to the printed dial. */
       grinder: GRIND.GRINDERS.some(g => g.id === (r && r.grinder)) ? r.grinder : GRIND.GRINDERS[0].id,
       grinder_zero: Math.round(num(r && r.grinder_zero, 0, 10, 0)),
+      /* THE COFFEES PUT ASIDE (v10.23) on « Cafés à acheter »: ids of the
+         buying guide, "id,id", the last one kept last. Synced: chosen on the
+         phone, ordered from the computer. An id the guide no longer has is
+         kept here and simply not drawn. */
+      buy_saved: [...new Set(String(r && r.buy_saved || "").split(",").map(x => x.trim()).filter(x => /^[a-z0-9][a-z0-9-]{0,90}$/.test(x)))].slice(-200).join(","),
     };
   }
 

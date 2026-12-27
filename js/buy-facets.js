@@ -153,3 +153,25 @@ function buyLetter(name) {
   const l = buyPlain(name).replace(/[^a-z0-9]/g, "")[0] || "#";
   return /[a-z]/.test(l) ? l.toUpperCase() : "0-9";
 }
+
+/* THE WAYS IN (v10.23), on top of the screen: one tap for a set of tags and a
+   sort, instead of eight menus to open. What each one asks for is written in
+   the tags themselves, so a tap away from the mood goes on from there. */
+const BUY_MOODS = [
+  { id: "fruity", label: "Fruités", tags: { process: ["natural", "fermented"], taste: ["red", "stone", "tropical"] }, sort: "best" },
+  { id: "round", label: "Chocolat et noisette", tags: { taste: ["chocolate", "nuts"], roast: ["1", "2"] }, sort: "best" },
+  { id: "floral", label: "Floral et thé", tags: { taste: ["floral"], roast: ["0", "1"] }, sort: "best" },
+  { id: "decaf", label: "Décaféinés", tags: { caffeine: ["decaf", "half"] }, sort: "best" },
+  { id: "odd", label: "Dépaysants", tags: { type: ["liberica"] }, sort: "best" },
+  { id: "small", label: "Petits sachets", tags: { extra: ["stock", "small"] }, sort: "best" },
+  { id: "cheap", label: "Petits prix", tags: { price: ["60"], extra: ["stock"] }, sort: "best" },
+  { id: "crowd", label: "Les plus vendus", tags: { extra: ["shopee"] }, sort: "crowd" },
+  { id: "new", label: "Derniers ajoutés", tags: {}, sort: "new" },
+];
+// Is the screen exactly on this mood? `chosen` as in buyFacetsHold.
+function buyMoodOn(mood, chosen, sort) {
+  return sort === mood.sort && BUY_FACETS.every(g => {
+    const want = mood.tags[g.id] || [], have = chosen[g.id] || new Set();
+    return want.length === have.size && want.every(t => have.has(t));
+  });
+}

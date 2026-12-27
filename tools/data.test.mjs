@@ -801,7 +801,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("step 26: an old 4:6 cup gets the options brewed then, stamped", by("v-old").recipe_variant === "sweet-heavy" && Number(by("v-old").updated_at) > 5);
     check("a cup that already has options keeps them, unstamped", by("v-set").recipe_variant === "bright-light" && by("v-set").updated_at === 6);
     check("a cup of another recipe has none", by("v-other").recipe_variant === "" && by("v-other").updated_at === 7);
-    check("the logbook is at schema 30", DATA.state.settings[0].schema_version === 30, String(DATA.state.settings[0].schema_version));
+    check("the logbook is at schema 31", DATA.state.settings[0].schema_version === 31, String(DATA.state.settings[0].schema_version));
     DATA.migrateData();
     check("played twice, step 26 changes nothing more", by("v-old").recipe_variant === "sweet-heavy");
     // A renamed 4:6 is still found, by its id.
@@ -869,7 +869,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("step 30: the recipes too, the Emi on 1.7.0, the Neo Brew on 2.8.2",
       rc("emi-fukahori").dial === "1.7.0" && rc("neo-brew").dial === "2.8.2" && rc("chronicler").dial === "1.5.2");
     check("step 30: the grinder's setting moves, its burrs touch at 0.0.2",
-      DATA.state.settings[0].grind_dial === "1.5.2" && DATA.state.settings[0].grinder_zero === 2 && DATA.state.settings[0].schema_version === 30);
+      DATA.state.settings[0].grind_dial === "1.5.2" && DATA.state.settings[0].grinder_zero === 2 && DATA.state.settings[0].schema_version === 31);
     check("step 30: a seed text that named a setting takes the new one, a text Chris wrote stays",
       rc("chronicler").note === chron.note && rc("hoffmann-1cup").note === "Ma propre note, 1.6.0.", rc("chronicler").note);
     DATA.migrateData();
@@ -1794,12 +1794,15 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("valid values pass through as is",
     good.dose_g === 16 && good.heat_level === 5 && good.grind_dial === "1.2.0", JSON.stringify(good));
 
+  // The coffees put aside (v10.23): ids only, each once, nothing else gets in.
+  check("the coffees put aside are cleaned on read", DATA.normalizeSettings({ buy_saved: "a-1, b2,a-1,<b>,,B" }).buy_saved === "a-1,b2" && DATA.normalizeSettings({}).buy_saved === "");
+
   // updated_at preserved, never restamped on read: same rule as everywhere.
   check("updated_at is preserved as is", DATA.normalizeSettings({ updated_at: 1234 }).updated_at === 1234);
 
   // And above all: updated_at must not leak into the CSV.
   const csv = DATA.csvSerialize([{ id: "moi", updated_at: 1699999999999, dose_g: 16 }], DATA.SETTINGS_COLS);
-  check("settings.csv header", csv.split("\n")[0] === "id,dose_g,heat_level,grind_dial,schema_version,boil_s,step_clicks,step_degrees,step_heat,step_water_g,step_dose_g,drawings,bubbles_s,jar_tare_g,away,grinder,grinder_zero",
+  check("settings.csv header", csv.split("\n")[0] === "id,dose_g,heat_level,grind_dial,schema_version,boil_s,step_clicks,step_degrees,step_heat,step_water_g,step_dose_g,drawings,bubbles_s,jar_tare_g,away,grinder,grinder_zero,buy_saved",
     csv.split("\n")[0]);
   check("updated_at missing from the settings CSV", !csv.includes("1699999999999"));
 }
@@ -3335,7 +3338,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
     check("tombstones preserved under the new table names", JSON.stringify(st.tombstones) === JSON.stringify(NEW_TOMBS),
       JSON.stringify(st.tombstones));
     check("the drawing names follow", st.settings[0].drawings === "shelf,!clock,podium", st.settings[0].drawings);
-    check("the logbook moves to the current schema (30)", st.settings[0].schema_version === 30, String(st.settings[0].schema_version));
+    check("the logbook moves to the current schema (31)", st.settings[0].schema_version === 31, String(st.settings[0].schema_version));
     const keys = [...idb.store.keys()].sort();
     check("the French keys are removed from IndexedDB", Object.keys(LEGACY.TABLES).concat("tombes").every(k => !idb.store.has(k)), keys.join());
     check("and the English ones written", TABLE_NAMES.concat("tombstones").every(k => idb.store.has(k)), keys.join());
@@ -3467,7 +3470,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
       !("note_sur_10" in app.DATA.state.extractions[0]), JSON.stringify(app.DATA.state.extractions[0]).slice(0, 80));
     check("and raw old tombstones", app.DATA.state.tombstones.coffees && app.DATA.state.tombstones.coffees.z === 1);
     check("without restamping the row", app.DATA.state.extractions[0].updated_at === 2001);
-    check("the schema is at 30, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 30;") &&
+    check("the schema is at 31, step 21 still there", SOURCE_DATA.includes("const CURRENT_SCHEMA = 31;") &&
       SOURCE_DATA.includes('{ v: 21, name: "English names", apply: convertLegacyNames }'));
     /* Tetsu 4:6 at 250 g by default (v9.08): the seed says so, and step 22
        moves a stored recipe still at the seeded 225 g, never a retouched one. */
@@ -4085,7 +4088,7 @@ for (const sheet of CSS_SHEETS) {
   const stamp = by("w-old").updated_at;
   DATA.migrateData();
   check("played twice, the pass changes nothing more", by("w-old").updated_at === stamp && by("w-new").water_name === "");
-  check("the schema moved for the column", SOURCE_DATA.includes("const CURRENT_SCHEMA = 30;") &&
+  check("the schema moved for the column", SOURCE_DATA.includes("const CURRENT_SCHEMA = 31;") &&
     SOURCE_DATA.includes('{ v: 29, name: "the water of the cup", apply: () => false }'));
   const page = readFileSync(join(ROOT, "index.html"), "utf8");
   const form = page.slice(page.indexOf('id="f-cup"'), page.indexOf('class="options-entry"'));

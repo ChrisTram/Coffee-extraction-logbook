@@ -139,6 +139,23 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
     ["js/buy-facets.js", "js/ui-market.js", "css/market.css"].every(f => html.includes(f + "?v=") && read("sw.js").includes('"./' + f + '"')));
 }
 
+/* ---------- « Cafés à acheter » redrawn (v10.23): the ways in, the coffees put aside ---------- */
+{
+  const F = new Function(["js/grind.js", "js/recipes.js", "js/buy-list.js", ...DATA_FILES.filter(f => !f.includes("facets")), "js/buy-facets.js"].map(read).join("\n") +
+    "\nreturn { BUY_LIST, BUY_FACETS, BUY_MOODS, buyFacetsHold, buyMoodOn };")();
+  const sets = tags => Object.fromEntries(F.BUY_FACETS.map(g => [g.id, new Set(tags[g.id] || [])]));
+  const src = read("js/ui-market.js");
+  const sorts = [...src.slice(src.indexOf("const SORTS"), src.indexOf("const HOUSE_SORTS")).matchAll(/\["(\w+)", "/g)].map(m => m[1]);
+  check("each way in asks for tags and a sort the screen has", F.BUY_MOODS.every(m => sorts.includes(m.sort) &&
+    Object.entries(m.tags).every(([g, ids]) => ids.every(t => F.BUY_FACETS.find(x => x.id === g).options.some(o => o[0] === t)))));
+  check("each way in leads to a dozen coffees at least", F.BUY_MOODS.every(m => F.BUY_LIST.filter(c => F.buyFacetsHold(c, sets(m.tags))).length >= 12),
+    F.BUY_MOODS.map(m => m.id + " " + F.BUY_LIST.filter(c => F.buyFacetsHold(c, sets(m.tags))).length).join());
+  const m = F.BUY_MOODS[0];
+  check("a way in is lit on its own tags and sort only", F.buyMoodOn(m, sets(m.tags), m.sort) && !F.buyMoodOn(m, sets(m.tags), "cheap") && !F.buyMoodOn(m, sets({ ...m.tags, type: ["arabica"] }), m.sort) && !F.buyMoodOn(m, sets({}), m.sort));
+  check("every id of the guide can be put aside", F.BUY_LIST.every(c => /^[a-z0-9][a-z0-9-]{0,90}$/.test(c.id)), F.BUY_LIST.filter(c => !/^[a-z0-9][a-z0-9-]{0,90}$/.test(c.id)).map(c => c.id).slice(0, 5).join());
+  check("the hearts are written in the synced settings", /updateSettings\(\{ buy_saved:/.test(src));
+}
+
 /* ---------- The latest cups of a coffee with a recipe (v10.17) ---------- */
 {
   const cup = (id, day, more) => ({ id, coffee_id: "a", recipe: "R", date_time: "2026-12-" + day + "T08:00", score_10: 7, ...more });

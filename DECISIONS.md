@@ -3687,3 +3687,26 @@ LES COULEURS PRÊTÉES. Une couleur est un café, sur les 60 derniers jours ; un
 café plus ancien est gris. Deux anciens cafés choisis ensemble seraient
 indiscernables : dans une vue choisie, ils prennent les couleurs que personne
 d'affiché ne porte. Les 30 jours avec tout affiché gardent le code de l'accueil.
+
+### v10.23 : le catalogue par envie, et les cafés mis de côté
+
+Chris : « améliore bien le catalogue sur mon site, qu'il soit intuitif, pratique ».
+
+L'ÉCRAN S'OUVRAIT SUR 1300'S COFFEE. Rangé par maison, le premier café montré
+était le premier de l'alphabet, sous une demi-page de filtres. Il s'ouvre
+maintenant sur les cafés conseillés ; les maisons ont leur onglet, en tuiles,
+avec une rangée de lettres.
+
+PAR ENVIE. Les huit menus demandaient de savoir quoi cocher. Neuf entrées
+(`BUY_MOODS`) posent d'un toucher des étiquettes et un tri : « Fruités », c'est
+natural ou fermenté, avec des fruits dans les notes. Rien de caché : les
+compteurs des menus disent ce qui est coché, et on continue de là.
+
+DE CÔTÉ, SYNCHRONISÉ. Un café repéré sur le téléphone se commande sur
+l'ordinateur : le cœur s'écrit dans les réglages (`buy_saved`, schéma 31), pas
+dans le navigateur. À partir de deux, un tableau les compare ; « ? » veut dire
+que la fiche ne l'écrit pas.
+
+LA CARTE DIT MOINS. Goûts, étiquettes, prix, liens. L'avis, les recettes, les
+grains et le jour de lecture passent sous « Détails » ; sans notes de goût,
+l'avis reste visible, sinon la carte serait muette.

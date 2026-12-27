@@ -270,8 +270,8 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/buy-list.js` | la liste d'achat (v9.99) : la forme d'une fiche, les types, la livraison de chaque boutique ; `buyForRecipe` donne les cafés d'une recette, `buyOrder` l'ordre des listes |
 | `js/buy-robusta.js`, `buy-robusta-classic.js`, `buy-robusta-more.js`, `buy-africa.js`, `buy-africa-more.js`, `buy-bright.js`, `buy-arabica-vn.js`, `buy-world.js`, `buy-natural.js`, `buy-process.js`, `buy-house.js`, `buy-blends-robusta.js`, `buy-blends.js`, `buy-blends-more.js` | les cafés eux-mêmes (v10.06), par famille de types, chargés après `buy-list.js`. Réécrits par `tools/buying-guide/build.mjs`, retouchables à la main |
 | `js/ui-buy.js` | le guide d'achat (v10.06) : recherche, filtres, tri, listes par dix, et le bloc « Cafés à acheter » des recettes |
-| `js/buy-facets.js` | les étiquettes d'un café à acheter (v10.17) : type, caféine, procédé, origine, région, goût, torréfaction, prix, pratique ; `buyFacetsHold` filtre, `buyHouses` range par maison |
-| `js/ui-market.js` | l'écran « Cafés à acheter » (v10.17) : la recherche, un menu par groupe d'étiquettes, la liste des maisons et leurs cafés avec les liens du site et de Shopee ; `UI.showMarket({ house, tags, q })` l'ouvre déjà filtré |
+| `js/buy-facets.js` | les étiquettes d'un café à acheter (v10.17) : type, caféine, procédé, origine, région, goût, torréfaction, prix, pratique ; `buyFacetsHold` filtre, `buyHouses` range par maison ; `BUY_MOODS` (v10.23), les entrées par envie |
+| `js/ui-market.js` | l'écran « Cafés à acheter » (v10.17, refait en v10.23) : trois onglets (cafés, maisons, de côté), la recherche, les entrées par envie, un menu par groupe d'étiquettes, le tableau qui compare les cafés mis de côté ; `UI.showMarket({ house, tags, q })` l'ouvre déjà filtré |
 | `tools/buying-guide/` | la collecte de nouveaux cafés (v10.07) : consignes des agents, lecture des pages, fusion, contrôle, boutiques déjà essayées. Marche à suivre dans son `README.md` |
 | `js/sync.js` | synchronisation entre appareils, côté client : parle au réseau, rien d'autre |
 | `js/data-csv.js` | format CSV, pur |
@@ -638,7 +638,7 @@ plus importante :
 
 `id, dose_g, heat_level, grind_dial, schema_version, boil_s, step_clicks,
 step_degrees, step_heat, step_water_g, step_dose_g, drawings, bubbles_s,
-jar_tare_g`
+jar_tare_g, away, grinder, grinder_zero, buy_saved`
 
 Une seule ligne, d'id `moi` (valeur stockée, gardée telle quelle). `drawings`
 liste les dessins du tableau de bord dans l'ordre choisi, `!` devant les
@@ -646,6 +646,9 @@ masqués : `shelf,!clock,podium`. `jar_tare_g` (v9.13, schéma 23) : le bocal vi
 Chris, couvercle compris, en grammes à une décimale, VIDE par défaut et tant qu'il ne
 l'a pas pesé (Paramètres, « Mon bocal ») ; vide, la pesée de la fiche café est
 éteinte et renvoie vers ce réglage. Aucune valeur n'est écrite dans le code.
+`buy_saved` (v10.23, schéma 31) : les cafés du guide d'achat mis de côté, leurs ids
+séparés par des virgules, 200 au plus ; un id que le guide n'a plus est gardé sans
+être affiché.
 
 ### Les anciens noms (v9.06), et où ils sont encore lus
 

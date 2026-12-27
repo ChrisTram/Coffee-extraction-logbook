@@ -37,7 +37,7 @@ const DATA_MIGRATIONS = (() => {
 
        Each step touches ONLY the previously seeded value. A step that
        overwrote a deliberately chosen setting would be a bug, not a migration. */
-    const CURRENT_SCHEMA = 30;
+    const CURRENT_SCHEMA = 31;
 
     /* THE ENGLISH NAMES (v9.06). Every row is translated on its way in
        (normalize*, see js/legacy-names.js), so a state that went through the
@@ -545,6 +545,10 @@ const DATA_MIGRATIONS = (() => {
       state.settings = [stampRow(normalizeSettings({ ...s, grind_dial: move(s.grind_dial), grinder_zero: ZERO }))];
       return true;
     } },
+    /* One settings column, buy_saved (v10.23): the coffees put aside on
+       « Cafés à acheter ». Empty, it changes nothing; the step bumps the
+       version so an older tab cannot erase it. */
+    { v: 31, name: "coffees put aside", apply: () => false },
     ];
 
     /* The seed texts of v9.90 that named a setting counted from the contact

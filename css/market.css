@@ -1,42 +1,54 @@
-/* CAFÉS À ACHETER (v10.17, js/ui-market.js): the tags on top, the houses on
-   the left, their coffees on the right. On a phone, one after the other. */
-.mk-filters { padding: 16px 20px; margin-bottom: var(--gap-cards); }
+/* CAFÉS À ACHETER (js/ui-market.js): the tabs, the search, the ways in and
+   the tags on top, then the coffees, the houses or the coffees put aside. */
+.mk-filters { position: relative; padding: 16px 20px; margin-bottom: var(--gap-cards); display: grid; gap: 12px; }
+.mk-filters > * { min-width: 0; }
+.mk-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-small); background: var(--panel-2); justify-self: start; max-width: 100%; }
+.mk-tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.mk-tab:hover { color: var(--ink); }
+.mk-tab.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-top); }
+.mk-tab.on .mk-n { color: var(--accent-strong); }
+.mk-tab:focus-visible, .mk-save:focus-visible, .mk-tile:focus-visible, .mk-letter-go:focus-visible, .mk-chip:focus-visible, .mk-detail summary:focus-visible, .mk-table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mk-search-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 .mk-search-row input { flex: 1 1 280px; min-height: 46px; min-width: 0; }
 .mk-sort { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.82rem; color: var(--muted); }
 .mk-sort select { min-height: 46px; width: auto; }
-.mk-menus { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mk-moods { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-menus { display: flex; flex-wrap: wrap; gap: 2px 15px; padding-top: 10px; border-top: 1px solid var(--lines-soft); }
 .mk-menu[hidden], #screen-market [hidden] { display: none; }
-.mk-menu > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--lines); border-radius: var(--radius-small); font-size: 0.86rem; color: var(--text); background: var(--panel); }
+/* The menus speak lower than the ways in: words in a row, without a frame. */
+.mk-menu > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 0.86rem; color: var(--text); }
 .mk-menu > summary::-webkit-details-marker { display: none; }
 .mk-menu > summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 4px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); }
-.mk-menu > summary:hover, .mk-menu[open] > summary { border-color: var(--accent); }
+.mk-menu > summary:hover, .mk-menu[open] > summary, .mk-menu.has-choice > summary { color: var(--accent-strong); }
 .mk-menu > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.mk-menu.has-choice > summary { border-color: var(--accent); background: var(--accent-bg); }
-.mk-chosen { color: var(--accent-strong); font-weight: 700; }
+.mk-chosen { min-width: 18px; padding: 1px 5px; border-radius: var(--radius-dot); background: var(--accent); color: var(--on-accent); font-size: 0.75rem; text-align: center; }
 .mk-chosen:empty { display: none; }
-/* Over the page, as wide as the row of menus: thirty countries fit in it. */
-.mk-menu-tags { position: absolute; z-index: var(--z-toc); left: 0; right: 0; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; background: var(--panel); border: 1px solid var(--lines); border-radius: var(--radius-small); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); }
-.mk-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.mk-pill { padding: 6px 12px; min-height: 34px; font-size: 0.82rem; }
+/* Over the page, as wide as the filters: thirty countries fit in it. */
+.mk-menu-tags { position: absolute; z-index: var(--z-toc); left: 20px; right: 20px; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; background: var(--panel); border: 1px solid var(--lines); border-radius: var(--radius-small); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22); }
+.mk-pill { white-space: nowrap; padding: 6px 13px; min-height: 38px; font-size: 0.85rem; }
 .mk-n { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mk-pill.on .mk-n { color: inherit; }
-.mk-pill.is-none { opacity: 0.45; }
-.mk-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; min-height: 36px; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
+.mk-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 36px; font-size: 0.88rem; color: var(--ink); font-weight: 600; }
+.mk-status .mk-sort { margin-left: auto; font-weight: 400; }
+.mk-status .mk-sort select { min-height: 40px; }
+.mk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-chips:empty { display: none; }
+.mk-chip { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-dot); background: var(--accent-bg); color: var(--accent-strong); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.mk-match { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); }
+.mk-aside-bar { margin: 0 0 14px; }
 
-.mk-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--gap-cards); align-items: start; }
-.mk-houses { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--lines) transparent; padding: 8px; }
-.mk-houses .mk-letter { position: sticky; top: -8px; z-index: 1; margin: 0; padding: 10px 12px 4px; background: var(--panel); color: var(--accent-strong); }
-.mk-house { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: baseline; text-align: left; background: none; border: 0; border-radius: var(--radius-small); padding: 8px 12px; font: inherit; color: var(--text); cursor: pointer; }
-.mk-house:hover { background: var(--panel-2); }
-.mk-house.on { background: var(--accent-bg); }
-.mk-house.on .mk-house-name { color: var(--accent-strong); }
-.mk-house:focus-visible, .mk-tag:focus-visible, .mk-house-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.mk-house-name { font-weight: 600; font-size: 0.9rem; color: var(--ink); overflow-wrap: anywhere; }
-.mk-house-n { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.mk-house-from { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); }
+/* The houses. */
+.mk-letters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.mk-letter-go { min-width: 36px; min-height: 36px; border: 0; border-radius: 9px; background: none; font: inherit; font-weight: 600; font-size: 0.88rem; color: var(--muted); cursor: pointer; }
+.mk-letter-go:hover { background: var(--panel-2); color: var(--accent-strong); }
+.mk-letter { margin: 18px 0 8px; color: var(--accent-strong); scroll-margin-top: 16px; }
+.mk-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.mk-tile { width: 100%; height: 100%; display: grid; align-content: start; gap: 3px; padding: 12px 16px; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.mk-tile:hover { border-color: var(--accent); }
+.mk-tile-name { font-weight: 700; font-size: 0.95rem; color: var(--ink); overflow-wrap: anywhere; }
+.mk-tile-n, .mk-tile-more { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mk-tile-more { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.mk-group { margin-bottom: 28px; }
 .mk-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; }
 .mk-group-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.15; color: var(--ink); }
 .mk-group-n { font-size: 0.85rem; color: var(--muted); }
@@ -46,56 +58,77 @@
 .mk-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
 .mk-card > * { margin: 0; }
 .mk-card.is-out, .mk-card.v-avoid { opacity: 0.66; }
-.mk-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.mk-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .mk-name { margin: 0; font-family: var(--sans); font-weight: 700; font-size: 1rem; line-height: 1.3; letter-spacing: normal; color: var(--ink); overflow-wrap: anywhere; }
-.mk-per100 { flex: none; text-align: right; line-height: 1.2; }
-.mk-per100 b { display: block; color: var(--ink); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-.mk-per100 small { color: var(--muted); font-size: 0.75rem; }
+/* The heart: a finger's size, without moving the name of the coffee. */
+.mk-save { flex: none; width: 44px; height: 44px; margin: -12px -14px -10px 0; display: inline-grid; place-items: center; border: 0; border-radius: var(--radius-dot); background: none; color: var(--muted); cursor: pointer; }
+.mk-save svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.mk-save:hover, .mk-save.on { color: var(--accent-strong); }
+.mk-save.on svg { fill: currentColor; }
 .mk-house-link { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-size: 0.85rem; color: var(--accent-strong); cursor: pointer; text-align: left; }
 .mk-house-link:hover { text-decoration: underline; }
 .mk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .mk-tag { border: 0; background: var(--panel-2); color: var(--text); border-radius: var(--radius-dot); padding: 4px 10px; font: inherit; font-size: 0.76rem; cursor: pointer; }
+.mk-tags .buy-badge { display: inline-flex; align-items: center; }
 .mk-tag:hover { background: var(--accent-bg); color: var(--accent-strong); }
+.mk-tag:focus-visible, .mk-house-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mk-facts { font-size: 0.8rem; color: var(--muted); }
 .mk-crowd { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .mk-crowd b { color: var(--accent-strong); }
 .mk-notes { font-size: 0.9rem; color: var(--ink); }
 .mk-why { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
 .mk-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--lines-soft); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
-.mk-price { flex: 1 1 150px; margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--ink); }
-.mk-price small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
+.mk-price { flex: 1 1 150px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mk-price b { margin-right: 3px; font-size: 1.05rem; color: var(--ink); }
+.mk-price small { display: block; font-size: 0.78rem; }
 .mk-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .mk-link { text-decoration: none; display: inline-flex; align-items: center; }
 .mk-link.is-shopee { border-color: var(--accent); color: var(--accent-strong); }
+.mk-detail summary { cursor: pointer; font-size: 0.82rem; color: var(--muted); }
+.mk-detail summary:hover { color: var(--accent-strong); }
+.mk-detail > p { margin: 8px 0 0; }
 .mk-more { margin: 18px auto 0; display: block; }
-.mk-back { display: none; }
+.mk-back { margin-bottom: 14px; }
 .mk-none { display: grid; gap: 12px; justify-items: start; }
 .mk-none p { margin: 0; }
 
+/* The coffees put aside, side by side: the name stays while the rest slides. */
+.mk-table-wrap { padding: 4px 0; overflow-x: auto; }
+.mk-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 0.84rem; }
+.mk-table th, .mk-table td { padding: 12px 10px; text-align: left; vertical-align: top; border-top: 1px solid var(--lines-soft); font-weight: 400; }
+.mk-table thead th { border-top: 0; font-size: 0.78rem; color: var(--muted); }
+.mk-table th:first-child { position: sticky; left: 0; z-index: 1; width: 190px; min-width: 170px; padding-left: 18px; background: var(--panel); }
+.mk-table td b { color: var(--accent-strong); }
+.mk-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mk-table .mk-save { float: right; margin: -12px -8px -8px 4px; }
+.mk-table td:nth-child(5) { min-width: 140px; }
+.mk-table .mk-links { margin-top: 8px; align-items: center; }
+.mk-t-process { display: block; color: var(--muted); }
+.mk-t-bags { white-space: nowrap; }
+.mk-t-name { display: block; font-weight: 700; color: var(--ink); }
+.mk-unsaid { color: var(--muted); }
+
 @media (max-width: 1023px) {
-  .mk-body { grid-template-columns: minmax(0, 1fr); }
-  .mk-houses { position: static; max-height: none; }
-  .mk-houses .mk-letter { position: static; }
-  .mk-house { padding: 11px 12px; }
-  .mk-coffees { display: none; }
-  .coffees-open .mk-coffees { display: block; }
-  .coffees-open .mk-houses { display: none; }
-  .mk-back { display: inline-flex; margin-bottom: 14px; min-height: 44px; }
   .mk-tag { padding: 7px 12px; }
-  .mk-link { min-height: 44px; }
+  .mk-link, .mk-back { min-height: 44px; }
+  .mk-detail summary { padding: 8px 0; }
 }
 @media (max-width: 560px) {
   .mk-filters { padding: 14px; }
-  .mk-sort { flex: 1 1 100%; }
-  .mk-sort select { flex: 1; }
+  .mk-tabs { flex: 1 1 100%; }
+  .mk-tab { flex: 1 1 auto; padding: 0 8px; }
+  .mk-status .mk-sort select { min-height: 44px; width: 136px; }
+  /* The menu says it by itself: the count and the sort hold on one line. */
+  .mk-sort span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .mk-pill { min-height: 40px; }
-  /* One line each, that slides: the houses stay in sight. The open menu is placed from the card, so the line does not cut it. */
-  .mk-filters { position: relative; }
-  .mk-menus { position: static; }
-  .mk-menus, .mk-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding: 2px 14px; }
-  .mk-menus::-webkit-scrollbar, .mk-quick::-webkit-scrollbar { display: none; }
-  .mk-menus > *, .mk-quick > * { flex: none; }
+  /* One line each, that slides: the coffees stay in sight. The open menu is placed from the card, so the line does not cut it. */
+  .mk-moods, .mk-menus, .mk-letters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
+  .mk-moods::-webkit-scrollbar, .mk-menus::-webkit-scrollbar, .mk-letters::-webkit-scrollbar { display: none; }
+  .mk-moods > *, .mk-menus > *, .mk-letters > * { flex: none; }
+  .mk-menu > summary { min-height: 44px; }
+  .mk-menu-tags { left: 14px; right: 14px; }
   .mk-group-links { margin-left: 0; }
+  .mk-letter-go { min-width: 44px; min-height: 44px; }
 }
 
 /* THE LATEST CUPS, in the entry form (js/ui-recent-cups.js). */
