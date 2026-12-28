@@ -138,7 +138,17 @@
 }
 
 /* THE LATEST CUPS, in the entry form (js/ui-recent-cups.js). */
-.recent-cups { margin-top: 16px; border: 1px solid var(--lines); border-radius: var(--radius-small); padding: 12px 14px 8px; }
+/* v10.29: a list floating over the form, opened from a chip in the label's
+   row. Neither takes any height, so choosing never moves the settings. */
+.entry-head { position: relative; }
+.label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.rc-chip { position: relative; min-width: 0; overflow: visible; padding: 0; border: 0; background: none; color: var(--accent-strong); font: inherit; font-size: 0.78rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.rc-chip[hidden] { display: none; }
+/* The finger's target is larger than the text. */
+.rc-chip::before { content: ""; position: absolute; inset: -16px -10px -8px; }
+.rc-chip:disabled { color: var(--muted); text-decoration: none; cursor: default; opacity: 1; }
+.rc-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.recent-cups { position: absolute; z-index: var(--z-toc); top: calc(100% - 8px); left: 0; right: 0; max-height: min(60vh, 430px); overflow-y: auto; scrollbar-width: thin; background: var(--panel); border: 1px solid var(--lines); border-radius: var(--radius-small); box-shadow: var(--shadow); padding: 12px 14px 8px; }
 .recent-cups[hidden] { display: none; }
 .rc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 4px; }
 .rc-head h4 { margin: 0; font-family: var(--sans); font-size: 0.88rem; font-weight: 700; letter-spacing: normal; color: var(--ink); }

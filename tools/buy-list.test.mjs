@@ -168,6 +168,9 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   const src = read("js/ui-recent-cups.js");
   check("five, then ten, then ten more", /FIRST = 5, SECOND = 10, STEP = 10;/.test(src));
   check("it follows the form, and is wired", read("js/ui-entry-aside.js").includes("UI.updateRecentCups()") && read("js/app.js").includes("UI.wireRecentCups()") && read("index.html").includes('id="recent-cups"'));
+  const css = read("css/market.css");
+  check("the list floats over the form: choosing moves nothing", /\.recent-cups \{ position: absolute;/.test(css) && /\.entry-head \{ position: relative; \}/.test(css));
+  check("it opens from the chip beside the recipe", /class="label-row">\s*<label for="f-recipe">[^<]*<\/label>\s*<button type="button" class="rc-chip" id="rc-chip"/.test(read("index.html")));
 }
 
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);

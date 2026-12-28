@@ -1410,6 +1410,8 @@ const I18N_EN = {
     rcup_title: "This coffee with this recipe",
     rcup_count: "{n} cup{s}",
     rcup_average: "average {m}",
+    rcup_chip: "{n} cup{s} · avg. {m}",
+    rcup_first: "First time",
     rcup_none: "First time with this coffee and this recipe.",
     rcup_best: "the best",
     rcup_failed: "failed",

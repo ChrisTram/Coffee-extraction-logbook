@@ -304,7 +304,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-dictate.js` | dicter le commentaire, mot à mot (v8.43, R13 en v9.22) : `wireDictation`, et `mergeDictation`, `revealStep` purs. Chargé AVANT ui-entry.js, qui l'emprunte |
 | `js/ui-entry.js` | formulaire, chronomètre |
 | `js/ui-entry-cups.js` | les menus tasse et eau de la saisie, et le petit éditeur des tasses (sortis de ui-entry.js en v10.01) |
-| `js/ui-recent-cups.js` | dans la saisie, les dernières tasses du café choisi avec la recette choisie (v10.17) : cinq, dix, puis dix de plus ; « Refaire » reprend les réglages et garde ce qui est déjà tapé |
+| `js/ui-recent-cups.js` | dans la saisie, les dernières tasses du café choisi avec la recette choisie (v10.17) : une étiquette à côté de « Recette » dit le nombre et la moyenne, la liste s'ouvre par-dessus au survol ou au toucher (v10.29) ; cinq, dix, puis dix de plus ; « Refaire » reprend les réglages et garde ce qui est déjà tapé |
 | `js/ui-blend.js` | les autres cafés d'une tasse mélangée (v9.56, un troisième en v9.60) : les deux lignes du formulaire, ce qu'elles proposent, ce que l'enregistrement lit |
 | `js/ui-entry-aside.js` | panneau latéral de la saisie, tasses jumelles |
 | `js/ui-recipe-source.js` | la fiche recette face à sa source (v9.29) : tableau tasse, recette, source, « Essayer la source », « Garder pour cette recette », ligne « Source » du Guide et du panneau, et `UI.patchHtml` (les chiffres `data-live` roulent au lieu de redessiner) |

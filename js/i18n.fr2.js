@@ -934,6 +934,8 @@ Object.assign(I18N_FR, {
     rcup_title: { fr: "Ce café avec cette recette" },
     rcup_count: { fr: "{n} tasse{s}" },
     rcup_average: { fr: "moyenne {m}" },
+    rcup_chip: { fr: "{n} tasse{s} · moy. {m}" },
+    rcup_first: { fr: "Première fois" },
     rcup_none: { fr: "Première fois avec ce café et cette recette." },
     rcup_best: { fr: "la meilleure" },
     rcup_failed: { fr: "ratée" },

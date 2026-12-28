@@ -1,5 +1,4 @@
-/* THE LATEST CUPS OF THIS COFFEE WITH THIS RECIPE (v10.17), in the entry form,
- * right under the two menus. Chris: « quand je sélectionne un café et une
+/* THE LATEST CUPS OF THIS COFFEE WITH THIS RECIPE (v10.17), in the entry form. Chris: « quand je sélectionne un café et une
  * recette, que je voie les 5 dernières saisies de cette combinaison, avec
  * possibilité de cliquer pour reproduire ».
  *
@@ -7,7 +6,12 @@
  * its tastes and its comment; « Refaire » puts its settings in the form and
  * leaves what is already typed (the score, the tastes, the comment, the time,
  * the date). The twin cups of the side panel (js/ui-entry-aside.js) answer
- * another question: the same grind, whatever the coffee. */
+ * another question: the same grind, whatever the coffee.
+ *
+ * v10.29: the list no longer sits in the form, where it pushed the settings
+ * down and changed height at every choice. A chip beside « Recette » says how
+ * many cups and their average; the list floats over the form while the mouse
+ * is on it, or at a tap, which also holds it open. */
 "use strict";
 
 (() => {
@@ -15,7 +19,8 @@
   const { $, $$, titleAttr, fmtDuration, fmtDecimal, isFailed, entry, toast } = UI;
   const esc = TOOLS.escapeHtml;
   const FIRST = 5, SECOND = 10, STEP = 10;
-  const view = { key: "", shown: FIRST, html: "" };
+  const LEAVE_MS = 300; // the way from the chip to the list crosses the menu
+  const view = { key: "", shown: FIRST, html: "", held: false, timer: 0 };
 
   // The cups of a coffee with a recipe, the latest first. A blend is another drink.
   function cupsOf(coffeeId, recipe) {
@@ -51,24 +56,35 @@
       titleAttr(I18N.t("rcup_redo_label", { d: dayOf(e) })) + '">' + esc(I18N.t("rcup_redo")) + "</button></li>";
   }
 
+  function openList(open, held) {
+    clearTimeout(view.timer);
+    view.held = open && !!held;
+    $("#recent-cups").hidden = !open;
+    $("#rc-chip").setAttribute("aria-expanded", String(open));
+  }
+
   function updateRecentCups() {
-    const zone = $("#recent-cups");
-    if (!zone) return;
+    const zone = $("#recent-cups"), chip = $("#rc-chip");
+    if (!zone || !chip) return;
     const coffeeId = $("#f-coffee").value, recipe = $("#f-recipe").value;
     // Correcting a saved cup is not brewing one: nothing to copy.
-    zone.hidden = !!entry.editId || !coffeeId || !recipe;
-    if (zone.hidden) return;
+    chip.hidden = !!entry.editId || !coffeeId || !recipe;
+    if (chip.hidden) { openList(false); return; }
     const key = coffeeId + "|" + recipe;
-    if (key !== view.key) { view.key = key; view.shown = FIRST; }
+    if (key !== view.key) { view.key = key; view.shown = FIRST; openList(false); }
     const cups = cupsOf(coffeeId, recipe);
     const rated = cups.filter(e => said(e.score_10) && !isFailed(e));
     const best = rated.length > 1 ? rated.reduce((a, e) => (Number(e.score_10) > Number(a.score_10) ? e : a)).id : "";
     const left = cups.length - view.shown;
     const next = view.shown < SECOND ? SECOND - view.shown : STEP;
-    const html = !cups.length ? '<p class="rc-none">' + esc(I18N.t("rcup_none")) + "</p>"
-      : '<div class="rc-head"><h4>' + esc(I18N.t("rcup_title")) + "</h4><span>" +
-        esc(I18N.t("rcup_count", { n: cups.length, s: cups.length > 1 ? "s" : "" }) +
-          (rated.length > 1 ? " · " + I18N.t("rcup_average", { m: fmtDecimal(TOOLS.average(rated.map(e => Number(e.score_10))), 1) }) : "")) + "</span></div>" +
+    const count = { n: cups.length, s: cups.length > 1 ? "s" : "" };
+    const average = rated.length ? fmtDecimal(TOOLS.average(rated.map(e => Number(e.score_10))), 1) : "";
+    chip.disabled = !cups.length;
+    chip.textContent = !cups.length ? I18N.t("rcup_first") : average ? I18N.t("rcup_chip", { ...count, m: average }) : I18N.t("rcup_count", count);
+    chip.setAttribute("aria-label", cups.length ? I18N.t("rcup_title") + ", " + chip.textContent : I18N.t("rcup_none"));
+    if (!cups.length) openList(false);
+    const html = !cups.length ? "" : '<div class="rc-head"><h4>' + esc(I18N.t("rcup_title")) + "</h4><span>" +
+        esc(I18N.t("rcup_count", count) + (rated.length > 1 ? " · " + I18N.t("rcup_average", { m: average }) : "")) + "</span></div>" +
         '<ol class="rc-list">' + cups.slice(0, view.shown).map(e => rowHtml(e, best)).join("") + "</ol>" +
         '<div class="rc-foot">' + (left > 0 ? '<button type="button" class="btn btn-small btn-subtle" data-rc-next>' + esc(I18N.t("rcup_next", { n: Math.min(left, next) })) + "</button>" : "") +
         '<button type="button" class="btn btn-small btn-subtle" data-rc-journal>' + esc(I18N.t("rcup_journal")) + "</button></div>";
@@ -91,14 +107,35 @@
     if (date) { $("#f-date").value = date; UI.markDateTouched(); }
     entry.touched = true;
     UI.scheduleDraft();
+    openList(false);
     window.scrollTo({ top: y });
     toast(I18N.t("setting_prefilled"));
   }
 
   function wireRecentCups() {
-    const zone = $("#recent-cups");
-    if (!zone) return;
+    const zone = $("#recent-cups"), chip = $("#rc-chip"), field = $("#field-recipe");
+    if (!zone || !chip) return;
+    chip.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse" && zone.hidden) openList(true); });
+    chip.addEventListener("click", () => openList(!view.held, true));
+    // The mouse keeps the list open from the chip to the list, over the menu between them.
+    field.addEventListener("pointerenter", () => clearTimeout(view.timer));
+    field.addEventListener("pointerleave", ev => {
+      clearTimeout(view.timer);
+      if (ev.pointerType === "mouse" && !view.held) view.timer = setTimeout(() => openList(false), LEAVE_MS);
+    });
+    document.addEventListener("pointerdown", ev => {
+      if (!zone.hidden && !zone.contains(ev.target) && !chip.contains(ev.target)) openList(false);
+    });
+    field.addEventListener("focusout", ev => {
+      if (!zone.hidden && ev.relatedTarget && !zone.contains(ev.relatedTarget) && ev.relatedTarget !== chip) openList(false);
+    });
+    document.addEventListener("keydown", ev => {
+      if (ev.key !== "Escape" || zone.hidden) return;
+      if (zone.contains(document.activeElement)) chip.focus();
+      openList(false);
+    });
     zone.addEventListener("click", ev => {
+      view.held = true; // a click in the list holds it: the mouse may wander off while reading
       const redo = ev.target.closest("[data-rc-redo]");
       if (redo) { redoFrom(redo.dataset.rcRedo); return; }
       if (ev.target.closest("[data-rc-next]")) {
@@ -109,7 +146,9 @@
         if (first) first.focus({ preventScroll: true });
         return;
       }
-      if (ev.target.closest("[data-rc-journal]")) UI.openHistoryOn({ "h-coffee": $("#f-coffee").value, "h-search": $("#f-recipe").value });
+      if (!ev.target.closest("[data-rc-journal]")) return;
+      openList(false);
+      UI.openHistoryOn({ "h-coffee": $("#f-coffee").value, "h-search": $("#f-recipe").value });
     });
     // A cup saved, rated or deleted elsewhere (the panel, the sync).
     DATA.subscribe(() => { if (UI.nav.screenName === "entry") updateRecentCups(); });
