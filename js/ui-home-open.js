@@ -161,9 +161,9 @@
     const since = DATA.bagStock(s.coffee.id, UI.fallbacks.dose);
     // v9.77: days since the OPENING only, never since the purchase.
     const days = since && since.opened ? BAGS.daysBetween(since.opened, TOOLS.localDateKey(new Date())) : null;
-    const cupsLeft = empty ? I18N.t("stock_chip_empty") : I18N.t("cf_fact_cups", { n: s.cups, s: s.cups > 1 ? "s" : "" });
+    const cupsLeft = empty ? I18N.t("stock_chip_empty") : UI.cupsLeftText(s.cups);
     const opened = empty ? "" : since && since.waiting ? I18N.t("cf_opened_not_yet") : days === 0 ? I18N.t("cf_opened_today") : days > 0 ? I18N.t("cf_opened", { n: days }) : "";
-    const aria = I18N.t(empty ? "stock_chip_empty_title" : "stock_chip_title", { c: name, g: Math.round(s.leftover), n: s.cups, s: s.cups > 1 ? "s" : "" }) +
+    const aria = I18N.t(empty ? "stock_chip_empty_title" : s.cups ? "stock_chip_title" : "stock_chip_crumbs_title", { c: name, g: Math.round(s.leftover), n: s.cups, s: s.cups > 1 ? "s" : "" }) +
       (t.avg !== null ? " " + I18N.t("ho_avg_aria", { m: fmtRating(t.avg), n: t.n, s: t.n > 1 ? "s" : "" }) : "");
     const facts = [];
     if (t.last !== null) facts.push('<span><small>' + escapeHtml(I18N.t("ho_last")) + "</small> <b>" + fmtRating(t.last) + "</b></span>");

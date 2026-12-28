@@ -3071,7 +3071,7 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
 /* v8.80: A SCORE IS WRITTEN THE FRENCH WAY EVERYWHERE, and the shelf says what is left. */
 {
   check("no raw score displayed as is", !/score_10 !== "" \? e\.score_10 [:+]/.test(SOURCE_UI));
-  check("an empty jar says «sachet vide», not «0 tasses»", SOURCE_UI.includes('b.cups === 0 ? I18N.t("drawing_bag_empty")'));
+  check("an empty jar says «sachet vide», a few grams « moins d’une dose », never «0 tasses»", SOURCE_UI.includes(`b.cups === 0 ? I18N.t(b.grams >= 1 ? "cf_fact_crumbs" : "drawing_bag_empty")`));
 }
 
 /* THE LATEST EXTRACTIONS ARE READABLE (A1, v8.82; one line per cup since v9.45). */

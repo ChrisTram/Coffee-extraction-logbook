@@ -174,6 +174,8 @@
   /* The card's right side: name, average, the bag's days, three figures,
      the best setting and the last cup. `jar` is the jar button, drawn by
      js/ui-coffees.js (it keeps the morph, the tilt and the grams that roll). */
+  // « ≈ 3 tasses », and in words when there is not a whole one left (v10.30).
+  const cupsLeftText = n => (n ? I18N.t("cf_fact_cups", { n: n, s: plural(n) }) : I18N.t("cf_fact_crumbs"));
   function shelfOpenCard(it, i, stats, jar) {
     const c = it.coffee, f = openFacts(it, stats);
     const when = [
@@ -182,7 +184,7 @@
     ].filter(Boolean).join(" · ");
     const fact = (label, value, cls) => '<div class="cf-fact' + (cls ? " " + cls : "") + '"><dt>' + escapeHtml(I18N.t(label)) + "</dt><dd>" + escapeHtml(value) + "</dd></div>";
     const facts = '<dl class="cf-facts">' +
-      fact("cf_fact_left", f.cups === null ? I18N.t("cf_to_count") : I18N.t("cf_fact_cups", { n: f.cups, s: plural(f.cups) }), it.gauge && it.gauge.low ? "is-low" : "") +
+      fact("cf_fact_left", f.cups === null ? I18N.t("cf_to_count") : UI.cupsLeftText(f.cups), it.gauge && it.gauge.low ? "is-low" : "") +
       fact("cf_fact_pace", f.pace ? I18N.t("cf_fact_pace_v", { g: fmtDecimal(f.pace.perDay, 1) }) : I18N.t("cf_fact_no_pace")) +
       fact("cf_fact_end", f.end ? shortDay(f.end) : "·") + "</dl>";
     const b = f.best;
@@ -284,5 +286,5 @@
     return true;
   }
 
-  Object.assign(UI, { coffeeBadgesHtml, shelfSummary, shelfFrise, drawShelfFrise, shelfOpenCard, shelfRebuyMeta, shelfDoneLines, onShelfClick, shelfCountUp });
+  Object.assign(UI, { coffeeBadgesHtml, cupsLeftText, shelfSummary, shelfFrise, drawShelfFrise, shelfOpenCard, shelfRebuyMeta, shelfDoneLines, onShelfClick, shelfCountUp });
 })();

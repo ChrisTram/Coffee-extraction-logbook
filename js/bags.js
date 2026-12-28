@@ -9,7 +9,8 @@
  *   - entryJars: the open bags offered at the top of the entry form, the most
  *     advanced first;
  *   - entryChoices: the entry's menu, the spent bags set apart at its end;
- *   - isSpent: less than one dose left, the moment a bag ends;
+ *   - isSpent: less than one dose left, the next cup needs another bag;
+ *   - isEmpty: under a gram, the moment a coffee leaves the open ones;
  *   - resumeCup: the cup a new bag picks up from (the last one of the bag
  *     before);
  *   - nextCup: B1, the next setting from the cups of a coffee: keep what
@@ -42,13 +43,19 @@ const BAGS = (() => {
     return gauge.dose > 0 ? gauge.grams < gauge.dose * LAST_CUP_SHARE : gauge.grams <= 0;
   }
 
+  /* NOTHING LEFT AT ALL (v10.30). A bag with 5 g cannot make a cup alone, but
+     it is still open: Chris mixes those grams into another coffee, or pours
+     them into the next bag. Hiding it as « finished » looked like a loss. So
+     isSpent only says when the next bag opens; the lists read this one. */
+  const isEmpty = gauge => !!gauge && gauge.grams < 1;
+
   /* Where a coffee stands on the shelf. Archived: finished, whatever its
-     bag says. Active with a spent bag: to buy again. Everything else is open,
+     bag says. Active with an empty bag: to buy again. Everything else is open,
      a coffee whose bag size nobody knows included: it is still in the
      cupboard. */
   function shelfOf(coffee, gauge) {
     if (!coffee || Number(coffee.active) === 0) return "done";
-    return isSpent(gauge) ? "rebuy" : "open";
+    return isEmpty(gauge) ? "rebuy" : "open";
   }
 
   // The share of the bag still there; unknown sizes sort after every known one.
@@ -75,25 +82,26 @@ const BAGS = (() => {
 
   /* THE ENTRY'S JARS (M1 in O2). The open bags of the coffees the entry
      form offers (active ones), the most advanced first: that is the bag to
-     finish. Since v9.25 a spent bag (below one dose) is no longer offered:
-     it is on the « À racheter » shelf, and the menu keeps it at its end,
-     marked (entryChoices). At most `max`. */
+     finish. An empty bag is not offered: it is on the « À racheter » shelf,
+     and the menu keeps it at its end, marked (entryChoices). A bag without a
+     whole cup left comes after the others (v10.30). At most `max`. */
   function entryJars(items, max) {
-    return (items || []).filter(it => it.coffee && Number(it.coffee.active) !== 0 && it.gauge && it.gauge.grams > 0 && !isSpent(it.gauge))
-      .sort(byAdvance).slice(0, max || 6);
+    return (items || []).filter(it => it.coffee && Number(it.coffee.active) !== 0 && it.gauge && !isEmpty(it.gauge))
+      .sort((a, b) => isSpent(a.gauge) - isSpent(b.gauge) || byAdvance(a, b)).slice(0, max || 6);
   }
 
-  /* THE ENTRY'S MENU (v9.25). The active coffees in their own order, those
-     whose bag is spent set apart at the end: still reachable (the very last
+  /* THE ENTRY'S MENU (v9.25). The active coffees in their own order, then
+     those with a few grams but no whole cup (never the default of a fresh
+     form), then those whose bag is empty, set apart at the end: still reachable (the very last
      cup of a bag is logged after it), never offered first. A coffee whose
-     bag size nobody knows is not spent. */
+     bag size nobody knows is not empty. */
   function entryChoices(items) {
-    const live = [], spent = [];
+    const live = [], crumbs = [], spent = [];
     (items || []).forEach(it => {
       if (!it || !it.coffee || Number(it.coffee.active) === 0) return;
-      (isSpent(it.gauge) ? spent : live).push(it.coffee);
+      (isEmpty(it.gauge) ? spent : isSpent(it.gauge) ? crumbs : live).push(it.coffee);
     });
-    return { live: live, spent: spent };
+    return { live: live.concat(crumbs), spent: spent };
   }
 
   /* WHERE THE LAST BAG STOPPED (Q9): the most recent cup of the coffee that
@@ -299,6 +307,6 @@ const BAGS = (() => {
     return { roast: roastDate, rest: at(w.rest), from: at(w.from), to: at(w.to), until: at(w.until), days: w };
   }
 
-  return { isSpent, shelfOf, shelves, entryJars, entryChoices, resumeCup, bagCups, lockKey, nextCup, nextCupSettings, dialFrames,
+  return { isSpent, isEmpty, shelfOf, shelves, entryJars, entryChoices, resumeCup, bagCups, lockKey, nextCup, nextCupSettings, dialFrames,
     daysBetween, cupsLeft, pace, finishDay, stockTotals, monthSpend, cupCost, roastWindow };
 })();

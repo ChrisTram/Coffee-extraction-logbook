@@ -14,6 +14,7 @@ const I18N_FR = {
     history_actions: { fr: "Actions sur cette tasse" },
     brew_view_recipe: { fr: "La recette" },
     recipe_never_made: { fr: "jamais faite" },
+    stock_chip_crumbs_title: { fr: "{c} : il reste {g} g, moins d'une dose. Ouvrir la fiche." },
     stock_chip_title: { fr: "{c} : il reste {g} g, environ {n} tasse{s}. Ouvrir la fiche." },
     stock_chip_empty_title: { fr: "{c} : sachet vide. Ouvrir la fiche pour racheter." },
     stock_chip_empty: { fr: "vide" },

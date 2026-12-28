@@ -630,7 +630,9 @@ plus importante :
   café, pour que tout ce qui lit encore la fiche reste cohérent avec le sachet en
   cours.
 - Dans « Mes cafés » (v9.18) : le verre du bocal rougit sous trois tasses, et un
-  sachet qui garde moins d'une dose passe dans « À racheter » (`BAGS.isSpent`).
+  sachet vide (moins de 1 g, `BAGS.isEmpty`, v10.30) passe dans « À racheter ».
+  Quelques grammes sans dose entière restent ouverts ; `BAGS.isSpent` (moins des
+  trois quarts d'une dose) ne décide plus que de l'ouverture du sachet suivant.
 - Détection à l'import : `purchase_date` est testé AVANT `coffee_id`, que les deux
   tables possèdent.
 
@@ -1782,8 +1784,8 @@ qu'avant.
 - **Les bocaux de la saisie** (v9.18, O2 avec M1, `#coffee-jars`, js/ui-coffees.js) :
   au-dessus du menu des cafés, les sachets ouverts en petits bocaux (niveau, grammes,
   jour du sachet), le plus avancé d'abord (`BAGS.entryJars`, six au plus), et « Autre
-  café… » qui ouvre le menu. Depuis la v9.25, un sachet fini (moins d'une dose,
-  `BAGS.isSpent`) n'a plus de bocal ici, et le menu (`BAGS.entryChoices`,
+  café… » qui ouvre le menu. Un sachet sans dose entière vient après les autres ; un
+  sachet vide (`BAGS.isEmpty`, v10.30) n'a plus de bocal ici, et le menu (`BAGS.entryChoices`,
   `UI.coffeeOptions`, le même dans la saisie rapide) le met à la fin, dans un groupe
   « Sachets finis », marqué « (sachet fini) » : il reste là pour noter la toute
   dernière tasse. Le premier café d'un formulaire neuf est le premier avec des
@@ -1862,8 +1864,8 @@ chaque notification de données et à la bascule de langue tant qu'il est ouvert
   « Pas encore de tasse de … », l'âge du sachet, la recette conseillée, et « Brasser la
   première ».
 
-- **La fin du sachet** (v9.18, Q9) : quand le sachet est fini (moins d'une dose,
-  `BAGS.isSpent`), ou pour un café rangé, la scène de js/ui-bag-end.js prend la place
+- **La fin du sachet** (v9.18, Q9) : quand le sachet n'a plus une dose
+  (`BAGS.isSpent` ; ailleurs que dans la fiche, seulement vide, `BAGS.isEmpty`), ou pour un café rangé, la scène de js/ui-bag-end.js prend la place
   du bocal en tête (`.sh-passport.be-on`). L'onglet Sachets offre « Nouveau sachet » (le
   formulaire de « Mes cafés »).
 - **Prochaine tasse** (v9.18, B1, `nextCupBlock`) : une petite carte sous le meilleur

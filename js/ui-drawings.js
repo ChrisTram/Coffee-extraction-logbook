@@ -85,7 +85,7 @@
         '<svg class="jar-svg" x="' + x.toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) +
           '" viewBox="0 0 120 172">' + UI.jarInner({ grams: b.grams, bag: b.bag, roast: UI.jarRoast(b.coffee) }) + "</svg>" +
         '<text x="' + (x + w / 2).toFixed(1) + '" y="143" text-anchor="middle" class="dw-strong">' + escapeHtml(brief(b.coffee.name, 11)) + "</text>" +
-        '<text x="' + (x + w / 2).toFixed(1) + '" y="155" text-anchor="middle" class="dw-cups">' + escapeHtml(b.cups === 0 ? I18N.t("drawing_bag_empty") : I18N.t(b.cups === 1 ? "drawing_one_cup_left" : "drawing_cups_left", { n: b.cups })) + "</text></g>";
+        '<text x="' + (x + w / 2).toFixed(1) + '" y="155" text-anchor="middle" class="dw-cups">' + escapeHtml(b.cups === 0 ? I18N.t(b.grams >= 1 ? "cf_fact_crumbs" : "drawing_bag_empty") : I18N.t(b.cups === 1 ? "drawing_one_cup_left" : "drawing_cups_left", { n: b.cups })) + "</text></g>";
     });
     const low = jars.filter(b => b.cups <= 3);
     setDrawing(id, s, low.length

@@ -35,6 +35,7 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   check("one dose left is still a cup", !BAGS.isSpent(g(15, 15)) && !BAGS.isSpent(g(120, 15)));
   check("without a usual dose, only an empty bag is spent", BAGS.isSpent(g(0, 0)) && !BAGS.isSpent(g(3, 0)));
   check("no gauge (no bag size known), nothing to end", BAGS.isSpent(null) === false);
+  check("a few grams are not an empty bag (v10.30)", !BAGS.isEmpty(g(5, 15)) && !BAGS.isEmpty(g(1, 15)) && BAGS.isEmpty(g(0.4, 15)) && BAGS.isEmpty(g(0, 15)) && !BAGS.isEmpty(null));
 }
 
 // ---------- The shelf ----------
@@ -42,7 +43,8 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   const c = (id, active, name) => ({ id, name: name || id, active });
   const g = (grams, bag, dose) => ({ grams, bag, dose: dose || 15, remaining: grams });
   check("an archived coffee is finished, whatever its bag says", BAGS.shelfOf(c("a", 0), g(200, 250)) === "done");
-  check("an active coffee with a spent bag is to buy again", BAGS.shelfOf(c("a", 1), g(9, 250)) === "rebuy");
+  check("an active coffee with an empty bag is to buy again, one with 5 g is still open (v10.30)",
+    BAGS.shelfOf(c("a", 1), g(0, 250)) === "rebuy" && BAGS.shelfOf(c("a", 1), g(5, 250)) === "open");
   check("an active coffee of unknown size stays open", BAGS.shelfOf(c("a", 1), null) === "open");
   const items = [
     { coffee: c("full", 1), gauge: g(240, 250), day: 2, lastCup: "2026-10-01T08:00" },
@@ -51,23 +53,23 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
     { coffee: c("tie-old", 1), gauge: g(50, 250), day: 20, lastCup: "2026-10-02T08:00" },
     { coffee: c("tie-new", 1), gauge: g(50, 250), day: 3, lastCup: "2026-10-02T09:00" },
     { coffee: c("emptyA", 1), gauge: g(0, 250), day: 30, lastCup: "2026-09-20T08:00" },
-    { coffee: c("emptyB", 1), gauge: g(4, 200), day: 25, lastCup: "2026-10-03T07:00" },
+    { coffee: c("crumbs", 1), gauge: g(4, 200), day: 25, lastCup: "2026-10-03T07:00" },
     { coffee: c("gone1", 0), gauge: g(0, 250), day: null, lastCup: "2026-08-01T08:00" },
     { coffee: c("gone2", 0), gauge: g(190, 250), day: null, lastCup: "2026-09-01T08:00" },
   ];
   const r = BAGS.shelves(items);
   const ids = list => list.map(it => it.coffee.id).join(",");
   check("open: the most advanced bag first, the oldest opening on a tie, unknown sizes last",
-    ids(r.open) === "tie-old,tie-new,half,full,unknown", ids(r.open));
-  check("to buy again: the latest emptied first", ids(r.rebuy) === "emptyB,emptyA", ids(r.rebuy));
+    ids(r.open) === "crumbs,tie-old,tie-new,half,full,unknown", ids(r.open));
+  check("to buy again: the latest emptied first", ids(r.rebuy) === "emptyA", ids(r.rebuy));
   check("finished: the latest drunk first", ids(r.done) === "gone2,gone1", ids(r.done));
   check("every coffee lands on exactly one row", r.open.length + r.rebuy.length + r.done.length === items.length);
 
   const jars = BAGS.entryJars(items, 6);
-  check("the entry's jars: active coffees with beans left only", ids(jars) === "tie-old,tie-new,half,full",
+  check("the entry's jars: active coffees with beans left only", ids(jars) === "tie-old,tie-new,half,full,crumbs",
     ids(jars));
-  check("a spent bag (under one dose, v9.25) is no longer offered, an empty one neither",
-    !jars.some(it => it.coffee.id === "emptyB") && !jars.some(it => it.coffee.id === "emptyA"));
+  check("a bag with a few grams stays offered, after the others (v10.30); an empty one does not",
+    jars[jars.length - 1].coffee.id === "crumbs" && !jars.some(it => it.coffee.id === "emptyA"));
   check("the entry's jars are capped", BAGS.entryJars(items, 2).length === 2);
 }
 
@@ -268,7 +270,7 @@ const { BAGS, GRIND } = new Function(SCRIPTS.map(read).join("\n") + "\nreturn { 
   check("the home card opens it, beside « Brasser »", home.includes('class="btn btn-small btn-subtle ho-grams" data-adjust-stock="') && sheet.includes('closest("[data-adjust-stock]")'));
   check("the end of a bag opens it too: « Il en reste »", end.includes('btn("grams", I18N.t("be_grams"), "btn-subtle")') && end.includes('if (action === "grams") { if (UI.adjustStock) UI.adjustStock(id); return; }'));
   check("the next bag takes the grams left in the old one", end.includes("const carry = before && before.grams >= 1 && BAGS.isSpent(before)") && end.includes("remaining_g: bagSize(c) + carry, remaining_at: now"));
-  const keys = ["be_toast_open_carry", "be_grams", "be_corner_crumbs", "grams_title", "grams_help", "grams_jar", "grams_less", "grams_more", "grams_btn", "grams_aria"];
+  const keys = ["be_toast_open_carry", "be_grams", "be_title_crumbs", "cf_fact_crumbs", "grams_title", "grams_help", "grams_jar", "grams_less", "grams_more", "grams_btn", "grams_aria"];
   check("its words in French and in English", keys.every(k => fr2.includes("    " + k + ": { fr: ") && en.includes("    " + k + ": ")), keys.filter(k => !en.includes("    " + k + ": ")).join());
 }
 

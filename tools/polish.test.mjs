@@ -84,11 +84,11 @@ const homeCss = read("css/home.css"), stockCss = read("css/stock.css"), journalC
   ];
   const ch = BAGS.entryChoices(items);
   const ids = l => l.map(x => x.id).join(",");
-  check("the menu: the coffees with beans first, in their own order", ids(ch.live) === "open,unknown,full", ids(ch.live));
-  check("the spent ones set apart, at the end", ids(ch.spent) === "spent,empty", ids(ch.spent));
+  check("the menu: the coffees with a cup left first, in their own order, then those with a few grams", ids(ch.live) === "open,unknown,full,spent", ids(ch.live));
+  check("the empty ones set apart, at the end", ids(ch.spent) === "empty", ids(ch.spent));
   check("an archived coffee is in neither", !ids(ch.live).includes("archived") && !ids(ch.spent).includes("archived"));
   const jars = BAGS.entryJars(items.map(it => ({ ...it, day: 1 })), 6);
-  check("the jars no longer offer a spent bag", !jars.some(it => it.coffee.id === "spent" || it.coffee.id === "empty"),
+  check("the jars offer no empty bag, and a few grams last", !jars.some(it => it.coffee.id === "empty") && jars[jars.length - 1].coffee.id === "spent",
     jars.map(it => it.coffee.id).join(","));
   const entry = read("js/ui-entry.js");
   check("the form's menu groups the spent ones under « Sachets finis », each marked",

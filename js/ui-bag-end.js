@@ -1,8 +1,8 @@
 /* THE END OF A BAG (v9.18, Q9 « Le sachet, du dernier grain au sachet neuf »).
  *
  * Finishing a bag and opening the next one used to happen without a word.
- * Now, when a saved cup leaves less than one dose in its bag (BAGS.isSpent),
- * the bag's jar tilts, its last beans roll out and a « vide » stamp lands,
+ * Now, when a saved cup empties its bag (BAGS.isEmpty; less than one dose
+ * until v10.30, which hid bags Chris still had grams in), the bag's jar tilts, its last beans roll out and a « vide » stamp lands,
  * once per bag and per device (localStorage "bag-end-seen"), the first time
  * the scene is seen. Then:
  *
@@ -71,15 +71,17 @@
 
   // ---------- When a scene shows ----------
 
-  /* A scene shows for an active coffee whose bag is spent, for any coffee in
+  /* A scene shows for an active coffee whose bag is empty, for any coffee in
      the middle of its scene, and in the sheet of an archived coffee (it can
-     be bought again from there). */
+     be bought again from there). A bag with a few grams but no whole cup
+     shows it in its sheet only: the way to pour them into a new bag. */
   function wanted(id, place) {
     const c = coffeeOf(id);
     if (!c) return false;
     if (steps.has(id)) return true;
     if (Number(c.active) === 0) return place === "sheet";
-    return BAGS.isSpent(DATA.bagGauge(id, fallbacks.dose));
+    const g = DATA.bagGauge(id, fallbacks.dose);
+    return place === "sheet" ? BAGS.isSpent(g) : BAGS.isEmpty(g);
   }
   const bagEndActive = id => steps.has(id);
 
@@ -155,11 +157,11 @@
     const archived = Number(c.active) === 0;
     const size = bagSize(c);
     // An archived coffee may have been put away with beans left: no stamp, no red then.
-    const spent = !!g && BAGS.isSpent(g);
+    const spent = !!g && BAGS.isSpent(g), empty = BAGS.isEmpty(g);
     const jar = { coffeeId: c.id, grams: g ? g.grams : 0, bag: g ? g.bag : size, low: spent, roast: UI.jarRoast(c), labels: layout === "card", unknown: !g };
     const key = bagKey(id);
-    const fresh = step === "empty" && spent && !archived && !seenList().includes(key);
-    const stamped = step === "empty" && spent && !fresh;
+    const fresh = step === "empty" && empty && !archived && !seenList().includes(key);
+    const stamped = step === "empty" && empty && !fresh;
     const clickable = layout !== "card";
     const jarTag = clickable ? "button" : "div";
     const jarHtml = "<" + jarTag + (clickable ? ' type="button"' : "") + ' class="be-jar"' +
@@ -186,7 +188,7 @@
       else say = last ? I18N.t("be_empty_since", { d: dayWords(last) }) : I18N.t("be_empty");
       if (stats && !archived) say += " " + stats;
       // The home corner has one line's worth of room.
-      if (layout === "corner" && !archived) say = g && g.grams >= 1 ? I18N.t("be_corner_crumbs", { g: fmtDecimal(g.grams, 0) }) : I18N.t("be_corner_spent");
+      if (layout === "corner" && !archived) say = I18N.t("be_corner_spent");
       /* v9.93: « Il en reste », the grams of the bag in two taps: a bag the
          count says empty may still hold a few grams, poured into the next. */
       actions = btn("buy", size ? I18N.t("be_buy_size", { g: size }) : I18N.t("be_buy"), "btn-primary") +
@@ -204,9 +206,9 @@
         actions = btn("done", I18N.t("be_done"), "btn-subtle");
       }
     }
-    const title = layout === "card" ? I18N.t(step === "empty" ? (archived ? "be_title_archived" : "be_title") : step === "bag" ? "be_title_bag" : "be_title_poured")
+    const title = layout === "card" ? I18N.t(step === "empty" ? (archived ? "be_title_archived" : empty ? "be_title" : "be_title_crumbs") : step === "bag" ? "be_title_bag" : "be_title_poured")
       : c.name;
-    return '<div class="bag-end be-' + layout + " be-step-" + step + (step === "empty" && spent ? " be-spent" : "") +
+    return '<div class="bag-end be-' + layout + " be-step-" + step + (step === "empty" && empty ? " be-spent" : "") +
       (stamped ? " be-stamped" : "") + (archived ? " be-archived" : "") +
       '" data-bag-end="' + escapeHtml(id) + '"' + (fresh ? ' data-be-fresh="' + escapeHtml(key) + '"' : "") +
       ' style="--i:' + (o.index || 0) + '">' +

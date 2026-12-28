@@ -2299,6 +2299,12 @@ dernière tasse d'un sachet se note souvent après qu'il a été vidé). Le menu
 remplissait qu'au changement d'un café ; une tasse qui vide un sachet n'en change
 aucun, d'où `refreshCoffeeSelect`, qui compare les groupes avant de reconstruire.
 
+Depuis la v10.30, « fini » veut dire vide (moins de 1 g). Avec la règle d'avant
+(moins des trois quarts d'une dose), un sachet où il restait 5 g quittait l'accueil,
+les bocaux et le menu : Chris l'a cru perdu, alors qu'il finit ces grammes en mélange
+ou dans le sachet suivant. L'ancienne règle ne sert plus qu'à ouvrir le sachet
+suivant tout seul, et à proposer de racheter dans la fiche.
+
 ### v9.41 : l'accueil part des cafés ouverts, et se sépare de ce qu'il répétait
 
 Demande de Chris (12 novembre 2026) : un audit complet, « surtout le dashboard
