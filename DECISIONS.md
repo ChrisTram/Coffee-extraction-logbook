@@ -3315,6 +3315,9 @@ garde l'auteur entre parenthèses comme l'Emi. Renommée avant d'avoir été
 poussée, mais un carnet qui l'aurait déjà stockée (l'aperçu, au moins) la
 renomme au chargement : seulement si la recette de départ au même id porte le
 nouveau nom, pour ne jamais toucher une recette perso homonyme.
+Depuis la v10.31, elle s'appelle « Ole Kristian Bøen (Milan 2021) » : le surnom était de
+moi, pas de lui, et Chris le trouve moche. Pas « Ole Kristian Bøen » tout court : une
+version plus ancienne encore ouverte sur un autre appareil le rechangerait.
 
 LE CADRAN. Chris règle son C5 à 1.5.2 au cadran : ses meules se touchent à
 0.0.2, donc 75 crans depuis le contact, exactement le 1.5.0 de la page du

@@ -803,7 +803,7 @@ Object.assign(I18N_FR, {
     rc_chron_how: { fr: "La moitié ouverte, puis l'autre en immersion jusqu'à 2:00." },
     rc_chron_cup: { fr: "Les arômes d'abord, le sucre ensuite : ronde et douce." },
     rc_chron_for: { fr: "Les mediums, natures, honey et fermentés." },
-    rc_chron_watch: { fr: "Un peu mince sur un clair lavé : plus chaud, ou le Sandwich." },
+    rc_chron_watch: { fr: "Un peu mince sur un clair lavé : plus chaud, ou la Bøen." },
     rc_sweet_how: { fr: "La Chronicler, vanne fermée 20 secondes plus tôt." },
     rc_sweet_cup: { fr: "Encore plus sucrée, moins vive." },
     rc_sweet_for: { fr: "Les honey, et tout café trop vif en Chronicler." },

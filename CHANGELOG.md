@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v10.31 : la recette de Bøen perd son surnom et s'appelle « Ole Kristian Bøen (Milan 2021) », le nom de son auteur et de son championnat. Tes tasses et tes cafés suivent.
 - v10.30 : un café à qui il reste quelques grammes ne disparaît plus. Un sachet sous une dose passait pour « fini » et quittait l'accueil, les bocaux de la saisie et le menu ; il y reste maintenant, avec « moins d'une dose », jusqu'à ce qu'il soit vraiment vide (moins de 1 g).
 - v10.29 : dans la saisie, « Ce café avec cette recette » ne pousse plus les réglages. Une petite étiquette à côté de « Recette » dit le nombre de tasses et leur moyenne ; la liste s'ouvre par-dessus au survol, ou au toucher sur téléphone, et se referme dès que tu t'en vas.
 - v10.28 : 111 cafés de plus dans le guide, soit 2 758 cafés de 376 maisons. Des maisons nouvelles : F-Roastery à Hải Phòng (onze cafés clairs en 100 g), The Regal, HYGGE, Si Cafe, Gia Nguyên à Đà Nẵng, The Moshav et B'rule à Khe Sanh, Cà Phê Sạch Vũng Tàu, plus des lots récents chez Monstera et XLIII. Nero, Rovina et 90S ont leur propre site : le lien est là, souvent 15 à 25 % moins cher que sur Shopee, et la fiche le dit. Les anciens lots épuisés trouvés en route ne sont pas entrés.

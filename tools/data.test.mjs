@@ -745,6 +745,20 @@ check("inactive ones end up last", tuned[tuned.length - 1].coffee.active === 0);
   check("the Devil mix gives 70 degrees within one degree", Math.abs(tMix - 70) <= 1, String(tMix));
   check("and makes exactly the immersion water", hot + cold === devil.water - 90, (hot + cold) + " / " + (devil.water - 90));
 
+  /* v10.31: the Bøen loses its nickname, for its cups and its stored recipe, from either old name. */
+  {
+    const boen = STARTER_RECIPES.find(d => d.id === "boen-switch").name;
+    const saved = { recipes: DATA.state.recipes, extractions: DATA.state.extractions };
+    ["Le Sandwich (Bøen)", "Ole Kristian Bøen"].forEach(old => {
+      DATA.state.recipes = STARTER_RECIPES.map(d => DATA.normalizeRecipe(d.id === "boen-switch" ? { ...d, name: old } : d));
+      DATA.state.extractions = [DATA.normalizeExtraction({ id: "x-boen", date_time: "2026-12-14T11:55", method: "Switch", recipe: old, updated_at: 5 })];
+      DATA.migrateData();
+      check("« " + old + " » becomes the author and his championship, stamped to sync", DATA.state.extractions[0].recipe === boen &&
+        DATA.state.recipes.find(r => r.id === "boen-switch").name === boen && Number(DATA.state.extractions[0].updated_at) > 5, DATA.state.extractions[0].recipe);
+    });
+    check("no recipe keeps the nickname", !STARTER_RECIPES.some(r => /Sandwich/.test(JSON.stringify(r))));
+    Object.assign(DATA.state, saved);
+  }
   /* Step v17: "The Tetsu Devil" becomes "Tetsu 4:6", the recipe and its cups,
      stamped so that the sync carries the new name. */
   before();

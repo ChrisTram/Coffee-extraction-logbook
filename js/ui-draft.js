@@ -112,6 +112,8 @@
         b.values[p + "-time"] = UI.fmtDuration((parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0));
       }
     });
+    // A recipe renamed since the draft was written (v10.31): its new name, not the first of the menu.
+    b.values["f-recipe"] = RECIPE_RENAMES[b.values["f-recipe"]] || b.values["f-recipe"];
     if (!isDraftUseful(b)) return false;
 
     /* WITHOUT garderRecette (v8.37): with it, the draft's method applied but
