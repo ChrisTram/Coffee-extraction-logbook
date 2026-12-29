@@ -969,4 +969,9 @@ BUY_LIST.push(
     sizes: [[500, 125000], [1000, 250000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Site", "https://www.xodangfarmcf.com/"]], beans: "choose",
     recipes: ["brikka-classique"], verdict: "ok", why: "Miel en Brikka, avec du corps. Vendu par 500 g au minimum." },
+  { id: "go-roastery-robusta-crush-honey-s16", kind: "robusta-honey", name: "Robusta Crush Honey S16", roaster: "G.O Cafe Roastery", species: "robusta",
+    origin: "Lâm Đồng, Vietnam", process: "Honey", roast: null,
+    sizes: [[200, 80000], [1000, 360000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/301092343/23725863326"]], beans: "choose",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Robusta honey, plus doux qu'un robusta ordinaire. Le moins cher de la maison. Les notes ne sont pas lues, demande-les." },
 );

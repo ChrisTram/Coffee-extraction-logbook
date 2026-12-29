@@ -969,4 +969,9 @@ BUY_LIST.push(
     sizes: [[250, 165000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Site", "https://beanbus.vn/"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Citron : plus vif que tes habitudes." },
+  { id: "go-roastery-catimor-nui-min", kind: "washed-vn", name: "Catimor Núi Min", roaster: "G.O Cafe Roastery", species: "arabica",
+    origin: "Like Farm, Núi Min, Lâm Đồng", process: "Lavé", roast: null,
+    sizes: [[100, 80000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/301092343/57806435070"]], beans: "choose",
+    recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Torréfié par la maison du champion du monde de dégustation 2026. L'arabica du Vietnam de la maison, en 100 g. Les notes ne sont pas lues, demande-les." },
 );
