@@ -309,6 +309,11 @@ BUY_LIST.push(
     sizes: [[250, 300000]], read: "2026-12-27", added: "2026-12-27",
     links: [["Site", "https://andaocoffee.com/coffee/kenya-nyeri-aa/"]], beans: "yes",
     recipes: ["one-and-done", "tetsu-devil"], verdict: "ok", why: "Commande par WhatsApp." },
+  { id: "beanbus-rwanda-kiyumba-station", kind: "africa", name: "Rwanda Kiyumba Station", roaster: "Bean Bus", species: "",
+    origin: "Rwanda", process: "", roast: null, notes: "Floral, mandarine, orange, acidité vive",
+    sizes: [[250, 400000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Site", "https://beanbus.vn/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Mandarine et acidité vive : pour ta piste acidité, vif en bouche." },
 
   // ---- Décaféinés ----
   { id: "everyhalf-merry-beans", kind: "decaf", name: "Merry Beans", roaster: "Every Half", species: "blend",
