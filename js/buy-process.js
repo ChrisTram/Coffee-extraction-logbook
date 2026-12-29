@@ -429,6 +429,11 @@ BUY_LIST.push(
     sizes: [[250, 239000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Site", "https://farmersmarket.vn/products/ca-phe-arabica-huu-co-rang-moc-theorganikcoffee-dang-hat-250g-1"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Un honey, le style sucré que tu n'as pas encore goûté. Vendu par Farmers Market." },
+  { id: "9min-costa-rica-brunca-chirripo-black-honey", kind: "honey", name: "Costa Rica Brunca Chirripó Black Honey", roaster: "9 Minutes to Miracle", species: "arabica",
+    origin: "Chirripó, Brunca, Costa Rica", process: "Black honey", roast: null,
+    sizes: [[200, 303000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/975949949/53522951194"]], beans: "ask",
+    recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Black honey, le procédé le plus sucré, mais cher. Ni notes ni torréfaction lues, demande-les." },
 
   // ---- Arabica anaerobic ----
   { id: "hoang-arabica-specialty", kind: "anaerobic", name: "Arabica Specialty", roaster: "Hoàng Hiệp Coffee", species: "arabica",
@@ -573,7 +578,7 @@ BUY_LIST.push(
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Fruits tropicaux et chocolat, comme tu aimes." },
   { id: "bui-arabica-lac-duong", kind: "anaerobic", name: "Arabica Lạc Dương", roaster: "Bùi Coffee Supply", species: "arabica",
     origin: "Đưng K’nớ, Lạc Dương, Lâm Đồng", process: "Macération carbonique, anaerobic natural", roast: 1, notes: "Papaye, fruits tropicaux, abricot, ananas, sirupeux, doux",
-    sizes: [[250, 290000]], read: "2026-12-27", stock: "in",
+    sizes: [[250, 290000]], read: "2026-12-29", stock: "in",
     links: [["Site", "https://buicoffeesupply.com/san-pham/arabica-lac-duong/"]], beans: "yes",
     recipes: ["tetsu-devil", "one-and-done"], verdict: "pick", top: 3, why: "Le terroir de ton Balanced, fermenté sans oxygène : papaye, ananas et texture sirupeuse. Peut sembler vineux." },
   { id: "epic-colombia-paraiso-ultrasound-anaerobic", kind: "anaerobic", name: "Colombia, Paraiso Ultrasound Anaerobic", roaster: "Epic Coffee Roaster", species: "arabica",
@@ -776,6 +781,11 @@ BUY_LIST.push(
     price: "800 000 ₫ le kilo, sachets de 250 ou 500 g", read: "2026-12-29", added: "2026-12-29",
     links: [["Site", "https://libericavietnam.vn/"]], beans: "choose",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Fermentation sans oxygène : fruité, parfois vineux. Le site ne donne que le prix au kilo, sachets de 250 ou 500 g à demander." },
+  { id: "dat-colombia-paraiso-92-castillo", kind: "anaerobic", name: "Colombia Paraiso 92 Castillo", roaster: "Dat Specialty Coffee", species: "arabica",
+    origin: "Paraiso 92, Colombie", process: "Anaerobic lavé, Castillo", roast: null,
+    sizes: [[100, 230000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/1916727553/52722934995"]], beans: "choose",
+    recipes: ["one-and-done"], verdict: "ok", why: "Une ferme connue pour ses fermentations très fruitées, en 100 g. Ni notes ni torréfaction lues, demande-les." },
 
   // ---- Fermentation à la levure ou à l'alcool de riz ----
   { id: "soul-ngot-yeast", kind: "yeast", name: "Ngọt Brewing Fine Robusta Soul Yeast", roaster: "Soul Specialty Coffee", species: "robusta",
@@ -818,6 +828,11 @@ BUY_LIST.push(
     sizes: [[200, 320000], [500, 720000]], read: "2026-12-26", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/291177469/54266617908"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Fermenté avec une levure choisie : jasmin, lavande et citron. Une curiosité." },
+  { id: "9min-ratnagiri-lab-culture", kind: "yeast", name: "India Ratnagiri Lab Culture", roaster: "9 Minutes to Miracle", species: "arabica",
+    origin: "Ratnagiri, Inde", process: "Fermentation « Lab Culture »", roast: null,
+    sizes: [[200, 300000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/975949949/46172066324"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "La ferme Ratnagiri, fermentée avec une culture choisie. Une curiosité. Ni notes ni torréfaction lues, demande-les." },
 
   // ---- Supernatural, co-ferments et fûts ----
   { id: "zanya-supernatural", kind: "supernatural", name: "Supernatural", roaster: "Zanya", species: "arabica",
@@ -827,7 +842,7 @@ BUY_LIST.push(
     recipes: ["tetsu-devil"], verdict: "ok", why: "Un natural poussé plus loin : très sucré, très fruité. Prends Medium." },
   { id: "stupiducks-super-natural", kind: "supernatural", name: "Langbiang Super Natural", roaster: "Stupiducks", species: "arabica",
     origin: "Langbiang", process: "Super natural, fermentation aérobie", roast: 1, notes: "Fruits tropicaux, confiture de fraise, prune, corps sirupeux, finale vineuse",
-    sizes: [[40, 70000], [150, 230000], [250, 320000], [500, 535000]], read: "2026-12-25", stock: "in",
+    sizes: [[40, 70000], [150, 230000], [250, 320000], [500, 535000]], read: "2026-12-29", stock: "in",
     links: [["Site", "https://www.coffeestore.vn/langbiang-super-natural-stupiducks-specialty-coffee-ssc-roaster"], ["Shopee", "https://shopee.vn/product/544717147/52566573622"]], beans: "yes",
     recipes: ["tetsu-devil"], verdict: "pick", why: "Le fruité vineux, à l'opposé de ton Balanced. L'échantillon suffit pour savoir si tu aimes." },
   { id: "zanya-lavender", kind: "supernatural", name: "Lavender Co-ferment", roaster: "Zanya", species: "arabica",

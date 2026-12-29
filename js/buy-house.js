@@ -974,4 +974,9 @@ BUY_LIST.push(
     sizes: [[100, 80000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Shopee", "https://shopee.vn/product/301092343/57806435070"]], beans: "choose",
     recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Torréfié par la maison du champion du monde de dégustation 2026. L'arabica du Vietnam de la maison, en 100 g. Les notes ne sont pas lues, demande-les." },
+  { id: "dat-cau-dat-washed", kind: "washed-vn", name: "Arabica Cầu Đất Washed", roaster: "Dat Specialty Coffee", species: "arabica",
+    origin: "Cầu Đất, Lâm Đồng", process: "Lavé", roast: null,
+    sizes: [[100, 160000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/1916727553/50721323491"], ["Autre compte Shopee", "https://shopee.vn/product/1371685239/40436630030"]], beans: "choose",
+    recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Cher pour un Cầu Đất lavé, tu en trouves à ce prix en 250 g. Notes non lues, demande-les." },
 );

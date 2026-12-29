@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 2 819 coffees (v10.06 to v10.35), and how to go on.
+How the guide went from 200 to 2 842 coffees (v10.06 to v10.36), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
@@ -46,7 +46,8 @@ contests, articles and a few dozen sheets; keep the big collections for Chris's 
 
 **Shopee without his computer** (29 December). WebFetch opens `shopee.vn/search?keyword=...`, `shopee.vn/shop/<id>` and
 `shopee.vn/product/<shop>/<item>`, as any visitor who is not signed in. A search gives about 40 names with their price;
-a sheet gives the name, the price range and « Đã bán hết », never the description, the weights nor the roast. For the
+a sheet gives the name, the price range and « Đã bán hết », never the description, the weights nor the roast. The shops'
+own sites say their stock at `<product page>.js` (Haravan and Sapo): `available`, sometimes the bags left. For the
 weights, `vn.biggo.com/s/<words>/` (a price comparison) names the first variant: « 100g, Nguyên Hạt ». The tasting notes
 still need his Chrome, or a screenshot from him. If Shopee starts to refuse, stop there.
 
