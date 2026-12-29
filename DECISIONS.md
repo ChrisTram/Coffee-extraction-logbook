@@ -3788,3 +3788,16 @@ reste « piste acidité », même premier du Vietnam.
 
 LA MÉTHODE suit : on part des concours, puis des gagnants, puis de leurs
 revendeurs. `next.mjs` dit quoi regarder ensuite.
+
+
+### v10.33 : quels prix comptent
+
+Trois conditions : un jury qui goûte à l'aveugle, un café et pas une personne,
+un rang ou une médaille publiés. Les étoiles payées sur dossier (International
+Taste Institute, Monde Selection), l'OCOP et les prix de marque n'entrent pas.
+Les championnats de barista non plus : le barista a gagné, pas le sachet. La
+liste des écartés est dans `tools/buying-guide/contests.json`, pour ne pas les
+rechercher deux fois.
+
+LE LAIT. Un prix donné en flat white ne dit rien d'un café bu noir : il est
+affiché avec sa mention, et descend de quatre places dans le tri.

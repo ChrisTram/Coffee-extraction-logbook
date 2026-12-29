@@ -3,10 +3,24 @@
 {"key": "vac", "name": "Vietnam Amazing Cup", "when": "results late April, Buôn Ma Thuột", "search": "Cuộc thi cà phê đặc sản Việt Nam {YEAR} công bố kết quả", "last": 2026, "note": "The press publishes ranks and scores (nhandan.vn, baogialai.com.vn). 2023 and before: provincial sites."},
 {"key": "vcpc", "name": "Vietnam Coffee Producer Competition", "when": "June", "search": "Vietnam Coffee Producer Competition {YEAR} kết quả top robusta arabica", "last": 2026, "note": "No full public list found: each winner announces its own rank."},
 {"key": "gca", "name": "Global Coffee Awards", "when": "Asia round, yearly", "search": "awardedcoffee.com directory vietnam {YEAR}", "last": 2026, "note": "awardedcoffee.com/en/directory/country/vietnam lists them all, coffee by coffee."},
-{"key": "seagcc", "name": "SEA Green Coffee Competition", "when": "autumn", "search": "Southeast Asia Green Coffee Competition {YEAR} winners", "last": 2025, "note": "2026: only the shops' own words read so far."},
+{"key": "seagcc", "name": "SEA Green Coffee Competition", "when": "autumn", "search": "Southeast Asia Green Coffee Competition {YEAR} winners", "last": 2026, "note": "coffeeinstitute.org has the 2024 top 10. 2025 on seagreen.coffee is in pictures. 2026: only the winners' own words, full list not found."},
+{"key": "taste", "name": "Great Taste Awards (UK)", "when": "late July", "search": "Great Taste Awards {YEAR} Vietnamese coffee stars", "last": 2025, "note": "1 to 3 stars, tasted blind. 2026 results are out, nothing Vietnamese found in the press."},
+{"key": "bean", "name": "Golden Bean (Australasia, East Asia)", "when": "autumn, East Asia in November", "search": "Golden Bean {YEAR} Vietnam medal roaster", "last": 2024, "note": "Results are PDFs on goldenbean.com.au, not readable by WebFetch: open them in a browser."},
+{"key": "coe", "name": "Cup of Excellence", "when": "one country after another, spring to autumn", "search": "Cup of Excellence {YEAR} nhà rang Việt Nam bán", "last": 2025, "note": "No Vietnamese edition: only for foreign lots sold here. allianceforcoffeeexcellence.org/<country>-<year>/ gives every score."},
 {"key": "shops", "name": "Asia-Pacific 100 Best Coffee Shops", "when": "yearly", "search": "Asia Pacific 100 best coffee shops {YEAR} Vietnam", "last": 2026, "note": "theatlasindex.com. A prize for the house."}
 ],
+"left out": [
+"Vietnam barista, brewers, latte art and tasting championships: a person wins, not a coffee on sale",
+"Vietnam Amazing Roast Master 2025 (Tạ Tuấn Anh, Nguyễn Hương, Lê Đức Mạnh): the press names no roastery",
+"International Taste Institute, Monde Selection, OCOP stars, brand prizes: paid or given to a file, not to a blind ranking",
+"AVPA Paris: no Vietnamese winner found from 2024 to 2026",
+"Best of Panama: farms sold here (Elida, Esmeralda) won it, with other lots",
+"World Coffee Challenge 2023 (Lacàph): the official results page did not answer"
+],
 "untraced": [
+{"who": "G.O Cafe Roastery, 762 Hồng Bàng, Hồ Chí Minh", "prize": "Its roaster Lê Quang Cường is the 2026 World Cup Tasters champion", "sold": "300 000 to 1 000 000 ₫ the kilo says the press, no site of its own found"},
+{"who": "Happy Tree Coffee (Quảng Trị)", "prize": "SEA GCC 2025, liberica 3rd; 2026, best washed liberica, 84.98, by its own words", "sold": "libericavietnam.vn, shop drawn by a script"},
+{"who": "Nature Gift Liberica (Blue in Green)", "prize": "Global Coffee Awards 2026, bronze", "sold": "maybe their Liberica Lộc Rừng: the sheet does not say"},
 {"who": "An Coffee Farm (Lâm Hà)", "prize": "VAC 2025, robusta 1st, 86.46", "sold": "Full City « Purple Bud » comes from this farm, the lot is not said"},
 {"who": "Tình Farm (Đắk Lắk)", "prize": "VAC 2025, robusta 2nd, 86.33", "sold": "Visty « Robusta Honey Tình Farm », the lot is not said"},
 {"who": "Nguyễn Sơn Tùng (Phúc Thọ, Lâm Hà)", "prize": "VAC 2026, robusta 1st, 85.94", "sold": ""},

@@ -16,7 +16,7 @@ BUY_LIST.push(
     recipes: ["brikka-classique"], verdict: "ok", why: "Le site s'ouvre encore, mais tout son catalogue est vide depuis le 25 décembre." },
   { id: "lacaph-espresso", kind: "blends", name: "Lacàph Espresso Blend", roaster: "Lacàph", species: "blend",
     process: "80 % arabica, 20 % robusta honey", roast: 2, notes: "Tarte aux noix de pécan, canneberge, chocolat noir",
-    sizes: [[250, 210000]], read: "2026-12-25",
+    sizes: [[250, 210000]], read: "2026-12-29",
     links: [["Site", "https://lacaph.com/all-products/signature-blends/lacaph-espresso-blend"], ["Shopee", "https://shopee.vn/product/431532323/10800225208"]], beans: "yes", crowd: [4.9, 52, 327, 0],
     recipes: ["brikka-classique"], verdict: "ok", why: "La montée en gamme du Traditional. Moins cher sur le site : 335 000 ₫ sur Shopee." },
   { id: "blagu-sweet-espresso", kind: "blends", name: "Sweet Espresso", roaster: "Blagu", species: "blend",

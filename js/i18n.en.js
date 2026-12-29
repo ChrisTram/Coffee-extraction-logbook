@@ -1402,6 +1402,7 @@ const I18N_EN = {
     mk_sort_award: "Awarded",
     aw_rank: "no. {n}",
     aw_top: "top {n}",
+    aw_stars: "{n} star{s}",
     aw_gold: "gold",
     aw_silver: "silver",
     aw_bronze: "bronze",

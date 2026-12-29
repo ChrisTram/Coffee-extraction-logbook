@@ -9,12 +9,15 @@
  *   contest   a key of BUY_CONTESTS
  *   year      0 when the shop does not say it
  *   rank      1, 2, 3..., or `medal` (gold, silver, bronze), or `top` (among
- *             the first n), or nothing when only the score is known
+ *             the first n), or `stars` (Great Taste, 1 to 3), or nothing when only the score is known
  *   on        what was judged: arabica, robusta, liberica
  *   score     out of 100
  *   url       where it was read
  *   said      true when only the shop says it: no published result was found
  *   note      in French like the entries, what changes the meaning of the prize
+ *
+ * Only juries that taste blind and publish a rank or a medal enter: no paid
+ * label, no brand prize, no barista's title (the person won, not the bag).
  *
  * To complete after each contest: tools/buying-guide/README.md. No DOM here. */
 "use strict";
@@ -26,11 +29,13 @@ const BUY_CONTESTS = {
   seagcc: "SEA Green Coffee Competition",
   vgcc: "VGCC",
   coe: "Cup of Excellence",
+  taste: "Great Taste Awards",
+  bean: "Golden Bean Australasia",
   atoh: "Africa Taste of Harvest",
   shops: "Asia-Pacific 100 Best Coffee Shops",
 };
 // On a badge there is room for two words.
-const BUY_CONTESTS_SHORT = { vac: "Amazing Cup", vcpc: "VCPC", gca: "Global Coffee Awards", seagcc: "SEA GCC", vgcc: "VGCC", coe: "Cup of Excellence", atoh: "Taste of Harvest", shops: "100 Best Shops" };
+const BUY_CONTESTS_SHORT = { vac: "Amazing Cup", vcpc: "VCPC", gca: "Global Coffee Awards", seagcc: "SEA GCC", vgcc: "VGCC", coe: "Cup of Excellence", taste: "Great Taste", bean: "Golden Bean", atoh: "Taste of Harvest", shops: "100 Best Shops" };
 
 const VAC_2026 = "https://nhandan.vn/cong-bo-ket-qua-va-trao-giai-cuoc-thi-ca-phe-dac-san-viet-nam-2026-post958599.html";
 const VAC_2025 = "https://nhandan.vn/cong-bo-ket-qua-va-trao-giai-cuoc-thi-ca-phe-dac-san-viet-nam-2025-post875730.html";
@@ -40,6 +45,9 @@ const VCPC_SOUL = "https://soulcoffee.vn/blogs/news/soul-fine-robusta-dat-top-1-
 const GCA_EVERY_HALF = "https://www.awardedcoffee.com/en/directory/every-half-coffee-roasters";
 const GCA_VIETNAM = "https://www.awardedcoffee.com/en/directory/country/vietnam";
 const BEST_SHOPS = "https://www.theatlasindex.com/awards/asia-pacifics-100-best-coffee-shops/";
+
+const LACAPH_TASTE = "https://www.lacaph.com/local-stories/award-winning-vietnamese-coffee-lacaph-wins-great-taste-awards";
+const LACAPH_BEAN = "https://cafebiz.vn/thuong-hieu-ca-phe-viet-nam-duoc-vinh-danh-the-gioi-176250126201503143.chn";
 
 const BUY_AWARDS = [
   // ---------- The very lot ----------
@@ -69,10 +77,22 @@ const BUY_AWARDS = [
   { coffee: "meefee-fine-robusta-thien-truong", contest: "vac", year: 2020, on: "robusta", score: 84.57, url: "https://www.meefee.vn/products/ca-phe-fine-robusta-thien-truong", said: true },
   { coffee: "9min-fine-robusta-natural-dak-lak-86-83", contest: "vgcc", year: 0, on: "robusta", score: 86.83, url: "https://shopee.vn/product/975949949/22446666570", said: true },
   { coffee: "1857-ethiopia-guji-hambella-wate", contest: "atoh", year: 2025, rank: 1, on: "arabica", url: "https://shopee.vn/product/92369536/42878603948", said: true },
-  { coffee: "96b-ethiopias-cup-of-excellence-2021-champion", contest: "coe", year: 2021, rank: 1, on: "arabica", score: 90.6, url: "https://www.96b.co/product-page/ethiopiacoe", said: true },
+  { coffee: "96b-ethiopias-cup-of-excellence-2021-champion", contest: "coe", year: 2021, rank: 1, on: "arabica", score: 90.6, url: "https://allianceforcoffeeexcellence.org/ethiopia-2021/", note: "premier d'Éthiopie" },
+  // Two international juries that taste blind, for the house of the Traditional.
+  { coffee: "lacaph-filter", contest: "taste", year: 2025, stars: 1, url: LACAPH_TASTE, said: true },
+  { coffee: "lacaph-filter", contest: "bean", year: 2024, medal: "bronze", url: LACAPH_BEAN },
+  { coffee: "lacaph-espresso", contest: "bean", year: 2024, medal: "bronze", url: LACAPH_BEAN },
+  { coffee: "lacaph-luy-blend", contest: "taste", year: 2025, stars: 1, url: LACAPH_TASTE, said: true },
+  { coffee: "lacaph-luy-blend", contest: "bean", year: 2024, medal: "silver", url: LACAPH_BEAN },
+  { coffee: "lacaph-phin", contest: "taste", year: 2025, stars: 2, url: LACAPH_TASTE, said: true },
+  { coffee: "lacaph-phin", contest: "bean", year: 2024, medal: "silver", url: LACAPH_BEAN, note: "jugé avec du lait" },
+  { coffee: "everyhalf-champion", contest: "seagcc", year: 2026, rank: 1, on: "robusta", score: 86.68, url: "https://www.everyhalf.vn/en/news/origin-stories/dieu-gi-lam-nen-su-khac-biet-cua-fine-robusta-the-champion", said: true },
+  { coffee: "everyhalf-cumgar", contest: "gca", year: 2025, medal: "gold", on: "robusta", url: GCA_VIETNAM },
+  { coffee: "everyhalf-proud-vn", contest: "gca", year: 2025, medal: "bronze", url: GCA_VIETNAM, note: "jugé en flat white, avec un lait végétal" },
+  { coffee: "dimension-honduras-finca-el-rubi-1-coe-2025", contest: "coe", year: 2025, rank: 1, on: "arabica", score: 89.65, url: "https://allianceforcoffeeexcellence.org/honduras-2025/", note: "premier des Parainema du Honduras" },
   // ---------- The house, with another lot or one it does not name ----------
   { house: "Ant Bee Coffee", contest: "vac", year: 2026, rank: 1, on: "robusta", score: 85.94, url: VAC_2026 },
-  { house: "Bùi Coffee Supply", contest: "vac", year: 2026, rank: 2, on: "robusta", score: 85.88, url: VAC_2026 },
+  { house: "Bùi Coffee Supply", contest: "vac", year: 2026, rank: 3, on: "robusta", score: 85.88, url: "https://en.vietnamplus.vn/vietnam-amazing-cup-2026-reinforces-quality-benchmark-for-specialty-coffee-sector-post341837.vnp" },
   { house: "Tamba Coffee", contest: "vac", year: 2026, rank: 1, on: "arabica", score: 85.3, url: VAC_2026 },
   { house: "Aeroco Coffee", contest: "vac", year: 2026, rank: 3, on: "arabica", score: 85.18, url: "https://vinanet.vn/tu-hao-hang-viet/vinh-danh-ca-phe-dac-san-viet-nam-xuat-sac-nhat-2026-811966.html" },
   { house: "Aeroco Coffee", contest: "vcpc", year: 2026, rank: 1, on: "arabica", score: 88, url: "https://tuoitre.vn/nld/thuong-thuc-ly-cafe-dat-8800-tai-vcpc-2026-top-1-aribica-coffee-producer-196260624170413425.htm" },
@@ -85,6 +105,11 @@ const BUY_AWARDS = [
   { house: "Every Half", contest: "vcpc", year: 2026, rank: 3, on: "arabica", score: 87.42, url: VCPC_EVERY_HALF },
   { house: "Soul Specialty Coffee", contest: "seagcc", year: 2025, rank: 1, on: "liberica", url: "https://seagreen.coffee/sea-green-coffee-competition-2025" },
   { house: "Soul Specialty Coffee", contest: "vcpc", year: 2026, rank: 1, on: "robusta", score: 87.21, url: VCPC_SOUL, said: true },
+  { house: "Soul Specialty Coffee", contest: "seagcc", year: 2024, rank: 5, on: "robusta", url: "https://soulcoffee.vn/blogs/soul-achievements/hang-5-trong-top-10-60-mau-tu-6-quoc-gia-tai-seagcc", said: true },
+  { house: "Every Half", contest: "seagcc", year: 2026, rank: 1, on: "robusta", score: 86.68, url: "https://www.everyhalf.vn/en/news/origin-stories/dieu-gi-lam-nen-su-khac-biet-cua-fine-robusta-the-champion", said: true },
+  { house: "Lacàph", contest: "taste", year: 2025, stars: 2, url: LACAPH_TASTE, said: true },
+  { house: "Lacàph", contest: "bean", year: 2024, medal: "silver", url: LACAPH_BEAN },
+  { house: "Intenso Coffee Roasters", contest: "seagcc", year: 2024, rank: 10, on: "arabica", url: "https://www.coffeeinstitute.org/post/southeast-asia-green-coffee-competition" },
   { house: "Blue in Green", contest: "gca", year: 2026, medal: "bronze", url: GCA_VIETNAM },
   { house: "Lacàph", contest: "shops", year: 2026, rank: 29, url: BEST_SHOPS },
   { house: "Le J' Café", contest: "shops", year: 2026, rank: 54, url: BEST_SHOPS },
@@ -94,11 +119,11 @@ const BUY_AWARDS = [
 
 /* The weight of a prize, the smallest first: its rank, two places lost for
    each year behind the latest contest, four when only the shop says it or when
-   a note tempers it (judged with milk, and Chris drinks it black). A score
+   it was judged with milk (Chris drinks it black). A score
    without a rank is a proof, a weak one. */
 const BUY_AWARD_YEAR = Math.max(...BUY_AWARDS.map(a => a.year));
 const BUY_MEDALS = { gold: 1, silver: 2, bronze: 3 };
-const buyAwardWeight = a => (a.rank || BUY_MEDALS[a.medal] || a.top || 15) + (BUY_AWARD_YEAR - (a.year || 2022)) * 2 + (a.said ? 4 : 0) + (a.note ? 4 : 0);
+const buyAwardWeight = a => (a.rank || BUY_MEDALS[a.medal] || (a.stars && 5 - a.stars) || a.top || 15) + (BUY_AWARD_YEAR - (a.year || 2022)) * 2 + (a.said ? 4 : 0) + (/lait/.test(a.note) ? 4 : 0);
 const BUY_NO_AWARD = 999;
 
 const buyAwardMaps = { coffee: new Map(), house: new Map() };

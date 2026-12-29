@@ -87,7 +87,7 @@
   function sorted(list) {
     const by = { best: buyOrder,
       // The lots a contest rewarded, then the other coffees of the houses that won.
-      award: (a, b) => (Number(!!a.out) - Number(!!b.out)) || buyAwardOf(buyAwards(a)) - buyAwardOf(buyAwards(b)) || buyAwardOf(buyHouseAwards(a.roaster)) - buyAwardOf(buyHouseAwards(b.roaster)) || buyOrder(a, b),
+      award: (a, b) => (Number(!!a.out) - Number(!!b.out)) || (Number(a.verdict === "avoid") - Number(b.verdict === "avoid")) || buyAwardOf(buyAwards(a)) - buyAwardOf(buyAwards(b)) || buyAwardOf(buyHouseAwards(a.roaster)) - buyAwardOf(buyHouseAwards(b.roaster)) || buyOrder(a, b),
       cheap: (a, b) => (Number(!buyPer100(a)) - Number(!buyPer100(b))) || buyPer100(a) - buyPer100(b),
       dear: (a, b) => buyPer100(b) - buyPer100(a),
       // Not read on Shopee, a coffee has nothing to rank: last (js/buy-list.js, buyCrowd).

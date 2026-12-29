@@ -148,7 +148,7 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
   const lost = A.BUY_AWARDS.filter(a => (a.coffee ? !ids.has(a.coffee) : !houses.has(a.house)) || !!a.coffee === !!a.house);
   check("each prize names a coffee or a house of the guide, never both", A.BUY_AWARDS.length >= 40 && !lost.length, lost.map(a => a.coffee || a.house).join());
   const odd = A.BUY_AWARDS.filter(a => !A.BUY_CONTESTS[a.contest] || !A.BUY_CONTESTS_SHORT[a.contest] || !/^https:\/\//.test(a.url) || !(a.year === 0 || (a.year >= 2015 && a.year <= 2100)) ||
-    !(a.rank || a.top || a.score || ["gold", "silver", "bronze"].includes(a.medal)) || (a.score && (a.score < 80 || a.score > 100)));
+    !(a.rank || a.top || a.stars || a.score || ["gold", "silver", "bronze"].includes(a.medal)) || (a.score && (a.score < 80 || a.score > 100)));
   check("a known contest, a year, a place or a score, and where it was read", !odd.length, odd.map(a => a.coffee || a.house).join());
   const own = A.BUY_AWARDS.filter(a => a.coffee && !a.said && ids.get(a.coffee).links.some(l => l[1] === a.url));
   check("a prize read on the shop's own sheet says so", !own.length, own.map(a => a.coffee).join());
