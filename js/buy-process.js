@@ -1075,4 +1075,9 @@ BUY_LIST.push(
     sizes: [[250, 400000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Site", "https://beanbus.vn/"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "risky", why: "Whisky, vanille et caramel au beurre. La carte ne dit pas d'où vient l'arôme, sans doute un ajout." },
+  { id: "go-roastery-ethiopia-yirgacheffe-peach-g1-infusion", kind: "supernatural", name: "Ethiopia Yirgacheffe Peach G1 Infusion", roaster: "G.O Cafe Roastery", species: "",
+    origin: "Yirgacheffe, Éthiopie", process: "Lavé", roast: null,
+    sizes: [[100, 220000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/301092343/44236834298"]], beans: "choose",
+    recipes: ["one-and-done"], verdict: "risky", why: "Arôme de pêche ajouté : une curiosité qui peut sembler artificielle." },
 );

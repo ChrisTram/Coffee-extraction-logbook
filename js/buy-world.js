@@ -734,6 +734,11 @@ BUY_LIST.push(
     sizes: [[15, 90000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Site", "https://beanbus.vn/"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "risky", why: "Dose de 15 g, une seule tasse. Très herbacé." },
+  { id: "go-roastery-colombia-cauca-cgle-pink-bourbon", kind: "washed-latam", name: "Colombia Cauca CGLE Pink Bourbon", roaster: "G.O Cafe Roastery", species: "",
+    origin: "Cauca, Colombie", process: "Lavé", roast: null,
+    sizes: [[100, 425000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/301092343/56371649015"]], beans: "choose",
+    recipes: ["one-and-done"], verdict: "risky", why: "Cher : plus de quatre fois le brésilien de la maison. Les notes ne sont pas lues, demande-les." },
 
   // ---- Wet hulled de Sumatra, moussonné d'Inde ----
   { id: "blagu-sumatra", kind: "wet-hulled", name: "Indonesia Sumatra", roaster: "Blagu", species: "arabica",
