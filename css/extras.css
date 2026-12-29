@@ -378,7 +378,10 @@
 .buy-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: var(--radius-dot); border: 1px solid var(--lines); color: var(--muted); white-space: nowrap; }
 .buy-badge.own { background: var(--accent-bg); border-color: transparent; color: var(--accent-strong); }
 .buy-badge.top { border-color: var(--accent); color: var(--accent-strong); }
+.buy-badge.award { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
 .buy-badge.pick { color: var(--ink); }
+.buy-awards { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 0.8rem; }
+.buy-award { color: var(--accent-strong); overflow-wrap: anywhere; }
 .buy-badge.risky { border-style: dashed; }
 .buy-badge.out { border-style: dotted; }
 .buy-badge.avoid { text-decoration: line-through; }

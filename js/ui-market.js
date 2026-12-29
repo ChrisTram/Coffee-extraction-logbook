@@ -16,11 +16,11 @@
 (() => {
 
   const { $, titleAttr, fmtDecimal, setPressed, signatureTable } = UI;
-  const { badgesHtml, recipeLinks, dong, readDay } = UI.buyParts;
+  const { badgesHtml, awardText, awardsHtml, recipeLinks, dong, readDay } = UI.buyParts;
   const attr = TOOLS.escapeHtml;
   const STEP = 24;
-  const SORTS = [["best", "buy_sort_best"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["mark", "mk_sort_mark"], ["new", "mk_sort_new"]];
-  const HOUSE_SORTS = [["az", "mk_hs_az"], ["many", "mk_hs_many"], ["cheap", "buy_sort_cheap"]];
+  const SORTS = [["best", "buy_sort_best"], ["award", "mk_sort_award"], ["cheap", "buy_sort_cheap"], ["dear", "buy_sort_dear"], ["crowd", "mk_sort_crowd"], ["mark", "mk_sort_mark"], ["new", "mk_sort_new"]];
+  const HOUSE_SORTS = [["az", "mk_hs_az"], ["many", "mk_hs_many"], ["award", "mk_sort_award"], ["cheap", "buy_sort_cheap"]];
   const HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.6-9.2-8.7C1 8 2.7 4.6 6.1 4.6c2.300 0 4.100 1.300 5.900 3.600 1.800-2.300 3.600-3.600 5.900-3.600 3.400 0 5.100 3.400 3.300 6.700C19 15.400 12 20 12 20z"/></svg>';
 
   /* `view`: "coffees", "houses" or "aside". `house`: "" is all of them, only
@@ -76,7 +76,7 @@
 
   const texts = new Map();
   function textOf(c) {
-    if (!texts.has(c)) texts.set(c, buyPlain([c.name, c.roaster, c.species, c.origin, c.process, c.notes, c.why].filter(Boolean).join(" ")));
+    if (!texts.has(c)) texts.set(c, buyPlain([c.name, c.roaster, c.species, c.origin, c.process, c.notes, c.why, ...buyAwards(c).map(a => BUY_CONTESTS[a.contest] + " " + BUY_CONTESTS_SHORT[a.contest] + " " + (a.year || ""))].filter(Boolean).join(" ")));
     return texts.get(c);
   }
   function found() {
@@ -86,6 +86,8 @@
   }
   function sorted(list) {
     const by = { best: buyOrder,
+      // The lots a contest rewarded, then the other coffees of the houses that won.
+      award: (a, b) => (Number(!!a.out) - Number(!!b.out)) || buyAwardOf(buyAwards(a)) - buyAwardOf(buyAwards(b)) || buyAwardOf(buyHouseAwards(a.roaster)) - buyAwardOf(buyHouseAwards(b.roaster)) || buyOrder(a, b),
       cheap: (a, b) => (Number(!buyPer100(a)) - Number(!buyPer100(b))) || buyPer100(a) - buyPer100(b),
       dear: (a, b) => buyPer100(b) - buyPer100(a),
       // Not read on Shopee, a coffee has nothing to rank: last (js/buy-list.js, buyCrowd).
@@ -142,12 +144,13 @@
     const facts = [["mk_crowd_month", k.month], ["mk_crowd_reviews", k.reviews], ["mk_crowd_sold", k.month ? 0 : k.sold]].filter(x => x[1] > 0).map(x => I18N.t(x[0], { n: n(x[1]) }));
     return '<p class="mk-crowd"><b>★ ' + attr(fmtDecimal(k.mark, 1)) + "</b> " + attr([I18N.t("mk_crowd"), ...facts].join(" · ")) + "</p>";
   }
+  const prizes = list => (list.length ? '<p class="buy-awards">' + awardsHtml(list) + "</p>" : "");
   function cardHtml(c, withHouse) {
     const per100 = buyPer100(c);
     const facts = [c.origin, c.process].filter(Boolean).join(" · ");
     const why = c.why ? '<p class="mk-why">' + attr(c.why) + "</p>" : "";
     // Without tasting notes, the reason is all there is to read: in sight.
-    const more = (facts ? '<p class="mk-facts">' + attr(facts) + "</p>" : "") + (c.notes ? why : "") + recipeLinks(c) +
+    const more = (facts ? '<p class="mk-facts">' + attr(facts) + "</p>" : "") + (c.notes ? why : "") + prizes(buyAwards(c)) + recipeLinks(c) +
       '<p class="mk-facts">' + attr([I18N.t("buy_beans_" + c.beans), I18N.t("buy_read", { d: readDay(buyReadOn(c)) }), buyDelivery(c).text].filter(Boolean).join(" · ")) + "</p>";
     return '<li class="card mk-card v-' + c.verdict + (c.out ? " is-out" : "") + '">' +
       '<div class="mk-card-head"><h4 class="mk-name">' + attr(c.name) + "</h4>" +
@@ -172,6 +175,7 @@
     return '<div class="card mk-table-wrap" tabindex="0" role="region" aria-label="' + titleAttr(I18N.t("mk_tab_aside")) + '"><table class="mk-table"><thead><tr>' + heads + "</tr></thead><tbody>" + list.map(c => {
       const per100 = buyPer100(c), crowd = buyCrowd(c);
       return '<tr><th scope="row"><button type="button" class="mk-save" aria-pressed="true" data-mk-save="' + attr(c.id) + '">' + HEART + "</button>" + '<span class="mk-t-name">' + attr(c.name) + '</span><button type="button" class="mk-house-link" data-mk-house="' + attr(c.roaster) + '">' + attr(c.roaster) + "</button>" +
+        (buyAwards(c).length ? '<span class="buy-badge award">' + attr(awardText(buyAwards(c)[0])) + "</span>" : "") +
         (c.out ? '<span class="buy-badge out">' + attr(I18N.t("buy_out")) + "</span>" : "") +
         '<span class="mk-links">' + linksHtml(c) + "</span></th>" +
         "<td>" + (per100 ? mark(per100 === cheapest, attr(dong(Math.round(per100 / 100) * 100))) : none) + "</td><td class=\"mk-t-bags\">" + (c.price ? attr(c.price) : buyPriceText(c).split(", ").map(attr).join("<br>") || none) + "</td>" +
@@ -183,13 +187,14 @@
   // The houses, as a directory: by letter with its row of letters, or by size, or by price.
   function housesHtml(houses) {
     const tile = h => {
-      const delivery = (BUY_SHOPS[h.name] || {}).delivery || "";
+      const delivery = (BUY_SHOPS[h.name] || {}).delivery || "", won = buyHouseAwards(h.name);
       return '<li><button type="button" class="card mk-tile" data-mk-house="' + attr(h.name) + '"><span class="mk-tile-name">' + attr(h.name) + '</span><span class="mk-tile-n">' + attr(count(h.coffees.length)) +
-        (h.from ? " · " + attr(I18N.t("mk_from", { p: dong(Math.round(h.from / 100) * 100) })) : "") + "</span>" + (delivery ? '<span class="mk-tile-more">' + attr(delivery) + "</span>" : "") + "</button></li>";
+        (h.from ? " · " + attr(I18N.t("mk_from", { p: dong(Math.round(h.from / 100) * 100) })) : "") + "</span>" + (won.length ? '<span class="mk-tile-award">' + attr(awardText(won[0])) + "</span>" : "") + (delivery ? '<span class="mk-tile-more">' + attr(delivery) + "</span>" : "") + "</button></li>";
     };
     const grid = list => '<ul class="mk-tiles">' + list.map(tile).join("") + "</ul>";
     if (state.houseSort !== "az") {
-      return grid(houses.slice().sort(state.houseSort === "many" ? (a, b) => b.coffees.length - a.coffees.length : (a, b) => (Number(!a.from) - Number(!b.from)) || a.from - b.from));
+      return grid(houses.slice().sort(state.houseSort === "many" ? (a, b) => b.coffees.length - a.coffees.length :
+        state.houseSort === "award" ? (a, b) => buyAwardOf(buyHouseAwards(a.name)) - buyAwardOf(buyHouseAwards(b.name)) : (a, b) => (Number(!a.from) - Number(!b.from)) || a.from - b.from));
     }
     const letters = new Map();
     houses.forEach(h => { const l = buyLetter(h.name); if (!letters.has(l)) letters.set(l, []); letters.get(l).push(h); });
@@ -202,7 +207,7 @@
     return '<button type="button" class="btn btn-small mk-back" data-mk-view="houses">← ' + attr(I18N.t("mk_all_houses")) + "</button>" +
       '<div class="mk-group-head"><h3>' + attr(name) + '</h3><span class="mk-group-n">' + attr(count(n)) + "</span>" +
       '<span class="mk-group-links">' + (p.site ? link(I18N.t("mk_site"), p.site) : "") + (p.shopee ? link(I18N.t("mk_shopee"), p.shopee, " is-shopee") : "") + "</span>" +
-      (shop && shop.delivery ? '<p class="mk-delivery">' + attr(shop.delivery) + "</p>" : "") + "</div>";
+      (shop && shop.delivery ? '<p class="mk-delivery">' + attr(shop.delivery) + "</p>" : "") + prizes(buyHouseAwards(name)) + "</div>";
   }
   // The houses whose name holds the words searched: straight to them.
   function matchHtml() {

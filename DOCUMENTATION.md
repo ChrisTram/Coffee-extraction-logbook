@@ -269,10 +269,11 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/recipes.js` | semences : recettes, cafés, tasses, descripteurs, diagnostics, règles d'avertissement |
 | `js/buy-list.js` | la liste d'achat (v9.99) : la forme d'une fiche, les types, la livraison de chaque boutique ; `buyForRecipe` donne les cafés d'une recette, `buyOrder` l'ordre des listes |
 | `js/buy-robusta.js`, `buy-robusta-classic.js`, `buy-robusta-more.js`, `buy-africa.js`, `buy-africa-more.js`, `buy-bright.js`, `buy-arabica-vn.js`, `buy-world.js`, `buy-natural.js`, `buy-process.js`, `buy-house.js`, `buy-blends-robusta.js`, `buy-blends.js`, `buy-blends-more.js`, `buy-blends-last.js` | les cafés eux-mêmes (v10.06), par famille de types, chargés après `buy-list.js`. Réécrits par `tools/buying-guide/build.mjs`, retouchables à la main |
+| `js/buy-awards.js` | les prix gagnés (v10.32) : `BUY_AWARDS`, un prix par ligne, pour un café (`coffee`) ou pour sa maison (`house`), avec sa source ; `buyAwards(c)`, `buyHouseAwards(nom)`, `buyAwardOf(liste)` pour trier. À compléter à la main après chaque concours |
 | `js/ui-buy.js` | le guide d'achat (v10.06) : recherche, filtres, tri, listes par dix, et le bloc « Cafés à acheter » des recettes |
 | `js/buy-facets.js` | les étiquettes d'un café à acheter (v10.17) : type, caféine, procédé, origine, région, goût, torréfaction, prix, pratique ; `buyFacetsHold` filtre, `buyHouses` range par maison ; `BUY_MOODS` (v10.23), les entrées par envie |
 | `js/ui-market.js` | l'écran « Cafés à acheter » (v10.17, refait en v10.23) : trois onglets (cafés, maisons, de côté), la recherche, les entrées par envie, un menu par groupe d'étiquettes, le tableau qui compare les cafés mis de côté ; `UI.showMarket({ house, tags, q })` l'ouvre déjà filtré |
-| `tools/buying-guide/` | la collecte de nouveaux cafés (v10.07) : consignes des agents, lecture des pages, fusion, contrôle, boutiques déjà essayées. Marche à suivre dans son `README.md` |
+| `tools/buying-guide/` | la collecte de nouveaux cafés (v10.07) : consignes des agents, lecture des pages, fusion, contrôle, boutiques déjà essayées, concours à suivre (`contests.json`), et `next.mjs` qui dit quoi regarder ensuite. Marche à suivre dans son `README.md` |
 | `js/sync.js` | synchronisation entre appareils, côté client : parle au réseau, rien d'autre |
 | `js/data-csv.js` | format CSV, pur |
 | `js/data-schema.js` | colonnes, normalisation, semences des tables, pur |

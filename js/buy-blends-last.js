@@ -394,6 +394,11 @@ BUY_LIST.push(
     sizes: [[250, 199000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Site", "https://farmersmarket.vn/products/ca-phe-hat-street-signature-phin-lady-250-g-tui"]], beans: "yes",
     recipes: ["brikka-classique"], verdict: "ok", why: "Vendu par Farmers Market." },
+  { id: "dinh-special-blend", kind: "blends-robusta", name: "Special Blend", roaster: "ĐÌNH Roastery", species: "blend",
+    origin: "Đắk Lắk, Khe Sanh", process: "80 % robusta, 20 % arabica", roast: 3, notes: "Baies, miel, chocolat",
+    sizes: [[250, 109000]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Site", "https://www.dinhroastery.com/san-pham/special-blend.html"]], beans: "yes",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Miel et chocolat, comme tu aimes." },
 
   // ---- Assemblages pour la Brikka ----
   { id: "a4-au-lac-aroma", kind: "blends", name: "Âu Lạc Aroma", roaster: "A4 Coffee", species: "blend",
@@ -956,4 +961,9 @@ BUY_LIST.push(
     sizes: [[1000, 690000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Site", "https://meta.vn/ca-phe-hat-carraro-villaggio-nemaya-1-000g-p109605"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Vendu par META.vn. Vendu par 1 kg au minimum." },
+  { id: "cao-lam-espresso-blend", kind: "blends", name: "Espresso Blend", roaster: "Cà phê Cao Lâm", species: "blend",
+    origin: "Lâm Đồng", process: "60 % arabica Cầu Đất, 40 % robusta", roast: 2, notes: "Cacao, caramel, amande",
+    sizes: [[500, 235000], [1000, 450000]], read: "2026-12-29", added: "2026-12-29", stock: "in",
+    links: [["Site", "https://caphecaolam.com/san-pham/espresso-blend-pha-may/"]], beans: "yes",
+    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Cacao et caramel en medium, comme tu aimes. Arabica lavé et robusta honey de Lâm Hà. Vendu par 500 g au minimum." },
 );

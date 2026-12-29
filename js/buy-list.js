@@ -274,6 +274,8 @@ const BUY_SHOPS = {
   "Gia Nguyên Roastery": { delivery: "1 à 2 jours ouvrés à Đà Nẵng, 3 à 5 ailleurs, port offert dès 500 000 ₫" },
   "Phin Lady": { delivery: "Par Farmers Market : 2 h en ville, 24 h en périphérie" },
   "TheorganiKcoffee": { delivery: "Par Farmers Market : 2 h en ville, 24 h en périphérie" },
+  "Cà phê Cao Lâm": { delivery: "2 à 5 jours ouvrés, 30 000 ₫, port offert dès 300 000 ₫" },
+  "ĐÌNH Roastery": { delivery: "Le jour même à Đà Nẵng, 2 à 4 jours ailleurs" },
   "Eros": { delivery: "Par Epicure : 12 à 24 h au centre de Hồ Chí Minh, port offert dès 3 000 000 ₫" },
 };
 
@@ -318,8 +320,9 @@ function buyProcessTags(c) {
 
 /* The order of every list: what can be bought before what is sold out, picks
    first and the risky ones last; the coffee already ordered leads its
-   verdict (it is on the shelf), then the top 10, then the sheets that prove
-   both the stock and the whole beans. */
+   verdict (it is on the shelf), then the top 10, then the lots a contest
+   rewarded (js/buy-awards.js), then the sheets that prove both the stock and
+   the whole beans. */
 const buyProven = c => Number(c.stock === "in" && (c.beans === "yes" || c.beans === "choose"));
 const BUY_VERDICT_RANK = { pick: 0, ok: 1, risky: 2, avoid: 3 };
 // What Shopee's buyers say of a coffee, -1 when nobody looked. `proven`: enough of them for the mark to mean something.
@@ -330,7 +333,7 @@ function buyCrowd(c) {
 function buyOrder(a, b) {
   return (Number(!!a.out) - Number(!!b.out)) || (BUY_VERDICT_RANK[a.verdict] - BUY_VERDICT_RANK[b.verdict]) ||
     (Number(b.state === "ordered") - Number(a.state === "ordered")) ||
-    ((a.top || 99) - (b.top || 99)) || (buyProven(b) - buyProven(a));
+    ((a.top || 99) - (b.top || 99)) || (buyAwardOf(buyAwards(a)) - buyAwardOf(buyAwards(b))) || (buyProven(b) - buyProven(a));
 }
 
 /* The coffees of the list for ONE recipe, in two groups:
