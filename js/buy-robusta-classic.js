@@ -4,11 +4,6 @@
 
 BUY_LIST.push(
   // ---- Robusta natural, lavé ou non précisé ----
-  { id: "megarden-lami-premium-robusta", kind: "robusta-classic", name: "Lami Premium Robusta", roaster: "MeGarden Coffee", species: "robusta",
-    origin: "Tây Nguyên", process: "", roast: null, notes: "Amer, chocolat, fruits à coque",
-    sizes: [[250, 99000], [500, 189000]], read: "2026-12-26", stock: "in",
-    links: [["Site", "https://megardencoffee.com/product/premium-coffee-lami/"], ["Shopee", "https://shopee.vn/product/1776676845/50657548569"]], beans: "choose",
-    recipes: ["brikka-classique"], verdict: "ok", why: "Chocolat en Brikka, avec du corps." },
   { id: "houseroasters-robusta-natural-lam-dong", kind: "robusta-classic", name: "Robusta Natural Lâm Đồng", roaster: "The House Roasters", species: "robusta",
     origin: "Bảo Lộc et Di Linh, Lâm Đồng", process: "Natural", roast: null, notes: "Caramel, chocolat noir, herbes",
     sizes: [[250, 90000], [500, 140000], [1000, 240000]], read: "2026-12-26",
@@ -1154,4 +1149,9 @@ BUY_LIST.push(
     sizes: [[100, 70000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Shopee", "https://shopee.vn/product/301092343/27028660473"]], beans: "choose",
     recipes: ["brikka-classique"], verdict: "ok", why: "Torréfié par la maison du champion du monde de dégustation 2026. L'autre fine robusta de la même ferme de Lâm Hà. Les notes ne sont pas lues, demande-les." },
+  { id: "dat-robusta-premium-natural-gia-lai", kind: "robusta-classic", name: "Robusta Premium Natural Gia Lai", roaster: "Dat Specialty Coffee", species: "robusta",
+    origin: "Gia Lai", process: "Natural", roast: null,
+    sizes: [[100, 120000], [200, 180000], [500, 269600]], read: "2026-12-29", added: "2026-12-29",
+    links: [["Shopee", "https://shopee.vn/product/1916727553/49822474392"], ["Autre compte Shopee", "https://shopee.vn/product/1371685239/57062070960"]], beans: "choose",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Robusta simple : corps et caféine, peu de finesse. Ni notes ni torréfaction lues, demande-les." },
 );
