@@ -1,11 +1,12 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 2 758 coffees (v10.06 to v10.28), and how to go on.
+How the guide went from 200 to 2 766 coffees (v10.06 to v10.32), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
 
 ```
+node tools/buying-guide/next.mjs               # what to look at next, in the order that pays
 node tools/buying-guide/start.mjs <folder>     # outside the repository: tools, BRIEF.md, existing.txt, sites.json
 # the agents read shops and write <folder>/out/<agent>.json, one file each
 node <folder>/check.mjs <folder>/out/<agent>.json
@@ -19,6 +20,26 @@ node tools/buy-list.test.mjs                   # then the other suites
 Start from this commit's list: `build.mjs` reads `js/buy-*.js` as they are and only adds or patches.
 Building the same `new.json` twice stops with "already there". `build.mjs --check` tells whether a hand
 edit left the files in the shape the script writes.
+
+## Good coffees first
+
+Most shops of the country are in the guide by now: a day of searching brings a handful of new coffees. What it
+lacks is knowing which are good, so start from the proofs, not from the shops.
+
+1. **Contests.** `contests.json` holds each contest, when its results come out, what to search and the last year read.
+   A new result goes in `js/buy-awards.js`: on the `coffee` when the shop says this lot is the one that won, on the
+   `house` otherwise. `said: true` when only the shop says it. The winners nobody was seen selling go in `untraced`.
+2. **The winners' own sites**, then the roasters that buy from them (a farm's name in a coffee's name).
+3. **Prices of the picks and the prized coffees**, once a month: `next.mjs` lists the old ones.
+4. **Articles that list roasters**, then each house's own site.
+
+The name is a trap: 8Ro (Đà Lạt, contest winner, sold by Monstera) is not 9Rô. Tamba's arabica on sale is not its
+winning lot, its sheet says so. A coffee named after a contest without a place (« Amazing Cup 2025 ») took part, no more.
+
+**From a cloud session** the shops refuse `get.mjs`: the network only lets WebSearch (mode "extended") and WebFetch
+through. They read most sheets one by one, not the catalogues (`products.json`), nor lists drawn by a script. Good for
+contests, articles and a few dozen sheets; keep the big collections for Chris's computer. Ask WebFetch for the exact words
+(« quote verbatim »): it summarises otherwise, and a summary loses the roast and the weight.
 
 ## Who does what
 
@@ -48,5 +69,5 @@ edit left the files in the shape the script writes.
 
 ## Where to look next
 
-`sites.json` lists every shop tried, by result: `todo` (found, never opened), `silent` (worth another try),
+`next.mjs` says it in order. `sites.json` lists every shop tried, by result: `todo` (found, never opened), `silent` (worth another try),
 `empty` (list drawn by script, a browser may read it), `refused`, `no-shop`, `read`.

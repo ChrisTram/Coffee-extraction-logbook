@@ -140,6 +140,28 @@ const { STARTER_RECIPES, RECIPE_MAP, BUY_LIST, BUY_KINDS, BUY_SHOPS, buyForRecip
     ["js/buy-facets.js", "js/ui-market.js", "css/market.css"].every(f => html.includes(f + "?v=") && read("sw.js").includes('"./' + f + '"')));
 }
 
+/* ---------- The proofs of quality (v10.32) ---------- */
+{
+  const A = new Function(["js/grind.js", "js/recipes.js", "js/buy-list.js", ...DATA_FILES].map(read).join("\n") +
+    "\nreturn { BUY_LIST, BUY_AWARDS, BUY_CONTESTS, BUY_CONTESTS_SHORT, buyAwards, buyHouseAwards, buyAwardOf, buyOrder, buyFacets };")();
+  const ids = new Map(A.BUY_LIST.map(c => [c.id, c])), houses = new Set(A.BUY_LIST.map(c => c.roaster));
+  const lost = A.BUY_AWARDS.filter(a => (a.coffee ? !ids.has(a.coffee) : !houses.has(a.house)) || !!a.coffee === !!a.house);
+  check("each prize names a coffee or a house of the guide, never both", A.BUY_AWARDS.length >= 40 && !lost.length, lost.map(a => a.coffee || a.house).join());
+  const odd = A.BUY_AWARDS.filter(a => !A.BUY_CONTESTS[a.contest] || !A.BUY_CONTESTS_SHORT[a.contest] || !/^https:\/\//.test(a.url) || !(a.year === 0 || (a.year >= 2015 && a.year <= 2100)) ||
+    !(a.rank || a.top || a.score || ["gold", "silver", "bronze"].includes(a.medal)) || (a.score && (a.score < 80 || a.score > 100)));
+  check("a known contest, a year, a place or a score, and where it was read", !odd.length, odd.map(a => a.coffee || a.house).join());
+  const own = A.BUY_AWARDS.filter(a => a.coffee && !a.said && ids.get(a.coffee).links.some(l => l[1] === a.url));
+  check("a prize read on the shop's own sheet says so", !own.length, own.map(a => a.coffee).join());
+  check("8Ro is not 9R\u00f4: the prize of one never goes to the other", !A.BUY_AWARDS.some(a => /9R\u00f4/.test(a.house || ids.get(a.coffee).roaster)));
+  const best = A.buyAwards(ids.get("pun-no1-arabica-natural-top-1-ca-phe-dac-san-v"));
+  check("the best prize first: the latest year wins between two first places", best.length === 2 && best[0].year === 2025);
+  check("a prized lot leads the plain coffees of its verdict, never a pick", (() => {
+    const l = A.BUY_LIST.filter(c => !c.out && !c.top && c.state !== "ordered").sort(A.buyOrder), firstOk = l.findIndex(c => c.verdict === "ok");
+    return l.slice(0, firstOk).every(c => c.verdict === "pick") && A.buyAwards(l[firstOk]).length > 0;
+  })());
+  check("the prize of a house does not make its coffees prized", !A.buyFacets(ids.get("tamba-arabica")).extra.includes("award") && A.buyFacets(ids.get("tamba-arabica")).extra.includes("laureate"));
+}
+
 /* ---------- « Cafés à acheter » redrawn (v10.23): the ways in, the coffees put aside ---------- */
 {
   const F = new Function(["js/grind.js", "js/recipes.js", "js/buy-list.js", ...DATA_FILES.filter(f => !f.includes("facets")), "js/buy-facets.js"].map(read).join("\n") +

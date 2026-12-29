@@ -87,7 +87,7 @@ const BUY_FACETS = [
   { id: "taste", label: "Goût", options: BUY_TASTES.map(x => x.slice(0, 2)) },
   { id: "roast", label: "Torréfaction", options: ROAST_LEVELS.map((x, i) => [String(i), x]).concat([["none", "Non écrite"]]) },
   { id: "price", label: "Prix aux 100 g", options: BUY_PRICES.map(x => x.slice(0, 2)) },
-  { id: "extra", label: "Pratique", options: [["pick", "Mon choix"], ["stock", "En stock"], ["beans", "Grains confirmés"], ["shopee", "Sur Shopee"], ["site", "Sur un site"], ["small", "100 g ou moins"], ["gesha", "Gesha"]], all: true },
+  { id: "extra", label: "Pratique", options: [["pick", "Mon choix"], ["award", "Café primé"], ["laureate", "Maison primée"], ["stock", "En stock"], ["beans", "Grains confirmés"], ["shopee", "Sur Shopee"], ["site", "Sur un site"], ["small", "100 g ou moins"], ["gesha", "Gesha"]], all: true },
 ];
 
 const matches = (table, text) => table.filter(x => x[2].test(text)).map(x => x[0]);
@@ -119,7 +119,7 @@ function buyFacets(c) {
   f.roast = [c.roast === null || c.roast === undefined ? "none" : String(c.roast)];
   const per100 = buyPer100(c);
   f.price = per100 ? [BUY_PRICES.find(p => per100 < p[3])[0]] : [];
-  f.extra = [c.verdict === "pick" && "pick", c.stock === "in" && !c.out && "stock", (c.beans === "yes" || c.beans === "choose") && "beans",
+  f.extra = [c.verdict === "pick" && "pick", buyAwards(c).length && "award", buyHouseAwards(c.roaster).length && "laureate", c.stock === "in" && !c.out && "stock", (c.beans === "yes" || c.beans === "choose") && "beans",
     buyHasLink(c, true) && "shopee", buyHasLink(c, false) && "site", (c.sizes || []).some(s => s[0] <= 100) && "small",
     (c.kind === "gesha" || /gei?sha/.test(process + " " + buyPlain(c.name))) && "gesha"].filter(Boolean);
   buyFacetMemo.set(c, f);
@@ -158,6 +158,7 @@ function buyLetter(name) {
    sort, instead of eight menus to open. What each one asks for is written in
    the tags themselves, so a tap away from the mood goes on from there. */
 const BUY_MOODS = [
+  { id: "award", label: "Primés", tags: { extra: ["award"] }, sort: "award" },
   { id: "fruity", label: "Fruités", tags: { process: ["natural", "fermented"], taste: ["red", "stone", "tropical"] }, sort: "best" },
   { id: "round", label: "Chocolat et noisette", tags: { taste: ["chocolate", "nuts"], roast: ["1", "2"] }, sort: "best" },
   { id: "floral", label: "Floral et thé", tags: { taste: ["floral"], roast: ["0", "1"] }, sort: "best" },

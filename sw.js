@@ -25,7 +25,7 @@
  *    logout stop working.
  */
 
-const VERSION = "10.31";
+const VERSION = "10.32";
 const CACHE_NAME = "carnet-extraction";
 
 const versioned = url => url + "?v=" + VERSION;
@@ -104,6 +104,7 @@ const PRECACHE_URLS = [
   "./js/buy-blends.js",
   "./js/buy-blends-more.js",
   "./js/buy-blends-last.js",
+  "./js/buy-awards.js",
   "./js/buy-facets.js",
   // Loaded on demand since v7.56, precached so the demo works
   // offline like the rest of the site.

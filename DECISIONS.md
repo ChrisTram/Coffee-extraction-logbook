@@ -3765,3 +3765,26 @@ ACCEPTÉ. Un téléphone dont l'horloge avance de plusieurs minutes peut encore
 l'emporter sur une saisie plus récente faite ailleurs. Deux onglets ouverts hors
 ligne sur le même appareil : le dernier qui enregistre gagne. Deux cas rares,
 dont la correction toucherait au cœur de la synchro.
+
+
+### v10.32 : une preuve plutôt qu'un avis
+
+LE CONSTAT. Presque toutes les boutiques trouvables sont déjà lues : une
+journée de recherche ramène huit cafés. Mais plus de 2 200 fiches sur 2 766 disaient
+« ok », et les gagnants des concours s'y perdaient. Ce qui manquait n'était pas
+des cafés, c'était de savoir lesquels sont bons.
+
+LE LOT OU LA MAISON. Un prix va au café quand la fiche dit que c'est ce lot,
+sinon à la maison, et ses autres cafés n'en profitent pas : l'arabica en vente
+chez Tamba n'est pas celui qui a gagné, la maison l'écrit elle-même.
+
+QUI LE DIT. Chaque prix garde le lien où il a été lu. Quand seule la boutique
+l'affirme, la fiche l'écrit et le prix pèse moins dans le tri. Un an de plus
+retire deux places : une récolte de 2022 ne se boit plus.
+
+L'ORDRE. Le lot primé passe après mes choix et le top 10, avant les fiches
+simplement complètes. Un prix ne change pas l'avis : un café clair et acide
+reste « piste acidité », même premier du Vietnam.
+
+LA MÉTHODE suit : on part des concours, puis des gagnants, puis de leurs
+revendeurs. `next.mjs` dit quoi regarder ensuite.

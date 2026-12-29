@@ -47,6 +47,8 @@
 .mk-tile:hover { border-color: var(--accent); }
 .mk-tile-name { font-weight: 700; font-size: 0.95rem; color: var(--ink); overflow-wrap: anywhere; }
 .mk-tile-n, .mk-tile-more { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mk-tile-award { font-size: 0.8rem; font-weight: 600; color: var(--accent-strong); }
+.mk-group-head .buy-awards { flex-basis: 100%; }
 .mk-tile-more { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .mk-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; }
@@ -112,6 +114,7 @@
   .mk-tag { padding: 7px 12px; }
   .mk-link, .mk-back { min-height: 44px; }
   .mk-detail summary { padding: 8px 0; }
+  .buy-award { padding: 7px 0; }
 }
 @media (max-width: 560px) {
   .mk-filters { padding: 14px; }

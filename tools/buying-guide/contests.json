@@ -1,0 +1,23 @@
+{
+"contests": [
+{"key": "vac", "name": "Vietnam Amazing Cup", "when": "results late April, Buôn Ma Thuột", "search": "Cuộc thi cà phê đặc sản Việt Nam {YEAR} công bố kết quả", "last": 2026, "note": "The press publishes ranks and scores (nhandan.vn, baogialai.com.vn). 2023 and before: provincial sites."},
+{"key": "vcpc", "name": "Vietnam Coffee Producer Competition", "when": "June", "search": "Vietnam Coffee Producer Competition {YEAR} kết quả top robusta arabica", "last": 2026, "note": "No full public list found: each winner announces its own rank."},
+{"key": "gca", "name": "Global Coffee Awards", "when": "Asia round, yearly", "search": "awardedcoffee.com directory vietnam {YEAR}", "last": 2026, "note": "awardedcoffee.com/en/directory/country/vietnam lists them all, coffee by coffee."},
+{"key": "seagcc", "name": "SEA Green Coffee Competition", "when": "autumn", "search": "Southeast Asia Green Coffee Competition {YEAR} winners", "last": 2025, "note": "2026: only the shops' own words read so far."},
+{"key": "shops", "name": "Asia-Pacific 100 Best Coffee Shops", "when": "yearly", "search": "Asia Pacific 100 best coffee shops {YEAR} Vietnam", "last": 2026, "note": "theatlasindex.com. A prize for the house."}
+],
+"untraced": [
+{"who": "An Coffee Farm (Lâm Hà)", "prize": "VAC 2025, robusta 1st, 86.46", "sold": "Full City « Purple Bud » comes from this farm, the lot is not said"},
+{"who": "Tình Farm (Đắk Lắk)", "prize": "VAC 2025, robusta 2nd, 86.33", "sold": "Visty « Robusta Honey Tình Farm », the lot is not said"},
+{"who": "Nguyễn Sơn Tùng (Phúc Thọ, Lâm Hà)", "prize": "VAC 2026, robusta 1st, 85.94", "sold": ""},
+{"who": "Lê Đức Bình Farm (Hướng Phùng)", "prize": "VAC 2025, arabica 3rd, 84.67", "sold": ""},
+{"who": "Phan Em", "prize": "VAC 2024, robusta 2nd, 84.79 ; VAC 2023, robusta 1st", "sold": ""},
+{"who": "Nông nghiệp thực phẩm hữu cơ Việt Nam", "prize": "VAC 2024, robusta 1st, 84.82", "sold": ""},
+{"who": "Carabu (Buôn Ma Thuột)", "prize": "VAC 2023, arabica 2nd", "sold": "carabucoffeebuonmathuot.com, prices broken"},
+{"who": "Minudo Farm-Care", "prize": "VAC 2023, arabica 3rd", "sold": "minudo.vn does not answer"},
+{"who": "BANA'A (Kon Tum)", "prize": "VAC 2025, favourite arabica of the public", "sold": ""},
+{"who": "Every Half, Arabica Cầu Đất", "prize": "Global Coffee Awards 2026, bronze twice", "sold": "not in the guide: look for its sheet"},
+{"who": "iO Coffee", "prize": "Global Coffee Awards 2026, silver", "sold": "not in the guide"},
+{"who": "ACID8 (Hà Nội)", "prize": "41st of the Asia-Pacific 100 Best Coffee Shops 2026", "sold": "acid8coffee.com, shop page silent"}
+]
+}

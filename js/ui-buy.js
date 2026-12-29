@@ -31,6 +31,17 @@
     const key = stripAccents(c.logbook);
     return DATA.state.coffees.find(x => stripAccents(x.name).includes(key)) || null;
   }
+  /* A prize in a few words, « Amazing Cup 2026 · n°2 ». `full`: the contest's
+     whole name, what was judged and the score. */
+  function awardText(a, full) {
+    const place = a.rank ? I18N.t("aw_rank", { n: a.rank }) : a.medal ? I18N.t("aw_" + a.medal) : a.top ? I18N.t("aw_top", { n: a.top }) : "";
+    const score = a.score ? I18N.t("aw_score", { n: fmtDecimal(a.score, 2) }) : "";
+    const head = (full ? BUY_CONTESTS : BUY_CONTESTS_SHORT)[a.contest] + (a.year ? " " + a.year : "");
+    return [head, full ? [place, a.on].filter(Boolean).join(" ") : place || score, full ? score : ""].filter(Boolean).join(" · ");
+  }
+  // Every prize of a list, each leading to where it was read.
+  const awardsHtml = list => list.map(a => '<a class="buy-award" href="' + attr(a.url) + '" target="_blank" rel="noopener">' +
+    attr([awardText(a, true), a.note, a.said ? I18N.t("aw_said") : ""].filter(Boolean).join(", ")) + " ↗</a>").join("");
   function badgesHtml(c) {
     const out = [];
     const badge = (cls, text) => out.push('<span class="buy-badge' + cls + '">' + attr(text) + "</span>");
@@ -41,6 +52,8 @@
       badge(" own", s && s.remaining > 0 ? I18N.t("buy_left", { g: fmtDecimal(s.remaining, s.remaining < 10 ? 1 : 0) }) : I18N.t("buy_in_logbook"));
     } else if (c.state === "tried") badge("", I18N.t("buy_tried"));
     if (c.top) badge(" top", I18N.t("buy_top", { n: c.top }));
+    const prize = buyAwards(c)[0];
+    if (prize) badge(" award", awardText(prize));
     if (c.verdict === "pick") badge(" pick", I18N.t("buy_pick"));
     if (c.verdict === "risky") badge(" risky", I18N.t("buy_risky"));
     if (c.out) badge(" out", I18N.t("buy_out"));
@@ -82,10 +95,11 @@
       '<button type="button" class="link-recipe" data-buy-recipe="' + attr(x.id) + '">' +
       attr(x.family && UI.familyMembers(x).length > 1 ? UI.familyName(x) : I18N.tr(x.name)) + "</button>").join("") + "</p>";
   }
+  const awardsLine = c => (buyAwards(c).length ? '<p class="buy-awards">' + awardsHtml(buyAwards(c)) + "</p>" : "");
   // In the buying guide. `anchored` only in the types: the results repeat them.
   function itemHtml(c, anchored) {
     return '<li class="buy-row buy-item v-' + c.verdict + '"' + (anchored ? ' id="buy-' + attr(c.id) + '"' : "") + '><h4 class="buy-head"><span class="buy-title">' +
-      attr(c.name) + '</span><span class="buy-roaster">' + attr(c.roaster) + "</span>" + badgesHtml(c) + "</h4>" + factsHtml(c) + whyHtml(c) + recipeLinks(c) + "</li>";
+      attr(c.name) + '</span><span class="buy-roaster">' + attr(c.roaster) + "</span>" + badgesHtml(c) + "</h4>" + factsHtml(c) + whyHtml(c) + awardsLine(c) + recipeLinks(c) + "</li>";
   }
 
   // ---------- Lists drawn ten by ten ----------
@@ -360,6 +374,6 @@
   }
 
   // What « Cafés à acheter » (js/ui-market.js) draws the same way.
-  const buyParts = { badgesHtml, recipeLinks, dong, readDay };
+  const buyParts = { badgesHtml, awardText, awardsHtml, recipeLinks, dong, readDay };
   Object.assign(UI, { buyParts, wireBuy, recipeBuyBlock, renderBuyList, showBuy, showBuyFor, buySearchEntries, drawBuyRows });
 })();

@@ -34,7 +34,7 @@ One entry per coffee (not per size, not per grind). Two harvests or processes of
   "prices": [{ "grams": 250, "vnd": 0, "form": "whole|ground|unknown" }],
   "whole_bean_proof": "exact text or null", "stock": "in|out|unknown", "stock_proof": "exact text or null",
   "url": "", "shopee_url": null, "ships_from": null, "delivery_text": "exact delay or null", "read_on": "{TODAY}", "missing": [],
-  "extra": "anything useful in one short line, French: brewing advice of the shop, score, trap on the sheet" } ],
+  "extra": "anything useful in one short line, French: brewing advice of the shop, score, contest with its year and place as written, trap on the sheet" } ],
  "updates": [ { "id": "id from existing.txt", "price": "what the page says now, or null if same", "prices": [], "stock": "in|out|unknown", "stock_proof": "", "page": "ok|gone|unreachable", "whole_bean_proof": null, "roast_text": "", "notes_text": "", "note": "" } ],
  "sites": [ { "site": "", "result": "read|refused|silent|empty|no-shop", "how": "", "kept": 0, "dropped": 0, "delivery_text": "shipping policy delay and free-shipping threshold in the site's words, or null", "note": "" } ] }
 ```
