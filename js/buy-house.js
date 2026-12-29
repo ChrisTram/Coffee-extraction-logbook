@@ -36,7 +36,7 @@ BUY_LIST.push(
     recipes: ["one-and-done"], verdict: "ok", why: "Le Balanced en plus clair, chez le même torréfacteur." },
   { id: "lacaph-filter", kind: "washed-vn", name: "Lacàph Filter Blend", roaster: "Lacàph", species: "arabica",
     process: "100 % arabica lavé", roast: 2, notes: "Zeste de citron confit, chocolat noir",
-    sizes: [[250, 230000]], read: "2026-12-25",
+    sizes: [[250, 230000]], read: "2026-12-29",
     links: [["Site", "https://lacaph.com/all-products/signature-blends/lacaph-filter-blend"]], beans: "yes",
     recipes: ["tetsu-devil"], verdict: "ok", why: "Le filtre du torréfacteur de ton Traditional." },
   { id: "lacaph-traditional-filter", kind: "washed-vn", name: "Traditional Filter Blend", roaster: "Lacàph", species: "arabica",

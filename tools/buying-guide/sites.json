@@ -33,6 +33,7 @@
 "kingfoodmart.com": {"result":"empty","day":"2026-12-27","kept":0,"how":"pages dessinées par script, pas de catalogue ouvert","note":""},
 "konnaicoffee.vn": {"result":"empty","day":"2026-12-27","kept":0,"how":"GET accueil + flux","note":"Répond, mais pas de flux produits exploitable."},
 "lahacafe.vn": {"result":"empty","day":"2026-12-27","kept":0,"how":"API lue, non exploitée (temps)","note":"Laha Coffee : à lire"},
+"libericavietnam.vn": {"result":"empty","day":"2026-12-29","kept":0,"how":"WebFetch","note":"Happy Tree Coffee, Quảng Trị, liberica primée. Prix au kilo sur l'accueil, boutique écrite par un script : navigateur."},
 "lottemart.vn": {"result":"empty","day":"2026-12-27","kept":0,"how":"redirige vers l'accueil avec script","note":"Laissé"},
 "mangden.vn": {"result":"empty","day":"2026-12-27","kept":0,"how":"GET accueil + flux","note":"Répond, mais pas de flux produits exploitable."},
 "mangdencoffee.com": {"result":"empty","day":"2026-12-27","kept":0,"how":"accueil","note":"Domaine en parking"},
@@ -154,7 +155,6 @@
 "khesanhcoffeetour.vn": {"result":"no-shop","day":"2026-12-27","kept":0,"how":"accueil","note":"Visites guidées seulement"},
 "kinka.vn": {"result":"no-shop","day":"2026-12-27","kept":0,"how":"products.json","note":"Solubles et poudres ; aucun café en grain repéré."},
 "lavasia7.com": {"result":"no-shop","day":"2026-12-26","kept":0,"how":"","note":"Pas de prix. Boutique Shopee 1202047017."},
-"libericavietnam.vn": {"result":"no-shop","day":"2026-12-25","kept":0,"how":"","note":"Pas de café torréfié en grains vendu au détail."},
 "longcoffee.vn": {"result":"no-shop","day":"2026-12-27","kept":0,"how":"Page d'accueil","note":"Moulu, au beurre, sans prix."},
 "mankicoffee.com": {"result":"no-shop","day":"2026-12-29","kept":0,"how":"WebFetch","note":"Grains à emporter annoncés, sans liste ni prix."},
 "menaselect.com": {"result":"no-shop","day":"2026-12-27","kept":0,"how":"page HTML","note":"Supermarché revendeur, pas une maison de torréfaction."},
@@ -806,5 +806,6 @@
 "shopee.vn/shop/1013550301": {"result":"todo","day":"2026-12-26","kept":0,"how":"","note":"Roplus. Trouvée, pas ouverte."},
 "shopee.vn/shop/180960921": {"result":"todo","day":"2026-12-26","kept":0,"how":"","note":"Tây Nguyên Soul, déjà lu sur son site."},
 "shopee.vn/shop/200943701": {"result":"todo","day":"2026-12-26","kept":0,"how":"","note":"TUHO, déjà lu sur son site."},
-"shopee.vn/shop/555971089": {"result":"todo","day":"2026-12-26","kept":0,"how":"","note":"Le J' Café, déjà lu sur lejcafe.com : 5 liens pris dans la liste, fiches pas ouvertes."}
+"shopee.vn/shop/555971089": {"result":"todo","day":"2026-12-26","kept":0,"how":"","note":"Le J' Café, déjà lu sur lejcafe.com : 5 liens pris dans la liste, fiches pas ouvertes."},
+"store.everyhalf.vn": {"result":"todo","day":"2026-12-29","kept":0,"how":"WebFetch","note":"Nouvelle boutique d'Every Half, refuse WebFetch : y chercher l'Arabica Cầu Đất et le Champion, primés."}
 }

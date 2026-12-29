@@ -34,7 +34,8 @@
   /* A prize in a few words, « Amazing Cup 2026 · n°2 ». `full`: the contest's
      whole name, what was judged and the score. */
   function awardText(a, full) {
-    const place = a.rank ? I18N.t("aw_rank", { n: a.rank }) : a.medal ? I18N.t("aw_" + a.medal) : a.top ? I18N.t("aw_top", { n: a.top }) : "";
+    const place = a.rank ? I18N.t("aw_rank", { n: a.rank }) : a.medal ? I18N.t("aw_" + a.medal) : a.top ? I18N.t("aw_top", { n: a.top }) :
+      a.stars ? I18N.t("aw_stars", { n: a.stars, s: a.stars > 1 ? "s" : "" }) : "";
     const score = a.score ? I18N.t("aw_score", { n: fmtDecimal(a.score, 2) }) : "";
     const head = (full ? BUY_CONTESTS : BUY_CONTESTS_SHORT)[a.contest] + (a.year ? " " + a.year : "");
     return [head, full ? [place, a.on].filter(Boolean).join(" ") : place || score, full ? score : ""].filter(Boolean).join(" · ");

@@ -926,6 +926,7 @@ Object.assign(I18N_FR, {
     mk_sort_award: { fr: "Primés" },
     aw_rank: { fr: "n°{n}" },
     aw_top: { fr: "top {n}" },
+    aw_stars: { fr: "{n} étoile{s}" },
     aw_gold: { fr: "or" },
     aw_silver: { fr: "argent" },
     aw_bronze: { fr: "bronze" },

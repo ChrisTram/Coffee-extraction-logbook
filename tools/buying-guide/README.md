@@ -33,6 +33,9 @@ lacks is knowing which are good, so start from the proofs, not from the shops.
 3. **Prices of the picks and the prized coffees**, once a month: `next.mjs` lists the old ones.
 4. **Articles that list roasters**, then each house's own site.
 
+Only prizes given blind, on the coffee, with a published rank or medal: `contests.json` says which ones were left out
+and why. A prize judged with milk is written so, and weighs less.
+
 The name is a trap: 8Ro (Đà Lạt, contest winner, sold by Monstera) is not 9Rô. Tamba's arabica on sale is not its
 winning lot, its sheet says so. A coffee named after a contest without a place (« Amazing Cup 2025 ») took part, no more.
 
