@@ -79,6 +79,11 @@ const BUY_KINDS = [
 /* What each shop writes about its delivery, in its own words, shortened.
    `fast`: two days or less promised, at least in the big cities. */
 const BUY_SHOPS = {
+  "Happy Tree Coffee": { delivery: "retrait à Hồ Chí Minh, 49 street 66, An Khánh ; aucune livraison écrite" },
+  "iO Coffee": { delivery: "port offert dès 498 000 ₫" },
+  "Bach-ery": { delivery: "commande par leur appli ou Zalo, port dès 20 000 ₫" },
+  "Bean Bus": { delivery: "commande par téléphone ou Facebook, depuis Hải Phòng" },
+  "Xơ Đăng Farm": { delivery: "partout au Vietnam, délai non écrit" },
   "Fin Coffee": { delivery: "2 à 4 jours, depuis Huế" },
   "BMT Coffee": { delivery: "torréfié le mardi, expédié le jeudi, depuis Buôn Ma Thuột ; port offert dès 300 000 ₫ selon la zone" },
   "Mộc Miên Coffee": { delivery: "depuis Đà Nẵng, port offert dès 500 000 ₫" },

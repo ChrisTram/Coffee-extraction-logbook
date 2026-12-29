@@ -6,7 +6,7 @@ BUY_LIST.push(
   // ---- Fine robusta fermenté, anaerobic, winey ou mosto ----
   { id: "everyhalf-cumgar", kind: "fine-robusta", name: "Fine Robusta Cư M'gar", roaster: "Every Half", species: "robusta",
     process: "Mosto natural", roast: 0, notes: "Fruits tropicaux, fraise, goyave rose, cannelle",
-    sizes: [[200, 200000]], read: "2026-12-25", stock: "in",
+    sizes: [[200, 200000]], read: "2026-12-29", stock: "in",
     links: [["Site", "https://everyhalf.vn/crafted-in-vietnam/cpg-fine-robusta-cu-m-gar-200gr"], ["Shopee", "https://shopee.vn/product/1259293184/40757133657"]], beans: "yes", crowd: [4.9, 0,0, 96],
     recipes: ["one-and-done"], verdict: "pick", why: "Premier fine robusta et premier light roast, le registre de tes deux 9/10. Bouton « Nguyên hạt » sur le site. 91 °C au minimum, un cran plus fin si la tasse est aqueuse." },
   { id: "homeroast-whisky", kind: "fine-robusta", name: "Fine Robusta « Whisky » Gia Lai", roaster: "Home Roast Coffee VN", species: "robusta",
@@ -374,6 +374,11 @@ BUY_LIST.push(
     sizes: [[500, 492000]], read: "2026-12-27", added: "2026-12-27", stock: "in",
     links: [["Site", "https://shop.sicafe.vn/ca-phe-dac-san-espresso-top-4-viet-nam-the-seasonal-fine-robusta-2026"]], beans: "choose",
     recipes: ["brikka-classique"], verdict: "ok", why: "Fruits tropicaux et vineux, un robusta fermenté à la bière. Top 4 du Vietnam d'après la maison. Vendu par 500 g au minimum." },
+  { id: "bachery-bup-tim-vi-chuoi", kind: "fine-robusta", name: "Búp Tím Vị Chuối", roaster: "Bach-ery", species: "robusta",
+    origin: "Lâm Hà, Lâm Đồng, Vietnam", process: "Anaerobic, 600 h, Búp Tím", roast: 3, notes: "Banane, chocolat noir, vin rouge",
+    sizes: [[100, 85000], [250, 212500]], read: "2026-12-29", added: "2026-12-29", stock: "in",
+    links: [["Site", "https://bach-ery.com/menu/caphehat/"]], beans: "yes",
+    recipes: ["brikka-classique", "tetsu-devil"], verdict: "ok", why: "Un robusta fermenté à la banane et au chocolat noir. 100 g suffisent pour goûter." },
 
   // ---- Robusta natural, lavé ou non précisé ----
   { id: "purio-ban-don-robusta-105", kind: "robusta-classic", name: "Bản Đôn, Robusta (105)", roaster: "Purio", species: "robusta",
