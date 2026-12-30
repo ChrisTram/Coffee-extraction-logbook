@@ -324,6 +324,16 @@ BUY_LIST.push(
     sizes: [[100, 172000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Shopee", "https://shopee.vn/product/1916727553/52472684909"], ["Autre compte Shopee", "https://shopee.vn/product/1371685239/55315324874"]], beans: "choose",
     recipes: ["one-and-done"], verdict: "ok", why: "Un kényan lavé, souvent vif. Notes non lues, demande-les." },
+  { id: "black-sheep-kenya-kangada", kind: "africa", name: "Kenya Kangada Washed AA TOP", roaster: "Black Sheep Coffee Roastery", species: "arabica",
+    origin: "Kenya", process: "Lavé", roast: 0,
+    price: "dès 120 000 ₫", read: "2026-12-30", added: "2026-12-30",
+    links: [["Shopee", "https://shopee.vn/product/165063335/57714325917"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Vu en liste seulement, les notes restent à lire. Leurs autres cafés se vendent en 60 et 180 g." },
+  { id: "black-sheep-rwanda-rulindo", kind: "africa", name: "Rwanda Rulindo Ruju A1", roaster: "Black Sheep Coffee Roastery", species: "arabica",
+    origin: "Rulindo, Rwanda", process: "", roast: 0,
+    price: "dès 125 000 ₫", read: "2026-12-30", added: "2026-12-30",
+    links: [["Shopee", "https://shopee.vn/product/165063335/49517721345"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Vu en liste seulement, les notes restent à lire. Leurs autres cafés se vendent en 60 et 180 g." },
 
   // ---- Décaféinés ----
   { id: "everyhalf-merry-beans", kind: "decaf", name: "Merry Beans", roaster: "Every Half", species: "blend",
