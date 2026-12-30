@@ -434,6 +434,16 @@ BUY_LIST.push(
     sizes: [[200, 303000]], read: "2026-12-29", added: "2026-12-29",
     links: [["Shopee", "https://shopee.vn/product/975949949/53522951194"]], beans: "ask",
     recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Black honey, le procédé le plus sucré, mais cher. Ni notes ni torréfaction lues, demande-les." },
+  { id: "alamain-sumatra-honey-light", kind: "honey", name: "Indonesia Sumatra Honey", roaster: "À La Main", species: "arabica",
+    origin: "Sumatra, 1 300 à 1 650 m", process: "Honey", roast: 0, notes: "Fleurs jaunes, pointe de baies, miel",
+    sizes: [[200, 250000]], read: "2026-12-30", added: "2026-12-30", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/1016778803/40259426846"]], beans: "yes", crowd: [5, 5,27, 0],
+    recipes: ["one-and-done"], verdict: "ok", why: "Un Sumatra honey et clair, loin du Sumatra terreux habituel : miel et fleurs, aucun agrume écrit." },
+  { id: "black-sheep-zanya-pink-honey", kind: "honey", name: "Zanya Farm Pink Honey", roaster: "Black Sheep Coffee Roastery", species: "arabica",
+    origin: "Lạc Dương, Lâm Đồng", process: "Pink honey", roast: 0,
+    price: "dès 95 000 ₫", read: "2026-12-30", added: "2026-12-30",
+    links: [["Shopee", "https://shopee.vn/product/165063335/50566023221"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Vu en liste seulement, les notes restent à lire. Leurs autres cafés se vendent en 60 et 180 g." },
 
   // ---- Arabica anaerobic ----
   { id: "hoang-arabica-specialty", kind: "anaerobic", name: "Arabica Specialty", roaster: "Hoàng Hiệp Coffee", species: "arabica",

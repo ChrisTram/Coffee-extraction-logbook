@@ -93,6 +93,7 @@ const BUY_AWARDS = [
   { coffee: "everyhalf-cumgar", contest: "gca", year: 2025, medal: "gold", on: "robusta", url: GCA_VIETNAM },
   { coffee: "everyhalf-proud-vn", contest: "gca", year: 2025, medal: "bronze", url: GCA_VIETNAM, note: "jugé en flat white, avec un lait végétal" },
   { coffee: "dimension-honduras-finca-el-rubi-1-coe-2025", contest: "coe", year: 2025, rank: 1, on: "arabica", score: 89.65, url: "https://allianceforcoffeeexcellence.org/honduras-2025/", note: "premier des Parainema du Honduras" },
+  { coffee: "alamain-liberica-hibiscus", contest: "seagcc", year: 2024, rank: 1, on: "liberica", url: "https://madamhuongcoffee.com/en", said: true },
   // ---------- The house, with another lot or one it does not name ----------
   { house: "Ant Bee Coffee", contest: "vac", year: 2026, rank: 1, on: "robusta", score: 85.94, url: VAC_2026 },
   { house: "Bùi Coffee Supply", contest: "vac", year: 2026, rank: 3, on: "robusta", score: 85.88, url: "https://en.vietnamplus.vn/vietnam-amazing-cup-2026-reinforces-quality-benchmark-for-specialty-coffee-sector-post341837.vnp" },
