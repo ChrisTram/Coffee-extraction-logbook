@@ -1,6 +1,6 @@
 # Buying guide: collecting more coffees
 
-How the guide went from 200 to 2 880 coffees (v10.06 to v10.39), and how to go on.
+How the guide went from 200 to 2 928 coffees (v10.06 to v10.40), and how to go on.
 Nothing here is served by the site (`.assetsignore` leaves `tools/` out).
 
 ## In short
@@ -50,6 +50,13 @@ a sheet gives the name, the price range and « Đã bán hết », never the des
 own sites say their stock at `<product page>.js` (Haravan and Sapo): `available`, sometimes the bags left. For the
 weights, `vn.biggo.com/s/<words>/` (a price comparison) names the first variant: « 100g, Nguyên Hạt ». The tasting notes
 still need his Chrome, or a screenshot from him. If Shopee starts to refuse, stop there.
+
+Shopee asked WebFetch and Chrome for a captcha on 30 December: leave it alone then, and go through BigGo, which is public.
+`vn.biggo.com/s/<words>/` gives the full title, the first weight, the price range and the `shopee.vn/product/...` link of
+each offer. By kind of coffee (« cà phê liberica hạt », « fine robusta hạt ») or by shop name, two pages at a time. The
+title sometimes carries the notes, the process and the roast; the sheet's text never shows. Leave out the Chinese resellers.
+What stays unread is said in `why`. For a named lot (a farm, a station), other roasters' notes go in `why` too, never in
+`notes`. WebFetch allows about 400 pages an hour for the whole session, subagents included: waves of three or four agents.
 
 ## Who does what
 

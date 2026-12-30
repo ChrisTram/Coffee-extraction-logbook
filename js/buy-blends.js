@@ -4,6 +4,11 @@
 
 BUY_LIST.push(
   // ---- Assemblages pour la Brikka ----
+  { id: "mountain-pearl-feli", kind: "blends", name: "Feli", roaster: "Mountain Pearl Roastery", species: "blend",
+    origin: "Cầu Đất et Krông Năng, Đắk Lắk", process: "80 % robusta honey, 20 % arabica semi-lavé", roast: null, notes: "Acidité douce, miel",
+    sizes: [[200, 120000], [250, 125000], [500, 240000], [1000, 425000]], read: "2026-12-31", stock: "in",
+    links: [["Site", "https://mountainpearl.vn/products/ca-phe-feli-ca-phe-moi-sang"]], beans: "yes",
+    recipes: ["brikka-classique"], verdict: "ok", why: "Surtout du robusta honey, pas un arabica : pour la Brikka." },
   { id: "96b-weekend", kind: "blends", name: "Weekend", roaster: "96B", species: "blend",
     origin: "Lâm Hà, Đà Lạt, Lâm Đồng", process: "Natural : catimor 60 %, liberica 20 %, robusta 20 %", roast: 2, notes: "Ananas caramélisé, noisette grillée, chocolat fumé, corps sirupeux",
     sizes: [[200, 199000]], read: "2026-12-25", stock: "in",
@@ -948,10 +953,5 @@ BUY_LIST.push(
     origin: "Robusta Lâm Hà, Lâm Đồng et Arabica Sơn La", process: "Honey et natural", roast: null, notes: "Acidité douce, finale sucrée",
     sizes: [[1000, 650000]], read: "2026-12-25", stock: "in",
     links: [["Site", "https://siva.vn/san-pham/ca-phe-rang-moc-blend-robusta-arabica-nguyen-hat_goi-1-kg/"]], beans: "yes",
-    recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Vendu par 1 kg au minimum." },
-  { id: "robanme-passion-70-30", kind: "blends", name: "Passion 70/30", roaster: "Robanme", species: "blend",
-    origin: "Buôn Ma Thuột", process: "", roast: null, notes: "Corsé",
-    sizes: [[1000, 380000]], read: "2026-12-27", stock: "in",
-    links: [["Site", "https://robanme.com/san-pham/ca-phe-hat-rang-passion/"]], beans: "yes",
     recipes: ["tetsu-devil", "brikka-classique"], verdict: "ok", why: "Vendu par 1 kg au minimum." },
 );
