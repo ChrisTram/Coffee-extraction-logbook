@@ -69,6 +69,8 @@ const BUY_AWARDS = [
   { coffee: "full-city-forest-sweet", contest: "vcpc", year: 2026, rank: 2, on: "arabica", url: "https://fullcitycoffeeroaster.com/product.html?id=forest-sweet", said: true },
   { coffee: "1500m-s4-arabica-cau-dat", contest: "vcpc", year: 2025, top: 10, on: "arabica", score: 85.71, url: "https://1500mcoffee.com/1500m-coffee-vui-mung-lot-top-10-arabica-viet-nam-2025/", said: true },
   { coffee: "monstera-fine-ro-giai-3-sea-gcc-2026", contest: "seagcc", year: 2026, rank: 3, on: "robusta", url: "https://monstera.coffee/product/vietnam-fine-robusta-giai-3-sea-gcc-2026-8ro/", said: true },
+  { coffee: "monstera-fine-ro-giai-3-sea-gcc-2026", contest: "vcpc", year: 2026, rank: 4, on: "robusta", url: "https://shopee.vn/product/1512683684/27745538982", said: true },
+  { coffee: "monstera-fine-ro-giai-3-sea-gcc-2026", contest: "vac", year: 2026, rank: 9, on: "robusta", url: "https://shopee.vn/product/1512683684/27745538982", said: true },
   { coffee: "ala-purple-banana-robusta", contest: "vac", year: 2025, rank: 1, on: "robusta", url: "https://shopee.vn/product/209139970/26973197963", said: true },
   { coffee: "ala-quang-tri-natural", contest: "vac", year: 0, rank: 1, on: "arabica", url: "https://shopee.vn/product/209139970/16697407915", said: true },
   { coffee: "ala-quang-tri-honey", contest: "vac", year: 2025, rank: 5, on: "arabica", url: "https://shopee.vn/product/209139970/12623564170", said: true },
