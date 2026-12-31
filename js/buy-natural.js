@@ -779,6 +779,11 @@ BUY_LIST.push(
     sizes: [[100, 90000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-nuong-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/26545514498"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "ok", why: "Citron vert : plus vif que tes habitudes, mais 100 g suffisent pour goûter. Moins cher sur le site : 125 000 ₫ sur Shopee." },
+  { id: "lej-eathio-th1-slow-dry-natural", kind: "natural", name: "Eathio TH1, Slow Dry Natural", roaster: "Le J' Café", species: "arabica",
+    origin: "Radar Farm, Cầu Đất, Lâm Đồng", process: "Natural séché lentement 20 jours, Typica d'Éthiopie", roast: null, notes: "Rose, fruits à noyau, sirupeux",
+    sizes: [[200, 395000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://lejcafe.com/products/eathio-th1-ethiopian-typica-s%C6%A1-ch%E1%BA%BF-slow-dry-natural"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Une variété éthiopienne cultivée à Cầu Đất, séchée lentement : sirupeux, mais cher pour un café du Vietnam. Torréfaction au choix, claire ou medium clair. Mis en vente le 27 décembre." },
 
   // ---- Excelsa et liberica ----
   { id: "96b-excelsa-anoxic", kind: "excelsa", name: "Excelsa Project '26 Anoxic Natural", roaster: "96B", species: "excelsa",
