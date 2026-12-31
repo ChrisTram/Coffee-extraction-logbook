@@ -765,10 +765,10 @@ BUY_LIST.push(
     links: [["Shopee", "https://shopee.vn/product/1016778803/29104787689"]], beans: "yes", crowd: [5, 8,27, 0],
     recipes: ["brikka-classique", "one-and-done"], verdict: "ok", why: "Chocolat, noix grillées et crémeux en medium, avec des fruits rouges." },
   { id: "black-sheep-costa-rica-dota", kind: "washed-latam", name: "Costa Rica Tarrazú Dota", roaster: "Black Sheep Coffee Roastery", species: "arabica",
-    origin: "Tarrazú, Costa Rica", process: "", roast: 0,
-    price: "dès 125 000 ₫", read: "2026-12-30", added: "2026-12-30",
+    origin: "Quebrada Grande, Los Angeles, Tarrazú, Costa Rica, 1 750 à 1 850 m", process: "White honey, SL28", roast: 0, notes: "Cassis, cacao, cannelle",
+    sizes: [[60, 125000], [180, 360000]], read: "2026-12-31", added: "2026-12-30", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/165063335/40183582850"]], beans: "ask",
-    recipes: ["one-and-done"], verdict: "ok", why: "Vu en liste seulement, les notes restent à lire. Leurs autres cafés se vendent en 60 et 180 g." },
+    recipes: ["one-and-done"], verdict: "ok", why: "Cassis, cacao et cannelle malgré une torréfaction claire. 60 g suffisent pour goûter." },
 
   // ---- Wet hulled de Sumatra, moussonné d'Inde ----
   { id: "blagu-sumatra", kind: "wet-hulled", name: "Indonesia Sumatra", roaster: "Blagu", species: "arabica",
