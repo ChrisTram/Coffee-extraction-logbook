@@ -841,6 +841,11 @@ BUY_LIST.push(
     sizes: [[100, 240000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-hoa-nang-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/48518287412"]], beans: "yes",
     recipes: ["one-and-done"], verdict: "ok", why: "Citron et raisin vert : pour ta piste acidité, avec un fond de saké. Les notes viennent du site ; la version anglaise promet des baies. Moins cher sur le site : 325 000 ₫ sur Shopee." },
+  { id: "cotero-costa-rica-la-rivense-ocelot", kind: "anaerobic", name: "Costa Rica La Rivense Ocelot", roaster: "Cotero", species: "arabica",
+    origin: "La Rivense, Chirripó, Brunca, Costa Rica", process: "Black honey anaerobic, Caturra", roast: null, notes: "Framboise, goyave, jacquier, vin rouge, fruits tropicaux, acidité vive",
+    sizes: [[200, 380000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://cotero.vn/costa-rica-brunca-chirripo-la-rivense-caturra-ocelot-anaerobic-black-honey/"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Goyave, jacquier et vin rouge : tropical et fermenté, avec une acidité nette. Torréfaction au choix, prends Medium. Mis en vente le 30 décembre." },
 
   // ---- Fermentation à la levure ou à l'alcool de riz ----
   { id: "soul-ngot-yeast", kind: "yeast", name: "Ngọt Brewing Fine Robusta Soul Yeast", roaster: "Soul Specialty Coffee", species: "robusta",
