@@ -409,6 +409,11 @@ BUY_LIST.push(
     sizes: [[100, 340000], [250, 800000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/235809218/45705976361"]], beans: "yes", crowd: [5, 1,3, 0],
     recipes: ["one-and-done"], verdict: "ok", why: "Pêche, orange et melon : un gesha fruité sans citron, cher aux 100 g. Ton Gesha Jibabu a fait 7 à 8,5." },
+  { id: "vietblend-mua-vui", kind: "gesha", name: "Phiên Mùa Vui, White Floral Geisha", roaster: "Vietblend", species: "arabica",
+    origin: "Colombie, 1 600 à 2 250 m", process: "Lavé, Geisha", roast: 0, notes: "Orchidée, tisane, orange, citron vert, abricot",
+    sizes: [[100, 795000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-mua-vui-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/44818296455"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "risky", why: "Floral et vif, à 795 000 ₫ les 100 g. Moins cher sur le site : 1 050 000 ₫ sur Shopee." },
 
   // ---- Piste acidité : clairs, vifs et fins ----
   { id: "dzungcapu-yirgacheffe", kind: "acidity", name: "Ethiopia Yirgacheffe G1 Washed, New Crop", roaster: "DzungCapu", species: "arabica",
@@ -683,4 +688,14 @@ BUY_LIST.push(
     sizes: [[250, 155000], [500, 295000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/1216033405/25772195057"]], beans: "yes", crowd: [5, 1,1, 0],
     recipes: ["one-and-done"], verdict: "ok", why: "Miel, caramel et corps rond, vendu par la ferme à petit prix. Torréfaction non écrite." },
+  { id: "samarita-tha1-washed", kind: "tha1", name: "THA1 Cầu Đất Washed", roaster: "Samarita Cafe", species: "arabica",
+    origin: "Cầu Đất, Lâm Đồng", process: "Lavé, THA1", roast: null,
+    sizes: [[200, 145000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/22376215/44663396045"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Un THA1 lavé à petit prix, à côté du même en honey. Grains à demander. Vu en liste, la fiche n'est pas lue." },
+  { id: "samarita-tha1-honey", kind: "tha1", name: "THA1 Cầu Đất Honey", roaster: "Samarita Cafe", species: "arabica",
+    origin: "Cầu Đất, Lâm Đồng", process: "Honey, THA1", roast: null,
+    sizes: [[200, 155000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/22376215/40282287443"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Un THA1 honey à petit prix, à côté du même en lavé. Grains à demander. Vu en liste, la fiche n'est pas lue." },
 );
