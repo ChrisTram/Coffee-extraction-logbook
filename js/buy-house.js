@@ -999,4 +999,9 @@ BUY_LIST.push(
     price: "140 000 à 420 000 ₫, de 300 g à 1 kg", read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Site", "https://trinhxuacoffee.com/san-pham/ca-phe-arabica-khe-sanh-huong-phung/"]], beans: "ask",
     recipes: ["one-and-done", "brikka-classique"], verdict: "ok", why: "Baies et longue finale sucrée, en medium, à petit prix. Grains à demander." },
+  { id: "samarita-catimor-washed", kind: "washed-vn", name: "Catimor Cầu Đất Washed", roaster: "Samarita Cafe", species: "arabica",
+    origin: "Cầu Đất, Lâm Đồng", process: "Lavé, Catimor", roast: null,
+    sizes: [[200, 129000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/22376215/55263366363"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Existe aussi en honey, et en THA1 : une maison pour comparer deux variétés et deux procédés. Grains à demander. Vu en liste, la fiche n'est pas lue." },
 );

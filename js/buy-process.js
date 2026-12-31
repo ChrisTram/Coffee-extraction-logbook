@@ -449,6 +449,16 @@ BUY_LIST.push(
     sizes: [[180, 220000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/170134589/40217940466"]], beans: "yes",
     recipes: ["one-and-done", "brikka-classique"], verdict: "pick", why: "Miel, caramel et amande en medium, comme tu aimes, avec un fond d'ananas et de banane. Produit par Pun Coffee, à Khe Sanh. 180 g." },
+  { id: "samarita-catimor-honey", kind: "honey", name: "Catimor Cầu Đất Honey", roaster: "Samarita Cafe", species: "arabica",
+    origin: "Cầu Đất, Lâm Đồng", process: "Honey, Catimor", roast: null,
+    sizes: [[200, 139000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/22376215/48413395680"]], beans: "ask",
+    recipes: ["one-and-done"], verdict: "ok", why: "Un honey de Cầu Đất à petit prix, à côté du même en THA1. Grains à demander. Vu en liste, la fiche n'est pas lue." },
+  { id: "puri-arabica-honey-khe-sanh", kind: "honey", name: "Arabica Honey Khe Sanh", roaster: "Puri-Coffee", species: "arabica",
+    origin: "Khe Sanh, Quảng Trị", process: "Honey", roast: null,
+    price: "580 000 ₫, poids non lu", read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Shopee", "https://shopee.vn/product/69190173/19291470196"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Le honey de la même ferme que leur natural. Le titre cite la troisième place de 2024 ; ce lot-ci n'est pas donné comme primé. Vu en liste, la fiche n'est pas lue." },
 
   // ---- Arabica anaerobic ----
   { id: "hoang-arabica-specialty", kind: "anaerobic", name: "Arabica Specialty", roaster: "Hoàng Hiệp Coffee", species: "arabica",
@@ -821,6 +831,16 @@ BUY_LIST.push(
     sizes: [[125, 215000], [250, 430000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/235809218/49655729265"]], beans: "yes", crowd: [5, 1,3, 0],
     recipes: ["one-and-done"], verdict: "ok", why: "Fermenté et peu acide : fruits secs et liqueur, sans le citron. 125 g suffisent pour goûter." },
+  { id: "vietblend-vung-sang", kind: "anaerobic", name: "Phiên Vùng Sáng, Candy Crush", roaster: "Vietblend", species: "arabica",
+    origin: "Huila, Colombie, 1 950 m", process: "Natural anaerobic à la levure, choc thermique, Ombligon", roast: 0, notes: "Litchi, confiture de myrtille, canneberge, rose, tiramisu, bonbon",
+    sizes: [[100, 285000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-vung-sang-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/50518262483"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Myrtille, litchi et tiramisu : très fermenté, sans citron. 100 g suffisent pour goûter. Moins cher sur le site : 370 000 ₫ sur Shopee." },
+  { id: "vietblend-hoa-nang", kind: "anaerobic", name: "Phiên Hoa Nắng, Very Berries", roaster: "Vietblend", species: "arabica",
+    origin: "Pitalito, Huila, Colombie, 2 100 m", process: "Lavé anaerobic à la levure, choc thermique, Bourbon Sidra", roast: 0, notes: "Osmanthus, litchi, citron, raisin vert, saké, eucalyptus",
+    sizes: [[100, 240000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-hoa-nang-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/48518287412"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Citron et raisin vert : pour ta piste acidité, avec un fond de saké. Les notes viennent du site ; la version anglaise promet des baies. Moins cher sur le site : 325 000 ₫ sur Shopee." },
 
   // ---- Fermentation à la levure ou à l'alcool de riz ----
   { id: "soul-ngot-yeast", kind: "yeast", name: "Ngọt Brewing Fine Robusta Soul Yeast", roaster: "Soul Specialty Coffee", species: "robusta",

@@ -774,6 +774,11 @@ BUY_LIST.push(
     sizes: [[200, 245000], [250, 300000], [300, 360000], [500, 580000], [1000, 1140000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
     links: [["Shopee", "https://shopee.vn/product/69190173/18379470037"]], beans: "yes", crowd: [4.7, 18, 97, 0],
     recipes: ["one-and-done"], verdict: "ok", why: "Goyave, mangue et passion malgré une torréfaction claire. Café de la ferme Pun, dont la fiche cite les victoires de 2021, 2023 et 2024 ; ce lot-ci n'est pas donné comme primé." },
+  { id: "vietblend-nuong", kind: "natural", name: "Phiên Nương, Sơn La", roaster: "Vietblend", species: "arabica",
+    origin: "Lọng Nghịu, Chiềng Chung, Mai Sơn, Sơn La, 1 000 à 1 300 m", process: "Natural, Catimor", roast: 0, notes: "Tisane, citron vert, fruits à noyau",
+    sizes: [[100, 90000]], read: "2026-12-31", added: "2026-12-31", stock: "in",
+    links: [["Site", "https://shop.vietblend.vn/product/ca-phe-phien-nuong-tui-100g"], ["Shopee", "https://shopee.vn/product/1062245383/26545514498"]], beans: "yes",
+    recipes: ["one-and-done"], verdict: "ok", why: "Citron vert : plus vif que tes habitudes, mais 100 g suffisent pour goûter. Moins cher sur le site : 125 000 ₫ sur Shopee." },
 
   // ---- Excelsa et liberica ----
   { id: "96b-excelsa-anoxic", kind: "excelsa", name: "Excelsa Project '26 Anoxic Natural", roaster: "96B", species: "excelsa",
