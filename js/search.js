@@ -30,7 +30,7 @@ const SEARCH = (() => {
   function fold(s) {
     return String(s === null || s === undefined ? "" : s)
       .normalize("NFD").replace(/[̀-ͯ]/g, "")
-      .replace(/[đĐ]/g, "d").replace(/œ/g, "oe").replace(/Œ/g, "oe").replace(/æ/g, "ae").replace(/Æ/g, "ae")
+      .replace(/[đĐ]/g, "d").replace(/[øØ]/g, "o").replace(/œ/g, "oe").replace(/Œ/g, "oe").replace(/æ/g, "ae").replace(/Æ/g, "ae")
       .toLowerCase().replace(/\s+/g, " ").trim();
   }
 

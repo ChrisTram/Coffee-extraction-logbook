@@ -411,10 +411,10 @@ const STARTER_RECIPES = [
      at 1:30 and pour 90 g in circles, open at 2:10, 3:00 to 3:15 in all.
      Brought to 15 g on its ratio, as every sourced Switch recipe (v9.39):
      220 g, bloom 45 g, 135 g at the end of the open pour. Named
-     after its author and championship (v10.31), not my nickname of v9.78. */
+     after its author alone (v10.44), as Chris says it. */
   {
     id: "boen-switch",
-    name: "Ole Kristian Bøen (Milan 2021)",
+    name: "Bøen",
     number: "Recette 12",
     method: "Switch",
     family: "",
@@ -462,8 +462,9 @@ const RECIPE_RENAMES = {
   "Le 4:6 de Tetsu": "Tetsu 4:6",
   "The Tetsu Devil": "Tetsu 4:6",
   "The Sweet Variation": "The Coffee Chronicler's Recipe (Sweet)",
-  "Ole Kristian Bøen": "Ole Kristian Bøen (Milan 2021)",
-  "Le Sandwich (Bøen)": "Ole Kristian Bøen (Milan 2021)",
+  "Ole Kristian Bøen": "Bøen",
+  "Ole Kristian Bøen (Milan 2021)": "Bøen",
+  "Le Sandwich (Bøen)": "Bøen",
 };
 const OLD_SEED_IDS = ["brikka-ref", "brikka-rangbo", "fruite", "costaud", "adoucisseur", "complet", "tetsu"];
 

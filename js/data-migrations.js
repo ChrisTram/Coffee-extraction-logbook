@@ -617,7 +617,7 @@ const DATA_MIGRATIONS = (() => {
         if (RECIPE_RENAMES[c.recommended_recipe]) { c.recommended_recipe = RECIPE_RENAMES[c.recommended_recipe]; stampRow(c); }
       });
       /* The recipe itself (v9.78): a seed recipe renamed after it was
-         stored, such as the Bøen (v9.78, then v10.31). Only when
+         stored, such as the Bøen (v9.78, v10.31, v10.44). Only when
          the seed with the same id now carries the new name, so a personal
          recipe that happens to share an old name is left alone. */
       state.recipes.forEach(r => {

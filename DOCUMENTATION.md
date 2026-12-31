@@ -577,7 +577,7 @@ chronicler, 15 g / 240 g ; Better 1 Cup (Hoffmann), 15 g / 250 g, percolation
 pure en cinq versements ; One and Done (Lance Hedrick), 15 g / 225 g, deux
 blooms puis un versement ; Le Costaud (Bloom) et (Immersion), famille costaud ;
 Tetsu 4:6 (variantes ; « The Tetsu Devil » jusqu'à la v8.65, pas de schéma v17) ; La Sherrycipe ; Tetsu Neo Brew ;
-Tetsu Devil ; Emi Fukahori (MAME) ; Ole Kristian Bøen (Milan 2021). Toutes portent la molette
+Tetsu Devil ; Emi Fukahori (MAME) ; Bøen. Toutes portent la molette
 1.5.2, sauf la Neo Brew (2.8.2) et l'Emi (1.7.0) ; la mouture que leur source
 recommandait est dans leur `note`. L'ordre
 d'affichage suit `STARTER_RECIPES` pour les recettes d'origine, les personnelles

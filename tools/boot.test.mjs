@@ -1551,6 +1551,7 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   const commented = api.DATA.state.extractions.find(e => /[a-z]{4}/i.test(e.comment || ""));
   const commentWord = commented ? (commented.comment.match(/[A-Za-zÀ-ÿ]{4,}/) || [""])[0] : "";
   check("a cup is found by a word of its comment", !commented || ui.paletteResults(commentWord.toUpperCase()).some(x => x.group === "cups"), commentWord);
+  check("« boen » finds the Bøen, ø being a letter of its own", ui.paletteResults("boen").some(x => x.group === "recipes" && x.title === "Bøen"));
   check("a taste is found without its accents", ui.paletteResults("brule").some(x => x.group === "tastes" && x.title === "brûlé"));
   const none = ui.paletteResults("");
   check("with nothing typed: a new cup, the last one again, the screens",

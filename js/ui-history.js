@@ -19,7 +19,7 @@
      "café". Without it a search in French is unusable from the keyboard. */
   function withoutAccents(s) {
     // « đ » is a letter of its own, not a d with an accent (as js/search.js).
-    return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+    return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/ø/g, "o").replace(/Ø/g, "O");
   }
 
   /* Everything a search makes sense in: what Chris WROTE, plus what he
