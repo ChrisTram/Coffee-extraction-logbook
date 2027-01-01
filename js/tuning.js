@@ -545,7 +545,59 @@ const TUNING = (() => {
     return everyday ? { recipe: everyday, temp: "", fromTable: false } : null;
   }
 
-  return { MIN_CUPS, signature, forCoffee, forAllCoffees, rollingAverage, bestLever, findingsByCoffee, LEVERS,
+  /* THE SCORE TO EXPECT (v10.45), before brewing: what the latest cups say of
+     this coffee and of this recipe, added up. A coffee or a recipe with few
+     cups is pulled towards the general average (PULL cups of weight), and a
+     cup counts half as much after HALF_LIFE days, since the scores drift.
+
+     Compared on 125 real cups, each one guessed from the earlier ones only,
+     with two tabular foundation models (TabPFN v2, TabICL v2): average error
+     0.62, 0.62 and 0.62 points, against 0.66 for the coffee's own average.
+     Two identical cups already differ by 0.7: nothing left to win with a
+     model too big for the site. See DECISIONS.md. */
+  const FORECAST_MIN_CUPS = 20, FORECAST_PULL = 3, FORECAST_HALF_LIFE = 30, FORECAST_REPLAYED = 60;
+
+  function forecastCups(extractions) {
+    return extractions.filter(e => Number(e.score_10) > 0 && Number(e.failed) !== 1 && !TOOLS.isBlend(e) && !isNaN(new Date(e.date_time)))
+      .map(e => ({ day: new Date(e.date_time).getTime() / 864e5, coffee: e.coffee_id, recipe: e.recipe, score: Number(e.score_10) }))
+      .sort((a, b) => a.day - b.day);
+  }
+  function expectedScore(cups, cup) {
+    const weights = cups.map(c => Math.pow(0.5, Math.max(0, cup.day - c.day) / FORECAST_HALF_LIFE));
+    const total = weights.reduce((s, w) => s + w, 0);
+    const mean = cups.reduce((s, c, i) => s + weights[i] * c.score, 0) / total;
+    const effects = { coffee: new Map(), recipe: new Map() };
+    const of = (key, c) => effects[key].get(c[key]) || 0;
+    // Each effect is read on what the other leaves: a few rounds settle both.
+    for (let round = 0; round < 15; round += 1) {
+      for (const [key, other] of [["coffee", "recipe"], ["recipe", "coffee"]]) {
+        const sums = new Map();
+        cups.forEach((c, i) => {
+          const s = sums.get(c[key]) || { gap: 0, weight: 0 };
+          s.gap += weights[i] * (c.score - mean - of(other, c));
+          s.weight += weights[i];
+          sums.set(c[key], s);
+        });
+        effects[key] = new Map([...sums].map(([k, s]) => [k, s.gap / (s.weight + FORECAST_PULL)]));
+      }
+    }
+    return Math.min(10, Math.max(0, mean + of("coffee", cup) + of("recipe", cup)));
+  }
+  /* cup: { coffee_id, recipe, date_time }. Returns the score and the margin
+     that held four of the latest cups out of five, or null with too few cups. */
+  function scoreForecast(extractions, cup) {
+    const cups = forecastCups(extractions);
+    const day = new Date(cup.date_time).getTime() / 864e5;
+    if (cups.length < FORECAST_MIN_CUPS || isNaN(day) || !cup.coffee_id || !cup.recipe) return null;
+    const misses = [];
+    for (let i = Math.max(FORECAST_MIN_CUPS / 2, cups.length - FORECAST_REPLAYED); i < cups.length; i += 1)
+      misses.push(Math.abs(expectedScore(cups.slice(0, i), cups[i]) - cups[i].score));
+    misses.sort((a, b) => a - b);
+    return { score: expectedScore(cups, { coffee: cup.coffee_id, recipe: cup.recipe, day }),
+      margin: misses[Math.ceil(misses.length * 0.8) - 1], n: cups.length };
+  }
+
+  return { scoreForecast, FORECAST_MIN_CUPS, MIN_CUPS, signature, forCoffee, forAllCoffees, rollingAverage, bestLever, findingsByCoffee, LEVERS,
     TWIN_CLICKS, twins, quantifiedCorrection, gapAtSameCoffee,
     RETRY_MIN_SCORE, SAFE_MIN_CUPS, RECIPE_BEST_MIN, winningRows, toRetry, safestSettings, recipeHome, starterRecipe };
 })();

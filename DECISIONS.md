@@ -3803,3 +3803,29 @@ rechercher deux fois.
 
 LE LAIT. Un prix donné en flat white ne dit rien d'un café bu noir : il est
 affiché avec sa mention, et descend de quatre places dans le tri.
+
+
+### v10.45 : une note prévue, et pourquoi pas une grosse IA
+
+L'IDÉE. Les modèles de fondation pour tableaux (classement TabArena) prédisent
+sans réglage à partir de quelques dizaines de lignes. Essayés sur les vraies
+tasses le 1er janvier 2027 : 165 tasses notées, hors ratées et mélanges, les
+125 dernières devinées chacune d'après les seules précédentes, sans rien de ce
+qu'on ne sait qu'après (temps, diagnostic, goûts).
+
+LE RÉSULTAT, en erreur moyenne sur 10 : moyenne du café 0,66 ; TabPFN v2 0,62 ;
+TabICL v2 0,62 ; notre calcul 0,62. Deux tasses aux mêmes réglages diffèrent
+déjà de 0,73 : la limite vient des notes, pas du modèle. TabPFN 3.5, premier du
+classement, n'a pas été essayé : il demande un compte et une licence.
+
+LE CHOIX. `TUNING.scoreForecast` : moyenne récente, plus l'effet du café, plus
+celui de la recette, chacun retenu tant qu'il a peu de tasses. Il tourne hors
+ligne sur le téléphone, là où ces modèles demandent un PC et PyTorch.
+
+LA MARGE vient des erreurs des 60 dernières tasses, rejouées de la même façon.
+Elle est large, et elle doit se voir : une note seule ferait croire à une
+précision qui n'existe pas.
+
+ACCEPTÉ. Voir la note prévue avant de noter peut influencer la note. Mouture,
+température et dose n'entrent pas : les deux modèles qui les avaient ne font
+pas mieux.

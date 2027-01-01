@@ -113,6 +113,7 @@
   // The line under the field: what each coffee gives, and what the added bags keep.
   function updateBlend() {
     const hint = $("#blend-hint"), rows = blendRows();
+    UI.updateForecast(); // a blend has no expected score
     if (!hint || !rows[0].sel || !rows[1].sel) return;
     if (!blendOpen()) { hint.textContent = ""; return; }
     const main = $("#f-coffee").value;

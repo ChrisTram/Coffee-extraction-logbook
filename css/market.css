@@ -147,6 +147,10 @@
 .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
 .rc-chip { position: relative; min-width: 0; overflow: visible; padding: 0; border: 0; background: none; color: var(--accent-strong); font: inherit; font-size: 0.78rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .rc-chip[hidden] { display: none; }
+/* v10.45: the score to expect, between the label and the chip. */
+.rc-forecast { margin-right: auto; color: var(--muted); font-size: 0.78rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rc-forecast[hidden] { display: none; }
+.rc-forecast b { color: var(--ink); font-weight: 700; }
 /* The finger's target is larger than the text. */
 .rc-chip::before { content: ""; position: absolute; inset: -16px -10px -8px; }
 .rc-chip:disabled { color: var(--muted); text-decoration: none; cursor: default; opacity: 1; }

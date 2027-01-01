@@ -1421,6 +1421,8 @@ const I18N_EN = {
     rcup_count: "{n} cup{s}",
     rcup_average: "average {m}",
     rcup_chip: "{n} cup{s} · avg. {m}",
+    rcup_forecast: "expected <b>{m}</b> ± {e}",
+    rcup_forecast_title: "Score expected from your latest cups of this coffee and of this recipe. 4 cups in 5 land within {e}.",
     rcup_first: "First time",
     rcup_none: "First time with this coffee and this recipe.",
     rcup_best: "the best",

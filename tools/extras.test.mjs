@@ -337,5 +337,25 @@ const { TOOLS, TUNING, I18N, UI, STARTER_RECIPES } = api;
     sheetAt < page.indexOf("</head>") && read("sw.js").includes('"./css/extras.css"'));
 }
 
+/* ---------- v10.45: the score to expect ---------- */
+{
+  const cup = (i, coffee_id, recipe, score_10, more) => ({ id: "e" + i, coffee_id, recipe, score_10, failed: "",
+    date_time: new Date(Date.UTC(2026, 9, 1 + i, 10)).toISOString().slice(0, 16), ...more });
+  const cups = Array.from({ length: 30 }, (_, i) => cup(i, i % 2 ? "good" : "plain", i % 3 ? "A" : "B", (i % 2 ? 8.5 : 6.5) + (i % 3 ? 0 : 0.5)));
+  const at = (coffee_id, recipe, list) => TUNING.scoreForecast(list || cups, { coffee_id, recipe, date_time: "2026-11-01T10:00" });
+  check("forecast: nothing under the minimum of rated cups, nor without a coffee or a recipe",
+    at("good", "A", cups.slice(0, TUNING.FORECAST_MIN_CUPS - 1)) === null && at("good", "A", cups.slice(0, TUNING.FORECAST_MIN_CUPS)) !== null && at("", "A") === null && at("good", "") === null);
+  check("forecast: the better coffee and the better recipe come out on top",
+    at("good", "B").score > at("good", "A").score && at("good", "A").score > at("plain", "B").score && at("plain", "B").score > at("plain", "A").score);
+  const fresh = at("new", "never").score;
+  check("forecast: an unknown coffee with an unknown recipe gets the general average", fresh > 7 && fresh < 8.2, String(fresh));
+  const noise = [cup(40, "good", "A", 1, { failed: 1 }), cup(41, "good", "A", 1, { blend_coffee_id: "plain", blend_g: 5 }), cup(42, "good", "A", "")];
+  check("forecast: failed, blended and unrated cups do not count", at("good", "A", cups.concat(noise)).score === at("good", "A").score);
+  check("forecast: the order of the cups does not matter", Math.abs(at("good", "A", cups.slice().reverse()).score - at("good", "A").score) < 1e-9);
+  const jumpy = cups.map((c, i) => ({ ...c, score_10: c.score_10 + (i % 4 < 2 ? 1 : -1) }));
+  check("forecast: the margin widens with scores that jump about", at("good", "A", jumpy).margin > at("good", "A").margin && at("good", "A").margin >= 0);
+  check("forecast: its texts exist in both languages", ["js/i18n.fr2.js", "js/i18n.en.js"].every(f => read(f).includes("rcup_forecast:") && read(f).includes("rcup_forecast_title:")));
+}
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

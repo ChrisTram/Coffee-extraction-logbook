@@ -281,7 +281,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/data-calcs.js` | champs dérivés et lecture des sachets, lecture seule, lié à l'état par `forState(state)` |
 | `js/data-migrations.js` | version de schéma et rattrapages de l'existant, même mécanisme |
 | `js/data.js` | POSSÈDE l'état ; mutations, import et export, démo, synchro, démarrage. La façade `DATA` expose le même nom pour chaque fonction, où qu'elle vive. |
-| `js/tuning.js` | meilleurs réglages par café, moyenne glissante, constats : calcul pur |
+| `js/tuning.js` | meilleurs réglages par café, moyenne glissante, constats, note prévue (`scoreForecast`, v10.45) : calcul pur |
 | `js/charts.js` | graphiques Chart.js (chargée à la demande), heatmap et réglette en SVG maison |
 | `js/ui-core.js` | outils d'interface partagés, thème, navigation. Définit `UI`. |
 | `js/ui-accent.js` | l'accent de ton café (v9.24, R3) : quel café, quelle torréfaction, quels jetons, le réglage de l'appareil |

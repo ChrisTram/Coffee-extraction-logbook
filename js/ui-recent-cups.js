@@ -21,6 +21,7 @@
   const FIRST = 5, SECOND = 10, STEP = 10;
   const LEAVE_MS = 300; // the way from the chip to the list crosses the menu
   const view = { key: "", shown: FIRST, html: "", held: false, timer: 0 };
+  const forecast = { key: "", guess: null };
 
   // The cups of a coffee with a recipe, the latest first. A blend is another drink.
   function cupsOf(coffeeId, recipe) {
@@ -63,7 +64,30 @@
     $("#rc-chip").setAttribute("aria-expanded", String(open));
   }
 
+  /* v10.45: the score to expect, before the cup is made. Never when correcting
+     a cup, nor for a blend, which the model does not know. */
+  function updateForecast() {
+    const zone = $("#rc-forecast");
+    if (!zone) return;
+    const cups = DATA.state.extractions, coffeeId = $("#f-coffee").value, recipe = $("#f-recipe").value;
+    zone.hidden = true;
+    if (entry.editId || UI.readBlend()) return;
+    // The form refreshes at each change: only count again when something the score depends on moved.
+    const key = [coffeeId, recipe, cups.length, cups.reduce((m, e) => Math.max(m, Number(e.updated_at) || 0), 0), I18N.locale()].join("|");
+    if (key !== forecast.key) {
+      forecast.key = key;
+      forecast.guess = TUNING.scoreForecast(cups, { coffee_id: coffeeId, recipe, date_time: new Date().toISOString() });
+    }
+    const guess = forecast.guess;
+    if (!guess) return;
+    zone.hidden = false;
+    const words = { m: fmtDecimal(guess.score, 1), e: fmtDecimal(guess.margin, 1) };
+    zone.innerHTML = I18N.t("rcup_forecast", words);
+    zone.title = I18N.t("rcup_forecast_title", words);
+  }
+
   function updateRecentCups() {
+    updateForecast();
     const zone = $("#recent-cups"), chip = $("#rc-chip");
     if (!zone || !chip) return;
     const coffeeId = $("#f-coffee").value, recipe = $("#f-recipe").value;
@@ -154,5 +178,5 @@
     DATA.subscribe(() => { if (UI.nav.screenName === "entry") updateRecentCups(); });
   }
 
-  Object.assign(UI, { updateRecentCups, wireRecentCups, recentCupsOf: cupsOf });
+  Object.assign(UI, { updateRecentCups, updateForecast, wireRecentCups, recentCupsOf: cupsOf });
 })();

@@ -945,6 +945,8 @@ Object.assign(I18N_FR, {
     rcup_count: { fr: "{n} tasse{s}" },
     rcup_average: { fr: "moyenne {m}" },
     rcup_chip: { fr: "{n} tasse{s} · moy. {m}" },
+    rcup_forecast: { fr: "prévu <b>{m}</b> ± {e}" },
+    rcup_forecast_title: { fr: "Note prévue d'après tes dernières tasses de ce café et de cette recette. 4 tasses sur 5 tombent à {e} près." },
     rcup_first: { fr: "Première fois" },
     rcup_none: { fr: "Première fois avec ce café et cette recette." },
     rcup_best: { fr: "la meilleure" },

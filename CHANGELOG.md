@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v10.45 : la note prévue, avant de goûter. Dans la saisie, à côté de « Recette », « prévu 8,3 ± 1 » dit la note attendue pour ce café avec cette recette, d'après tes dernières tasses, même si tu ne les as jamais mariés. Quatre tasses sur cinq tombent dans la marge. Rien pour un mélange, ni quand tu corriges une tasse.
 - v10.44 : la recette « Ole Kristian Bøen (Milan 2021) » s'appelle « Bøen » tout court ; tes tasses et un brouillon en cours suivent, et « boen » tapé sans le ø la trouve dans la recherche et le Journal.
 - v10.43 : quatre nouveautés mises en vente fin décembre par des maisons déjà au guide : le Costa Rica La Rivense de Cotero (goyave, jacquier, vin rouge), le TH1 de Le J' Café, le Kayon Mountain honey de Monday Coffee Lab et le Guji Dasaya de Flusso (myrtille, fraise).
 - v10.42 : 13 cafés de plus. Six viennent de la gamme filtre de Vietblend, tout en 100 g, dont le Vùng Sáng (myrtille, litchi, tiramisu) : leur site est 25 % moins cher que leur Shopee. Deux maisons nouvelles, Samarita (Catimor et THA1 de Cầu Đất, chacun en lavé et en honey) et Kaf. Le honey de Khe Sanh de Puri-Coffee entre aussi. Pour ces sept derniers, la fiche Shopee reste à lire.
