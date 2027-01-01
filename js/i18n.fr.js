@@ -199,7 +199,6 @@ const I18N_FR = {
     toast_sync_ok: { fr: "Synchronisé" },
     toast_sync_failed: { fr: "Synchronisation impossible" },
     // Q13 (v9.17): the pill of a cup that came in through the sync.
-    arrival_from_other: { fr: "de l'autre appareil" },
 
     dash_brikka_brews: { fr: "extractions Brikka" },
     dash_switch_brews: { fr: "extractions Switch" },

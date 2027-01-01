@@ -5,6 +5,7 @@ de page du site est celui du `<meta name="app-version">` d'`index.html`, posé
 par `node tools/bump_version.mjs X`. Chaque entrée dit CE QUI a changé ; le
 pourquoi est dans `DECISIONS.md`.
 
+- v10.46 : l'étiquette « de l'autre appareil » est partie des dernières tasses. Une tasse qui arrive par la synchro glisse toujours en haut de la liste, sans texte.
 - v10.45 : la note prévue, avant de goûter. Dans la saisie, à côté de « Recette », « prévu 8,3 ± 1 » dit la note attendue pour ce café avec cette recette, d'après tes dernières tasses, même si tu ne les as jamais mariés. Quatre tasses sur cinq tombent dans la marge. Rien pour un mélange, ni quand tu corriges une tasse.
 - v10.44 : la recette « Ole Kristian Bøen (Milan 2021) » s'appelle « Bøen » tout court ; tes tasses et un brouillon en cours suivent, et « boen » tapé sans le ø la trouve dans la recherche et le Journal.
 - v10.43 : quatre nouveautés mises en vente fin décembre par des maisons déjà au guide : le Costa Rica La Rivense de Cotero (goyave, jacquier, vin rouge), le TH1 de Le J' Café, le Kayon Mountain honey de Monday Coffee Lab et le Guji Dasaya de Flusso (myrtille, fraise).
