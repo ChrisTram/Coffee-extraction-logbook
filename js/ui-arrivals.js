@@ -3,32 +3,27 @@
  * Chris logs a cup on the phone in the kitchen; the computer is open on the
  * dashboard. When the sync brings that cup, the bean turns raw then roasted
  * and pops (js/ui-sync-bean.js), the cup slides in at the top of the latest
- * cups with a copper background that fades, and a small pill says « de
- * l'autre appareil »; the grams of its bag move in the stock corner
- * (js/ui-jar.js) and the counts of the day and the week roll to their new
+ * cups with a copper background that fades; the grams of its bag move in the
+ * stock corner (js/ui-jar.js) and the counts of the day and the week roll to their new
  * figure (js/ui-roll.js) instead of counting up from zero. He knows it went
  * through without reloading anything.
  *
  * WHICH CUPS: those DATA.synchronize found in the merged result and not on
  * this device just before the merge (DATA.lastArrivals, memory only, never
  * written). A cup saved here, even during the exchange, never counts; a first
- * sync on an empty device does not either. The pill does not guess which
- * device: the extractions do not say where they were logged, and a guess
- * (« du téléphone » on a computer) would be wrong the day Chris uses a
- * tablet. The data says « another device », so the pill says that.
+ * sync on an empty device does not either. No words say where it came from:
+ * the pill of v9.17 is gone (v10.46, Chris), the movement is enough.
  *
- * WHEN: the pill stays SHOWN_MS after the arrival. The slide plays ONCE per
- * cup, when its row is actually seen: the dashboard not on screen, the page
+ * WHEN: a cup counts as arrived for SHOWN_MS. The slide plays ONCE per cup,
+ * when its row is actually seen: the dashboard not on screen, the page
  * hidden, or the row scrolled out of view, and it waits. A render in the
  * middle of the slide (the sync notifies twice) resumes it where it is.
- * Reduced motion: the pill only, nothing slides, nothing rolls. */
+ * Reduced motion: nothing slides, nothing rolls. */
 "use strict";
 
 (() => {
 
-  const escapeHtml = TOOLS.escapeHtml;
-
-  // How long a cup that came in keeps its pill.
+  // How long a cup that came in waits to be seen sliding.
   const SHOWN_MS = 10 * 60 * 1000;
   // The slide (480 ms) and the copper fading behind it.
   const PLAY_MS = 2200;
@@ -40,18 +35,13 @@
   // id -> the moment its slide started (performance.now()).
   const played = new Map();
 
-  /* The ids still wearing their pill. Pure on its input: `list` is
+  /* The ids that still count as arrived. Pure on its input: `list` is
      DATA.lastArrivals(), `at` the current time in ms. */
   function shownArrivals(list, at) {
     return new Set((list || []).filter(a => a && a.id && at - a.at < SHOWN_MS).map(a => a.id));
   }
   function recentArrivals() {
     return typeof DATA.lastArrivals === "function" ? shownArrivals(DATA.lastArrivals(), Date.now()) : new Set();
-  }
-
-  // The pill of a row.
-  function arrivalPill() {
-    return '<span class="arrival-from">' + escapeHtml(I18N.t("arrival_from_other")) + "</span>";
   }
 
   /* Whether this render shows a cup that has yet to slide, or is sliding:
@@ -131,5 +121,5 @@
     });
   }
 
-  Object.assign(UI, { shownArrivals, recentArrivals, arrivalPill, arrivalsPlaying, playArrivals, ARRIVAL_SHOWN_MS: SHOWN_MS });
+  Object.assign(UI, { shownArrivals, recentArrivals, arrivalsPlaying, playArrivals, ARRIVAL_SHOWN_MS: SHOWN_MS });
 })();

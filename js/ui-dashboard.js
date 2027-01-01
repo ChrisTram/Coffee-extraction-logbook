@@ -604,8 +604,8 @@
     const sorted = [...exts].sort((a, b) => b.date_time.localeCompare(a.date_time));
     const latestCups = sorted.slice(0, LATEST_SHOWN + LATEST_MORE);
     const dayShort = dt => new Date(String(dt).slice(0, 10) + "T12:00").toLocaleDateString(I18N.locale(), { day: "numeric", month: "short" });
-    /* Q13 (v9.17): a cup that came in from the other device wears a pill
-       after its coffee's name, and slides in once (js/ui-arrivals.js). */
+    /* Q13 (v9.17): a cup that came in from the other device slides in
+       once (js/ui-arrivals.js). */
     const arrived = UI.recentArrivals();
     /* Each line opens its extraction. role and tabindex rather than a real
        button: a table row cannot be one. Delegated in wireDashboard. */
@@ -617,7 +617,7 @@
       '<td class="d-when"><b>' + dayShort(e.date_time) + "</b> <span>" + fmtHour(e.date_time) + "</span></td>" +
       '<td class="d-coffee"><span class="dot-method ' + e.method.toLowerCase() +
         '" title="' + titleAttr(e.method) + '"></span><b>' + I18N.tr(e._c.coffee_name) + "</b>" + UI.blendMark(e, "mention") +
-        (isFailed(e) ? '<span class="mention-failed">' + I18N.t("botched_badge") + "</span>" : "") + (came ? UI.arrivalPill() : "") + "</td>" +
+        (isFailed(e) ? '<span class="mention-failed">' + I18N.t("botched_badge") + "</span>" : "") + "</td>" +
       '<td class="d-measures">' +
         (e.recipe ? '<span class="d-recipe">' + I18N.tr(e.recipe) + "</span>" : "") +
         // v9.95: the 4:6 options of the cup, beside the figures. v9.96: no water, it is always the same.

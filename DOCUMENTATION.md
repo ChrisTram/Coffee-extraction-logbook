@@ -335,7 +335,7 @@ figées, compatibilité des CSV par migration, base de conversion du moulin à
 | `js/ui-empty.js` | les écrans vides qui disent quoi faire (v9.13, M6) : dessin, phrase, bouton |
 | `js/ui-roll.js` | la valeur qui roule (v9.17) : un texte, ou une copie du texte d'un champ au dessus de lui |
 | `js/ui-brewer.js` | la cafetière qui change de forme (v9.17, Q12) : la Brikka fond en Switch, les champs roulent |
-| `js/ui-arrivals.js` | la tasse qui arrive de l'autre appareil (v9.17, Q13) : pastille, glissé, chiffres qui roulent |
+| `js/ui-arrivals.js` | la tasse qui arrive de l'autre appareil (v9.17, Q13) : glissé, chiffres qui roulent |
 | `js/ui-scenes.js` | les petites scènes (v9.20) : les chiffres corrigés qui roulent (Q3), la tasse qui part au marc et revient (Q5), `UI.discardScene` |
 | `js/ui-tuning.js` | Réglages gagnants (v9.19, O3) : le tableau, À retenter, Ce qui gagne partout ; et « Chez toi » des cartes recettes du Guide (D2) |
 | `js/ui-share.js` | partager une tasse ou une recette (v9.19, F2) : l'image en canevas, le texte, le menu de partage |
@@ -1364,14 +1364,13 @@ graphe 30 jours, constats, calendrier, dessins, récap, analyses).
 - **La tasse qui arrive de l'autre appareil** (v9.17, Q13, js/ui-arrivals.js) : quand une
   synchro rapporte des tasses que cet appareil n'avait pas juste avant la fusion
   (`DATA.lastArrivals()`, section 9), leur ligne dans les dernières tasses porte la classe
-  `arrived` et une pastille « de l'autre appareil » en tête des goûts, pendant dix minutes
-  (`ARRIVAL_SHOWN_MS`). La pastille ne devine pas l'appareil : une tasse ne dit pas où elle a
-  été saisie. La ligne glisse depuis le haut sur un fond cuivre qui s'efface (`arrival-play`,
+  `arrived` pendant dix minutes (`ARRIVAL_SHOWN_MS`). Aucun texte ne dit d'où elle vient (la
+  pastille est partie en v10.46). La ligne glisse depuis le haut sur un fond cuivre qui s'efface (`arrival-play`,
   2,2 s) UNE fois, quand elle est vue (IntersectionObserver ; page cachée ou carte hors
   écran, elle attend) ; un rendu au milieu la reprend où elle en est (`--arrival-shift`).
   Tant qu'une arrivée n'a pas glissé, les quatre chiffres clés ROULENT depuis ce qu'ils
   montraient (`UI.rollText`) au lieu de recompter depuis zéro ; le grain de synchro saute
-  et les bocaux des cafés ouverts bougent comme d'habitude. Moins d'animations : la pastille seule.
+  et les bocaux des cafés ouverts bougent comme d'habitude. Moins d'animations : rien ne bouge.
 - **Le stock** (v8.89) : dans les cartes des cafés ouverts depuis la v9.41 (les
   pastilles du coin et leur petit verre `data-jar-kind="glass"` sont partis) ; le
   bocal de js/ui-jar.js bouge et les grammes défilent quand ils changent, rouge

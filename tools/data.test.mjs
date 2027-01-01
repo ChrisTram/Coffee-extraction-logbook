@@ -3956,9 +3956,6 @@ for (const sheet of CSS_SHEETS) {
       SOURCE_UI.includes("Object.assign(UI, {"), version);
   }
   check("the entry has its brewer next to the machine's buttons", /<div class="method-row">\s*<span class="brewer" id="f-brewer" aria-hidden="true"><\/span>\s*<div class="choice-method"/.test(html));
-  check("the pill and the brewer speak French and English", bilingual("arrival_from_other"));
-  const pillFr = (I18N_FR_SRC.match(/arrival_from_other: \{ fr: "([^"]*)" \}/) || [])[1];
-  check("the pill does not guess the device: « de l'autre appareil »", pillFr === "de l'autre appareil", pillFr);
 
   // The brewer: two silhouettes with as many points each, so one melts into the other.
   const brewerSrc = readFileSync(join(ROOT, "js/ui-brewer.js"), "utf8");
@@ -3975,7 +3972,7 @@ for (const sheet of CSS_SHEETS) {
   // CSS: one block, reduced motion everywhere, and the rings measured.
   const finishing = readFileSync(join(ROOT, "css/finishing.css"), "utf8");
   const block = finishing.slice(finishing.indexOf("/* ---------- Brewer morph and sync arrival (v9.17) ---------- */"));
-  check("the v9.17 styles are one block at the end of finishing.css", block.length > 200 && block.includes(".arrival-from") && block.includes(".brewer {"));
+  check("the v9.17 styles are one block at the end of finishing.css", block.length > 200 && block.includes("tr.arrival-play") && block.includes(".brewer {"));
   check("every v9.17 movement stops under reduced motion",
     block.includes("@media (prefers-reduced-motion: reduce) {\n  .roll-out { display: none; }\n" +
       "  .roll-in, .method-arrive, .table-latest tr.arrival-play { animation: none; }\n  .bw-body, .bw-brikka, .bw-switch { transition: none; }\n}"));

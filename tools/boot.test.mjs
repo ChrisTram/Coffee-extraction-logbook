@@ -1616,22 +1616,21 @@ check("the temperature field no longer has a misleading placeholder", !tempField
   check("the cup saved here during the exchange is not", !!mine && !ids.includes(mine.id), mine && mine.id);
   const table = document.querySelector("#latest-list").innerHTML;
   const rowOf = id => table.split("<tr").find(t => t.includes('data-ext="' + id + '"') && t.includes("last-clickable")) || "";
-  // Written through the shared escaping: the apostrophe comes out as &#39;.
-  const pill = '<span class="arrival-from">' + api.I18N.t("arrival_from_other").replace(/'/g, "&#39;") + "</span>";
-  check("it tops the latest cups, marked as arrived, with its pill",
+  check("it tops the latest cups, marked as arrived",
     table.indexOf('data-ext="e-from-phone"') > -1 && table.indexOf('data-ext="e-from-phone"') < table.indexOf('data-ext="' + mine.id + '"') &&
-    rowOf("e-from-phone").includes("arrived") && rowOf("e-from-phone").includes(pill), rowOf("e-from-phone").slice(-400));
-  check("the cup of this device has neither", !rowOf(mine.id).includes("arrived") && !rowOf(mine.id).includes("arrival-from"));
+    rowOf("e-from-phone").includes("arrived"), rowOf("e-from-phone").slice(-400));
+  check("v10.46: no words say where it came from", !/arrival-from|autre appareil|other device/.test(table));
+  check("the cup of this device is not marked", !rowOf(mine.id).includes("arrived"));
   check("until it has slid in, the counts roll from what they showed instead of counting from zero", ui.arrivalsPlaying() === true);
-  // A second exchange that brings nothing new: the arrival keeps its pill, nothing is added.
+  // A second exchange that brings nothing new: the arrival stays marked, nothing is added.
   await D.synchronize(true);
   check("an exchange with nothing new adds no arrival", D.lastArrivals().length === ids.length && calls === 2, D.lastArrivals().length + " " + calls);
-  check("and the pill stays on the cup that came in", document.querySelector("#latest-list").innerHTML.includes(pill));
+  check("and the cup that came in stays marked", document.querySelector("#latest-list").innerHTML.includes(" arrived"));
   check("nothing about it is stored on the device", ![...store.keys()].some(k => /arriv/i.test(k)) && !JSON.stringify(store.get("extractions") || []).includes("arriv"));
-  // The pill lasts ten minutes after the arrival.
+  // A cup counts as arrived for ten minutes.
   const t = 1e9;
   const shown = ui.shownArrivals([{ id: "a", at: t - 60000 }, { id: "b", at: t - ui.ARRIVAL_SHOWN_MS - 1 }, null], t);
-  check("the pill lasts ten minutes, then goes", shown.has("a") && !shown.has("b") && shown.size === 1);
+  check("an arrival lasts ten minutes, then goes", shown.has("a") && !shown.has("b") && shown.size === 1);
   check("without a list, nothing shows", ui.shownArrivals(undefined, t).size === 0);
   // Back as it was.
   D.state.extractions = D.state.extractions.filter(e => e.id !== "e-from-phone" && e.id !== mine.id);
